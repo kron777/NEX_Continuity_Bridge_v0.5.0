@@ -1,7 +1,7 @@
 (() => {
   'use strict';
-  if (globalThis.__nexBridgeV066) return;
-  globalThis.__nexBridgeV066 = true;
+  if (globalThis.__nexBridgeV067) return;
+  globalThis.__nexBridgeV067 = true;
   const core = globalThis.NexBridgeCore;
   let armed = false;
   let armedPath = null;
@@ -502,8 +502,23 @@
     if(!armed||armedPath!==route()){resetCycle();return;}
     if(!local&&!reminders)return;
     if(document.visibilityState!=='visible'){hideCycle();return;}
-    if(one(modalScope)||visibleAll(document,'[role="alert"],[data-testid="error-message"]').some(x=>x.textContent?.trim())){
+    if(controls(document,'[role="alert"],[role="alertdialog"],[data-testid="toast"],[data-testid="error-message"]').some(x=>x.textContent?.trim())){
       resetCycle();initialCandidate=null;trackingReason='tracking-lost';return;
+    }
+    if(one(modalScope)){
+      // A transient dialog blocks sending, not the already observed reply.
+      // Keep its original anchor, identity, generation evidence and reservation;
+      // losing them here would strand every continuation after the first send.
+      initialCandidate=null;
+      if(cycle)cycle.dialogPaused=true;
+      return;
+    }
+    if(cycle?.dialogPaused){
+      cycle.dialogPaused=false;
+      // Recheck and settle after closing. Retain the exact candidate controls
+      // for the existing same-composer recovery, and the observed idle edge
+      // that distinguishes a subsequent generation from the previous one.
+      if(cycle.candidate)cycle.candidate={...cycle.candidate,since:Date.now()};
     }
     if(generationControl()){
       if(autoMode){

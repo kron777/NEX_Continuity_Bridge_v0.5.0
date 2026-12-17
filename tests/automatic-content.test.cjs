@@ -84,6 +84,7 @@ async function browser(mode='native',actionCount=6,edgeShapes=null){
   const turn={...base,getAttribute:k=>k==='data-message-id'?m.reply:k==='data-message-author-role'?m.role:null,
     querySelector:q=>q.includes('copy-turn')&&m.done?base:null};
   Object.defineProperty(turn,'textContent',{get(){throw Error('Transcript must not be read');}});
+  const modalDialog=element('DIV',{'role':'dialog','aria-modal':'true'});
   const icons=[],pairs=[],toolbarRows=[];
   function addPair(){const b={...base};b.parentElement={querySelectorAll:()=>[b]};pairs.push(b);return b;}
   function addRow(y,count=actionCount,edges=edgeShapes){
@@ -115,12 +116,13 @@ async function browser(mode='native',actionCount=6,edgeShapes=null){
     get visibilityState(){return m.hidden?'hidden':'visible';},hasFocus:()=>m.focus,
     createElement:tag=>({...element(tag.toUpperCase()),style:{},remove(){this.isConnected=false;}}),
     querySelectorAll:q=>{
+      if(q==='[role="dialog"],[role="alertdialog"],[aria-modal="true"]')return m.dialog?[modalDialog]:[];
       if(q==='button,[role="button"]')return [...icons,...enabledSends(),...(m.busy?[composerStop]:[])];
       if(q.startsWith('button[data-testid="good-response'))return pairs;
       if(q.startsWith('main '))return m.mode==='native'?[turn]:[];
       if(q.startsWith('#prompt-textarea')||q.startsWith('textarea'))return m.dual?[editor,{...editor}]:[editor];
       if(q.startsWith('button'))return [...icons,...enabledSends(),...(m.busy?[composerStop]:[])].filter(control=>matches(control,q));
-      if(q.startsWith('[role="alert"]'))return m.warning?[{...base,textContent:m.warning}]:[];
+      if(q.startsWith('[role="alert"]'))return [...(m.warning?[{...base,textContent:m.warning}]:[]),...(m.dialog&&matches(modalDialog,q)?[modalDialog]:[])];
       if(q==='form')return [form];
       return [];
     }};
@@ -218,6 +220,7 @@ async function browser(mode='native',actionCount=6,edgeShapes=null){
   const visibility=visible=>{
     m.hidden=!visible;m.focus=visible;events.visibilitychange?.({type:'visibilitychange'});mutate();
   };
+  const dialog=(open,warning='')=>{m.dialog=open;modalDialog.attrs.role=warning?'alertdialog':'dialog';modalDialog.textContent=warning;mutate();};
   const focus=focused=>{
     m.focus=focused;
     windowEvents[focused?'focus':'blur']?.({type:focused?'focus':'blur'});
@@ -254,7 +257,7 @@ async function browser(mode='native',actionCount=6,edgeShapes=null){
     await settle();
   };
   return {m,get editor(){return editor;},get send(){return send;},location,tab,events,at,advance,arm,finish,settle,mutate,batch,local,document,toolbarRows,composerStop,
-    setPlayback,audioControl,humanClick,humanSend,startGeneration,appendToolbar,remountComposer,remountToolbar,remountToolbarButton,remountSend,setEditorBox,placeToolbar,visibility,focus,tabUpdate,replaceDocument,
+    setPlayback,audioControl,humanClick,humanSend,startGeneration,appendToolbar,remountComposer,remountToolbar,remountToolbarButton,remountSend,setEditorBox,placeToolbar,visibility,focus,dialog,tabUpdate,replaceDocument,
     pagehide:()=>windowEvents.pagehide?.({type:'pagehide',persisted:false}),contentRequest:contentCall,foreignControl:element('BUTTON',{'aria-label':'Search chats'}),
     get:()=>bgCall({type:'get'}),stop:()=>bgCall({type:'stop'}),expire:async()=>at(m.now+15000)};
 }
@@ -947,4 +950,135 @@ test('v0.6.6: same-document recovery preserves an unsent user draft',async()=>{
   h.tabUpdate({status:'complete'});await h.settle();await h.advance(255000);
   a.equal(h.m.clicks,1);a.equal(h.editor.value,'Keep my unsent work');
   a.equal(h.local.nex040History.keys.length,1);a.equal((await h.get()).uncertain,false);
+});
+
+
+for(const when of ['during generation','after completion'])
+test('v0.6.7: dialog '+when+' preserves the observed reply and permits second and third continuations',async()=>{
+  const h=await browser('toolbar');await h.arm();await h.at(120000);
+  const original=(await h.get()).t,keys=[...h.local.nex040History.keys];
+  h.m.now=130000;if(when==='after completion')h.finish();h.dialog(true);
+  h.m.now=140000;if(when==='during generation')h.finish();
+  await h.advance(240000);
+  const held=await h.get();a.equal(held.t.kind,'dialog');a.equal(held.t.paused,false);
+  for(const field of ['arm','doc','baseline','nextDue','kickoff'])a.equal(held.t[field],original[field],field);
+  a.equal(h.m.clicks,1);a.equal(held.sentCount,1);a.equal(held.count,1);a.equal(h.editor.value,'');
+  a.deepEqual([...h.local.nex040History.keys],keys,'an open dialog cannot reserve or fill a continuation');
+  h.m.now=250000;h.dialog(false);await h.advance(252999);
+  a.equal(h.m.clicks,1,'closing a dialog must freshly settle the completion for three seconds');
+  await h.advance(265000);
+  a.equal(h.m.clicks,2,'closing the dialog resumes the overdue witnessed completion');
+  const second=(await h.get()).t;h.m.now=270000;h.finish();
+  await h.advance(second.nextDue-1);a.equal(h.m.clicks,2,'the next continuation retains its full interval');
+  await h.advance(second.nextDue);a.equal(h.m.clicks,3);a.equal((await h.get()).sentCount,3);
+  a.equal(new Set(h.local.nex040History.keys).size,3);
+  a.equal(h.m.tabMessages.filter(message=>message.type==='baseline').length,1,'dialog recovery cannot re-arm');
+  a.equal(h.m.tabMessages.filter(message=>message.type==='watch').length,1);
+});
+
+test('v0.6.7: closing a dialog before the due time cannot advance the continuation',async()=>{
+  const h=await browser('toolbar');await h.arm();await h.at(120000);
+  h.m.now=130000;h.finish();h.dialog(true);h.m.now=150000;h.dialog(false);
+  await h.advance(239999);a.equal(h.m.clicks,1);
+  await h.advance(240000);a.equal(h.m.clicks,2);a.equal((await h.get()).sentCount,2);
+});
+
+test('v0.6.7: dialog recovery with no newly completed toolbar cannot reuse the consumed reply',async()=>{
+  const h=await browser('toolbar');await h.arm();await h.at(120000);
+  h.m.now=130000;h.dialog(true);h.m.busy=false;h.m.done=true;h.mutate();
+  await h.advance(240000);h.m.now=250000;h.dialog(false);await h.advance(480000);
+  a.equal(h.m.clicks,1);a.equal((await h.get()).sentCount,1);a.equal(h.local.nex040History.keys.length,1);
+  a.equal(h.editor.value,'');
+});
+
+test('v0.6.7: Stop during a dialog prevents recovery and future sends',async()=>{
+  const h=await browser('toolbar');await h.arm();await h.at(120000);
+  h.m.now=130000;h.dialog(true);h.finish();await h.advance(240000);
+  await h.stop();h.m.now=250000;h.dialog(false);await h.advance(480000);
+  a.equal((await h.get()).t,null);a.equal(h.m.clicks,1);a.equal(h.local.nex040History.keys.length,1);
+});
+
+test('v0.6.7: closing a dialog cannot replay an uncertain send without observed generation',async()=>{
+  const h=await browser('toolbar');await h.arm();h.m.noReceipt=true;await h.at(120000);
+  h.m.now=120100;h.dialog(true);await h.advance(135000);
+  const held=await h.get();a.equal(held.t.paused,true);a.equal(held.uncertain,true);
+  h.m.now=140000;h.dialog(false);await h.advance(480000);
+  a.equal(h.m.clicks,1);a.equal((await h.get()).sentCount,0);a.equal((await h.get()).uncertain,true);
+  a.equal(h.local.nex040History.keys.length,1);
+});
+
+test('v0.6.7: navigation during a dialog cannot resume in another conversation',async()=>{
+  const h=await browser('toolbar');await h.arm();await h.at(120000);
+  h.m.now=130000;h.dialog(true);h.finish();
+  h.tabUpdate({url:'https://chatgpt.com/c/different-dialog-conversation'});await h.settle();
+  h.m.now=140000;h.dialog(false);await h.advance(480000);
+  a.equal((await h.get()).t.paused,true);a.equal((await h.get()).t.reason,'route-changed');
+  a.equal(h.m.clicks,1);a.equal(h.local.nex040History.keys.length,1);
+});
+
+for(const replacement of ['anchor','editor and reply'])
+test('v0.6.7: dialog recovery rejects a replaced '+replacement,async()=>{
+  const h=await browser('toolbar');await h.arm();await h.at(120000);
+  h.m.now=130000;h.finish();h.dialog(true);
+  h.m.now=140000;
+  h.batch(()=>{if(replacement==='anchor')h.remountToolbar(0);else{h.remountComposer();h.remountToolbar();}});
+  await h.advance(240000);h.m.now=250000;h.dialog(false);await h.advance(480000);
+  a.equal(h.m.clicks,1);a.equal((await h.get()).sentCount,1);a.equal(h.local.nex040History.keys.length,1);
+});
+
+test('v0.6.7: closing a dialog preserves an unsent user draft until the user clears it',async()=>{
+  const h=await browser('toolbar');await h.arm();await h.at(120000);
+  h.m.now=130000;h.dialog(true);h.finish();h.editor.value='Keep my private draft';h.editor.textContent=h.editor.value;
+  await h.advance(240000);h.m.now=250000;h.dialog(false);await h.advance(360000);
+  a.equal(h.editor.value,'Keep my private draft');a.equal(h.m.clicks,1);a.equal(h.local.nex040History.keys.length,1);
+});
+
+test('v0.6.7: a dialog opened after send authorization blocks the click and never replays the reservation',async()=>{
+  const h=await browser('toolbar');await h.arm();h.m.afterAuthorization=()=>h.dialog(true);
+  await h.at(120000);await h.advance(135000);
+  const held=await h.get();a.equal(h.m.clicks,0);a.equal(held.t.paused,true);a.equal(held.t.reason,'dialog-open');
+  const draft=h.editor.value;h.m.afterAuthorization=null;h.m.now=140000;h.dialog(false);await h.advance(480000);
+  a.equal(h.m.clicks,0);a.equal(h.editor.value,draft);a.equal(h.local.nex040History.keys.length,1);
+});
+
+
+test('v0.6.7: a completed candidate survives dialog-time input-only remount with its exact reply controls',async()=>{
+  const h=await browser('toolbar');await h.arm();await h.at(120000);
+  h.m.now=130000;h.finish();const reply=[...h.toolbarRows.at(-1)],region=h.editor.parentElement;
+  h.m.now=140000;h.dialog(true);h.m.now=150000;const old=h.editor;h.remountComposer();
+  a.equal(old.isConnected,false);a.equal(h.editor.parentElement,region);
+  a.ok(reply.every((button,i)=>button.isConnected&&button===h.toolbarRows.at(-1)[i]));
+  await h.advance(240000);a.equal(h.m.clicks,1);
+  h.m.now=250000;h.dialog(false);await h.advance(265000);
+  a.equal(h.m.clicks,2);a.equal((await h.get()).sentCount,2);a.equal(h.local.nex040History.keys.length,2);
+  await h.advance(360000);a.equal(h.m.clicks,2,'the recovered reply is consumed only once');
+});
+
+test('v0.6.7: a second generation observed after a dialog belongs to a new reply cycle',async()=>{
+  const h=await browser('toolbar');await h.arm();await h.at(120000);
+  h.m.now=130000;h.finish();h.m.now=140000;h.dialog(true);
+  h.m.now=150000;h.startGeneration();
+  h.m.now=160000;h.dialog(false);await h.settle();a.equal(h.m.clicks,1);
+  h.m.now=180000;h.finish();await h.advance(239999);a.equal(h.m.clicks,1);
+  await h.advance(240000);a.equal(h.m.clicks,2);a.equal((await h.get()).sentCount,2);
+  await h.advance(360000);a.equal(h.m.clicks,2,'a new generation cannot reuse the earlier completed candidate');
+  a.equal(h.local.nex040History.keys.length,2);a.equal(h.m.tabMessages.filter(message=>message.type==='baseline').length,1);
+});
+
+
+test('v0.6.7: an entire extra generation hidden by a dialog cannot choose among ambiguous appended replies',async()=>{
+  const h=await browser('toolbar');await h.arm();await h.at(120000);
+  h.m.now=130000;h.finish();h.m.now=140000;h.dialog(true);
+  h.m.now=150000;h.startGeneration();h.m.now=160000;h.finish();
+  await h.advance(240000);h.m.now=250000;h.dialog(false);await h.advance(480000);
+  a.equal(h.m.clicks,1);a.equal((await h.get()).sentCount,1);a.equal(h.local.nex040History.keys.length,1);
+  a.equal(h.editor.value,'');
+});
+
+test('v0.6.7: a nonempty alertdialog warning cannot resume after disappearing between scheduled checks',async()=>{
+  const h=await browser('toolbar');await h.arm();await h.at(120000);
+  h.m.now=130000;h.finish();h.m.now=140000;h.dialog(true,'Something went wrong');
+  h.m.now=150000;h.dialog(false);await h.advance(480000);
+  a.equal(h.m.clicks,1);a.equal((await h.get()).sentCount,1);a.equal(h.local.nex040History.keys.length,1);
+  a.equal(h.editor.value,'');
 });
