@@ -1,7 +1,7 @@
 (() => {
   'use strict';
-  if (globalThis.__nexBridgeV067) return;
-  globalThis.__nexBridgeV067 = true;
+  if (globalThis.__nexBridgeV068) return;
+  globalThis.__nexBridgeV068 = true;
   const core = globalThis.NexBridgeCore;
   let armed = false;
   let armedPath = null;
@@ -342,8 +342,9 @@
     }
     return valid;
   }
-  // Identify repeated rows of response controls by icon geometry, independent
-  // of translated labels, IDs, and the text of the response.
+  // Identify response controls without reading the response. Across replies,
+  // action identity and a coherent group are stronger evidence than transient
+  // Copy/feedback artwork. The exact prepared reply is bound separately below.
   const icons='button,[role="button"]';
   const exclude='header,nav,aside,form,footer,[role="dialog"],[role="navigation"],[role="complementary"],[data-testid*="canvas"],[data-message-author-role="user"],pre,code,[contenteditable="true"]';
   function iconShape(b){
@@ -352,6 +353,71 @@
     return [...svg.querySelectorAll('use,path,polygon,polyline')].map(s=>
       s.getAttribute('href')||s.getAttribute('xlink:href')||s.getAttribute('d')||s.getAttribute('points')||''
     ).join('|').slice(0,4096);
+  }
+  function actionName(value){
+    const name=String(value||'').trim().toLowerCase().replace(/\s+/g,' ').replace(/[.!]+$/,'');
+    if(!name)return null;
+    if(/^(?:copy|copy response|copy message|copy to clipboard|copied|copied to clipboard)$/.test(name))return 'copy';
+    if(/^(?:good response|thumbs up|like|liked|upvote|upvoted)$/.test(name))return 'positive';
+    if(/^(?:bad response|thumbs down|dislike|disliked|downvote|downvoted)$/.test(name))return 'negative';
+    if(/^(?:feedback|response feedback|give feedback|rate this response|good response\s*\/\s*bad response)$/.test(name))return 'feedback';
+    if(/^(?:read aloud|stop reading aloud|stop reading|stop playback|pause reading aloud|stop)$/.test(name))return 'audio';
+    if(/^(?:share|share response|share message)$/.test(name))return 'share';
+    if(/^(?:more|more actions|more options|more response actions)$/.test(name))return 'more';
+    return 'unknown';
+  }
+  function actionIdentity(button){
+    const roles=['aria-label','title'].map(name=>actionName(button.getAttribute(name))).filter(Boolean);
+    const testid=button.getAttribute('data-testid');
+    const testRoles={
+      'copy-turn-action-button':'copy','good-response-turn-action-button':'positive',
+      'bad-response-turn-action-button':'negative'
+    };
+    // An opaque structural test id says nothing about the action. Explicit
+    // unknown or contradictory accessible labels cannot fall back to artwork.
+    if(Object.hasOwn(testRoles,testid))roles.push(testRoles[testid]);
+    if(roles.includes('unknown'))return 'unknown';
+    if(new Set(roles).size>1)return 'conflict';
+    return roles[0]||'unlabelled';
+  }
+  function toolbarGroup(buttons,eligible){
+    let root=buttons[0]?.parentElement;
+    for(let depth=0;root&&depth<6;depth++,root=root.parentElement){
+      if(root===document.body||root===document.documentElement||root.matches?.('main,[role="main"],form'))break;
+      if(!buttons.every(button=>root.contains?.(button)))continue;
+      const descendants=eligible.filter(button=>root.contains(button));
+      return descendants.length===buttons.length&&descendants.every(button=>buttons.includes(button))?root:null;
+    }
+    return null;
+  }
+  function actionLayout(roles){
+    if(roles.some(role=>role==='unknown'||role==='conflict'))return false;
+    const expected=new Map([[0,'copy'],[roles.length-2,'share'],[roles.length-1,'more']]);
+    return roles.every((role,i)=>role==='unlabelled'||(expected.has(i)?role===expected.get(i):
+      ['positive','negative','feedback','audio'].includes(role)));
+  }
+  function sameToolbarFamily(row,baseline){
+    if(!row||!baseline||!row.actionLayout||!baseline.actionLayout)return false;
+    if(row.buttons.length===4||baseline.buttons.length===4){
+      if(row.buttons.length!==baseline.buttons.length||row.actions.some((role,i)=>
+        role!=='unlabelled'&&baseline.actions[i]!=='unlabelled'&&role!==baseline.actions[i]))return false;
+      if(row.edgeSignature===baseline.edgeSignature)return true;
+      return !!row.group&&!!baseline.group&&
+        row.actions.every((role,i)=>role!=='unlabelled'&&role===baseline.actions[i]);
+    }
+    // Older flattened layouts keep the original conservative raw-shape rule.
+    if(row.edgeSignature===baseline.edgeSignature)return true;
+    if(!row.group||!baseline.group)return false;
+    // Feedback may be two separate buttons or one combined control. Audio is
+    // also mutable. Copy, Share and More are the invariant outer actions; a
+    // missing semantic label still requires its original exact artwork.
+    const anchors=item=>[0,item.buttons.length-2,item.buttons.length-1].map(i=>({
+      action:item.actions[i],shape:item.shapes[i]
+    }));
+    const before=anchors(baseline);
+    return anchors(row).every((anchor,i)=>
+      anchor.action!=='unlabelled'&&before[i].action!=='unlabelled'?
+        anchor.action===before[i].action:!!anchor.shape&&anchor.shape===before[i].shape);
   }
   function rows(editor,frozen=null){
     if(!editor)return [];
@@ -368,25 +434,41 @@
       // state uses only a rect/circle rather than paths. Stable edge shapes are
       // still required below to identify the reply toolbar.
       if(!b.querySelector('svg'))continue;
-      const shape=iconShape(b);
+      const shape=iconShape(b),action=actionIdentity(b);
       const y=r.top+r.height/2;
       let group=groups.get(Math.round(y));
       if(!group){group=[];groups.set(Math.round(y),group);}
-      group.push({b,r,shape});
+      group.push({b,r,shape,action});
     }
+    const eligible=[...groups.values()].flat().map(x=>x.b);
     for(const g of groups.values()){
       g.sort((a,b)=>a.r.left-b.r.left);
       if(g.length<4||g.length>8||Math.abs(g[0].r.left-box.left)>85)continue;
       if(g.some((x,i)=>i&&(x.r.left-g[i-1].r.right>22||x.r.left<g[i-1].r.right-3)))continue;
-      // The middle action includes Read Aloud, whose play/stop icon changes.
-      // Keep both edges and the count stable without making that transient icon
-      // part of reply identity. Four-button rows retain their full signature.
+      // Preserve the exact candidate's raw edges/count for final send checks.
+      // Family comparison across different replies uses sameToolbarFamily().
       const stable=g.length>=5?[...g.slice(0,2),...g.slice(-2)]:g;
       const shapes=stable.map(x=>x.shape);
       if(shapes.some(shape=>!shape)||new Set(shapes).size<3)continue;
-      result.push({node:g[0].b,buttons:g.map(x=>x.b),edgeSignature:JSON.stringify(shapes),signature:JSON.stringify([g.length,shapes]),y:g[0].r.bottom});
+      const buttons=g.map(x=>x.b),actions=g.map(x=>x.action);
+      const group=toolbarGroup(buttons,eligible);
+      result.push({node:g[0].b,buttons,actions,shapes:g.map(x=>x.shape),group,
+        actionLayout:actionLayout(actions),edgeSignature:JSON.stringify(shapes),
+        signature:JSON.stringify([g.length,shapes,actions]),y:g[0].r.bottom});
     }
     return result.sort((a,b)=>a.y-b.y);
+  }
+  function toolbarDiagnostic(editor){
+    const latest=rows(editor).at(-1);
+    const summary=row=>row?{count:row.buttons.length,actions:row.actions,grouped:!!row.group,valid:row.actionLayout}:null;
+    let comparison=latest&&!latest.actionLayout?'unknown-action':'no-baseline';
+    if(template){
+      comparison=!latest?'missing':!latest.actionLayout?'unknown-action':
+        sameToolbarFamily(latest,template)?'match':!latest.group||!template.group?'ungrouped':'anchor-changed';
+    }
+    // Only allowlisted action categories and counts leave the page. No labels,
+    // SVG paths, response text, draft text or DOM markup are collected.
+    return {baseline:summary(template),latest:summary(latest),comparison};
   }
   let rowMode=false,template=null;
   const SETTLE_MS=3000;
@@ -396,9 +478,9 @@
       // Never skip a newer unrecognised row in favour of an older matching one.
       const last=rows(editor).at(-1);
       if(!last||last.y<1){trackingReason='tracking-lost';return null;}
-      if(last.edgeSignature!==template?.edgeSignature){trackingReason='toolbar-unmatched';return null;}
+      if(!sameToolbarFamily(last,template)){trackingReason='toolbar-unmatched';return null;}
       if(last.node.closest('[aria-busy="true"],[data-is-streaming="true"]')){trackingReason='toolbar-settling';return null;}
-      return {editor,end:last.node,signature:last.signature,buttons:last.buttons,
+      return {editor,end:last.node,signature:last.signature,buttons:last.buttons,group:last.group,groupParent:last.group?.parentElement,
         columnWidth:editor.getBoundingClientRect().right-editor.getBoundingClientRect().left};
     }
     const list=pairs(),end=list.at(-1);
@@ -430,14 +512,14 @@
   function rowEnd(){
     const current=rows(cycle.editor),last=current.at(-1);
     if(!last||last.y<1){trackingReason='tracking-lost';return null;}
-    if(last.edgeSignature!==template?.edgeSignature){trackingReason='toolbar-unmatched';return null;}
+    if(!sameToolbarFamily(last,template)){trackingReason='toolbar-unmatched';return null;}
     const appended=current.filter(x=>!cycle.existing.has(x.node));
     if(appended.length!==1||last!==appended[0]){trackingReason='toolbar-settling';return null;}
     if(!cycle.anchor.isConnected||!(cycle.anchor.compareDocumentPosition(last.node)&4)){
       trackingReason='anchor-lost';return null;
     }
     if(last.node.closest('[aria-busy="true"],[data-is-streaming="true"]')){trackingReason='toolbar-settling';return null;}
-    return {editor:cycle.editor,end:last.node,signature:last.signature,buttons:last.buttons,
+    return {editor:cycle.editor,end:last.node,signature:last.signature,buttons:last.buttons,group:last.group,groupParent:last.group?.parentElement,
       columnWidth:cycle.editor.getBoundingClientRect().right-cycle.editor.getBoundingClientRect().left};
   }
   function cycleEnd(){
@@ -645,6 +727,7 @@
     const current=rows(binding.editor,binding),row=current.find(item=>item.node===binding.end);
     if(!row||row.signature!==binding.signature||row.buttons.length!==binding.buttons.length||
        row.buttons.some((button,i)=>button!==binding.buttons[i]))return false;
+    if(row.group!==binding.group||binding.group&&(!binding.group.isConnected||binding.group.parentElement!==binding.groupParent))return false;
     if(binding.end.closest('[aria-busy="true"],[data-is-streaming="true"]'))return false;
     // A later row, even with different icons, invalidates the reserved reply.
     return !current.some(item=>item.node!==binding.end&&(binding.end.compareDocumentPosition(item.node)&4));
@@ -801,7 +884,8 @@
       const ui=inspectUI();
       reply({ok:true,version:core.VERSION,visible:document.visibilityState==='visible',focused:document.hasFocus(),activeControl:activeControlKind(findEditor().found[0])==='other',inputs:Math.min(2,visibleAll(document,editable).filter(candidate).length),
         initialPending:!!initialPending,cycle:!!cycle,trackingReason:core.reasonCode(trackingReason),
-        reason:core.reasonCode(ui.reason),rows:rows(findEditor().found[0]).filter(r=>r.y>0).length,rowMode,turn:!!marker(),pairs:pairs().length,local,observed:!!cycle?.busy});return;
+        reason:core.reasonCode(ui.reason),rows:rows(findEditor().found[0]).filter(r=>r.y>0).length,
+        toolbar:toolbarDiagnostic(findEditor().found[0]),rowMode,turn:!!marker(),pairs:pairs().length,local,observed:!!cycle?.busy});return;
     }
     if(m.type==='disarm'&&arm===m.arm){picked=null;disarm();reply({ok:true});return;}
     if(m.type==='baseline'){
@@ -818,6 +902,7 @@
       const turn=marker();
       if(!turn){
         const row=ui.kind==='ready'&&!pairs().length?rows(findEditor().found[0]).at(-1):null;
+        if(row&&!row.actionLayout){fail('toolbar-unmatched');return;}
         if(ui.kind==='ready'&&(pairs().length||row?.y>0)&&typeof MutationObserver==='function'){
           rowMode=!!row;template=row;
           local=true;staged=m.arm;

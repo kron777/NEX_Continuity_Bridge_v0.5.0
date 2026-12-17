@@ -90,7 +90,15 @@ action('inspect',async()=>{
   const focusNote=r.visible===false?'Tab hidden':r.focused===false?'Page focus held by another surface (including this popup)':r.activeControl===true?'Another control has focus':r.focused===true?'Page focused':'Focus status unavailable; refresh after updating';
   const localNote=!r.local?'':r.initialPending===true?' · First automatic continuation pending':r.observed?' · Generation seen':automatic?' · Waiting for verified reply completion':' · Waiting for manual Send';
   const trackingNote=automatic&&C.reasons[r.trackingReason]?' · '+C.reasons[r.trackingReason]:'';
-  say('Page code '+(r.version||'older version; refresh this tab')+' · Inputs '+(r.inputs===2?'2+':r.inputs)+' · '+(C.reasons[r.reason]||'Check the page')+' · '+focusNote+' · Toolbars '+r.rows+' · Turn ID '+(r.turn?'found':'unavailable')+' · Feedback pairs '+r.pairs+localNote+trackingNote);
+  const toolbarNotes={'no-baseline':'Not tracking a toolbar yet',missing:'Latest toolbar missing',
+    'unknown-action':'Unrecognised or conflicting reply action',match:'Reply action family matches',
+    ungrouped:'Reply controls lack a matching group','anchor-changed':'Copy, Share or More could not be matched'};
+  const toolbar=r.toolbar,latest=toolbar?.latest;
+  const toolbarNote=!latest?'':' · Actions '+(toolbar.baseline?.count??'?')+' → '+latest.count+
+    ' ('+latest.actions.filter(action=>['copy','positive','negative','feedback','audio','share','more','unlabelled','unknown','conflict'].includes(action)).join('/')+')'+
+    ' · '+(toolbarNotes[toolbar.comparison]||'Check reply controls');
+  const versionNote=r.version===C.VERSION?'':' · Popup '+C.VERSION+'; refresh this chat to match page code';
+  say('Page code '+(r.version||'older version; refresh this tab')+versionNote+' · Inputs '+(r.inputs===2?'2+':r.inputs)+' · '+(C.reasons[r.reason]||'Check the page')+' · '+focusNote+' · Toolbars '+r.rows+' · Turn ID '+(r.turn?'found':'unavailable')+' · Feedback pairs '+r.pairs+localNote+trackingNote+toolbarNote);
 });
 action('arm',async()=>{
   const attempt=++armAttempt;

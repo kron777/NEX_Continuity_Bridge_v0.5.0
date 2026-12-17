@@ -111,7 +111,18 @@ test('automatic continuation is bounded to existing NEX authority',()=>{
   assert.doesNotThrow(()=>JSON.parse(C.prompt({autoSend:false})));
 });
 
-for(const version of ['missing','0.6.0','0.6.1','0.6.2','0.6.3','0.6.4','0.6.5','0.6.6'])test('stale page code '+version+' gives refresh guidance and cannot arm',async()=>{
+test('manifest, popup and page injection guard agree with the runtime version',()=>{
+  const read=file=>fs.readFileSync(path.join(__dirname,'..',file),'utf8');
+  const manifest=JSON.parse(read('manifest.json'));
+  const displayed=read('popup.html').match(/<p class="sub">v([^\s<]+)/)?.[1];
+  const guards=[...new Set([...read('content.js').matchAll(/globalThis\.(__nexBridgeV[0-9]+)\b/g)].map(match=>match[1]))];
+  assert.equal(manifest.version,C.VERSION);
+  assert.equal(displayed,manifest.version,'the popup must identify the package actually being armed');
+  assert.deepEqual(guards,['__nexBridgeV'+manifest.version.replace(/\./g,'')],
+    'the page injection guard must identify the same package');
+});
+
+for(const version of ['missing','0.6.0','0.6.1','0.6.2','0.6.3','0.6.4','0.6.5','0.6.6','0.6.7'])test('stale page code '+version+' gives refresh guidance and cannot arm',async()=>{
   const h=harness();h.tab.staleCode=version;
   const result=await h.arm();assert.equal(result.ok,false);assert.match(result.error,/Refresh this ChatGPT tab/);
   assert.equal((await h.get()).t,null);assert.deepEqual(h.local.nex040History?.keys||[],[]);

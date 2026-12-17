@@ -92,20 +92,24 @@ async function browser(mode='native',actionCount=6,edgeShapes=null){
     // These controls intentionally have no message/turn ancestor, as in the
     // fallback layout which requires toolbar detection in the first place.
     const row=element('DIV',{'role':'group'});
-    const actions=count===5?['copy','votes','speaker','share','more']:['copy','up','down','speaker','share','more'];
+    const actions=count===4?['copy','up','share','more']:count===5?['copy','votes','speaker','share','more']:['copy','up','down','speaker','share','more'];
     if(edges)[actions[0],actions[1],actions[actions.length-2],actions[actions.length-1]]=edges;
-    const nodes=actions.map((shape,i)=>({...element('BUTTON',{'aria-label':shape==='speaker'?'Read aloud':shape}),shape,action:shape==='speaker'?'audio':shape,parentElement:row,
+    // Default rows exercise the unlabelled fallback. Do not make synthetic SVG
+    // shape names into authoritative accessible labels; semantic fixtures below
+    // explicitly install the aria-label/title/testid metadata they exercise.
+    const nodes=actions.map((shape,i)=>({...element('BUTTON',shape==='speaker'?{'aria-label':'Read aloud'}:{}),shape,action:shape==='speaker'?'audio':shape,parentElement:row,
       compareDocumentPosition(other){return icons.indexOf(other)>icons.indexOf(this)?4:2;},
       box:{left:500+i*32,right:532+i*32,width:32,height:32,top:y-16,bottom:y+16},
       getBoundingClientRect(){return {...this.box};},
       querySelector(query){return query==='svg'?{querySelectorAll:selectors=>
         this.svgKind==='rect'&&!selectors.split(',').includes('rect')?[]:[{getAttribute:key=>key==='href'?'#'+this.shape:null}]}:null;}
     }));
+    row.querySelectorAll=query=>nodes.filter(button=>matches(button,query));
     wireAudio(nodes);
     icons.push(...nodes);toolbarRows.push(nodes);return nodes;
   }
   function audioControl(nodes=toolbarRows.at(-1)){return nodes.find(button=>button.action==='audio');}
-  function wireAudio(nodes){const audio=audioControl(nodes);audio.click=()=>setPlayback(audio.shape!=='audio-stop',nodes);}
+  function wireAudio(nodes){const audio=audioControl(nodes);if(audio)audio.click=()=>setPlayback(audio.shape!=='audio-stop',nodes);}
   function setPlayback(playing,nodes=toolbarRows.at(-1)){
     const audio=audioControl(nodes);audio.shape=playing?'audio-stop':'speaker';
     audio.attrs['aria-label']=playing?'Stop':'Read aloud';mutate();
@@ -199,6 +203,7 @@ async function browser(mode='native',actionCount=6,edgeShapes=null){
   const remountToolbar=(index=toolbarRows.length-1)=>{
     const old=toolbarRows[index],row=element('DIV',{'role':'group'});
     const replacements=old.map(button=>({...button,isConnected:true,parentElement:row}));
+    row.querySelectorAll=query=>replacements.filter(button=>matches(button,query));
     for(const button of old)button.isConnected=false;
     icons.splice(icons.indexOf(old[0]),old.length,...replacements);toolbarRows[index]=replacements;wireAudio(replacements);
     mutate();return replacements;
@@ -529,7 +534,7 @@ test('an observed reply cannot fall back to a matching toolbar behind a newer un
   a.equal(h.m.clicks,0);a.equal(h.local.nex040History.keys.length,0);
 });
 
-test('distinct observed replies can change six to five to six actions while preserving stable toolbar edges',async()=>{
+test('distinct six-to-five-to-six replies continue when their four fixed edge artwork tokens are identical',async()=>{
   const h=await browser('toolbar',6,['copy','votes','share','more']);await h.arm();
   await h.at(120000);a.equal(h.m.clicks,1);
   h.m.now=130000;h.finish(5);
@@ -1081,4 +1086,279 @@ test('v0.6.7: a nonempty alertdialog warning cannot resume after disappearing be
   h.m.now=150000;h.dialog(false);await h.advance(480000);
   a.equal(h.m.clicks,1);a.equal((await h.get()).sentCount,1);a.equal(h.local.nex040History.keys.length,1);
   a.equal(h.editor.value,'');
+});
+
+// These fixtures model valid DOM variations, not a capture of live ChatGPT.
+// SVG artwork and accessible control identity are independently mutable, so a
+// test cannot make reply-family compatibility true merely by sharing icon stubs.
+function toolbarMetadata(nodes,channel='aria-label'){
+  const labels={copy:'Copy',up:'Good response',down:'Bad response',votes:'Good response / Bad response',audio:'Read aloud',share:'Share',more:'More actions'};
+  for(const [index,button] of nodes.entries()){
+    for(const attr of ['aria-label','title','data-testid'])delete button.attrs[attr];
+    const label=labels[button.action];
+    if(!label)continue;
+    if(channel==='mixed'&&button.action==='copy')button.attrs['data-testid']='copy-turn-action-button';
+    else button.attrs[channel==='mixed'?(index%2?'title':'aria-label'):channel]=label;
+  }
+}
+function toolbarSvg(button,parts){
+  button.querySelector=query=>query==='svg'?{querySelectorAll:selectors=>parts.filter(part=>selectors.split(',').includes(part.tag)).map(part=>({getAttribute:key=>part.attrs[key]??null}))}:null;
+}
+function finishToolbar(h,count=6,channel='aria-label',change=()=>{}){
+  h.batch(()=>{
+    h.finish(count);
+    const row=h.toolbarRows.at(-1);
+    if(channel)toolbarMetadata(row,channel);
+    change(row);
+  });
+}
+async function firstToolbarSend(h,channel='aria-label'){
+  if(channel)toolbarMetadata(h.toolbarRows.at(-1),channel);
+  const armed=await h.arm();a.equal(armed.ok,true);a.equal(armed.rowMode,true,'this case must use reply-toolbar fallback');
+  await h.at(120000);a.equal(h.m.clicks,1);a.equal((await h.get()).sentCount,1);
+}
+async function toolbarSent(h,time,count){
+  await h.at(time);
+  const state=await h.get();
+  a.equal(h.m.clicks,count,'Unexpected continuation state '+JSON.stringify({kind:state.t.kind,reason:state.t.reason,sent:state.sentCount,paused:state.t.paused}));
+  a.equal(state.sentCount,count);a.equal(state.uncertain,false);
+  a.equal(new Set(h.local.nex040History.keys).size,count,'each continued reply needs its own durable key');
+}
+
+test('v0.6.8: ordinary unlabelled six-to-five-to-six replies continue without overriding edge artwork',async()=>{
+  const h=await browser('toolbar',6);await firstToolbarSend(h,null);
+  a.equal(h.toolbarRows[0][1].shape,'up');
+  h.m.now=130000;finishToolbar(h,5,null);a.equal(h.toolbarRows.at(-1)[1].shape,'votes');
+  await toolbarSent(h,240000,2);
+  h.m.now=250000;finishToolbar(h,6,null);a.equal(h.toolbarRows.at(-1)[1].shape,'up');
+  await toolbarSent(h,360000,3);
+  await toolbarSent(h,480000,3);
+});
+
+test('v0.6.8: a Copy control with copied checkmark artwork belongs to the next completed reply',async()=>{
+  const h=await browser('toolbar');await firstToolbarSend(h);
+  h.m.now=130000;finishToolbar(h,6,'aria-label',row=>{row[0].shape='copied-checkmark';});
+  await toolbarSent(h,240000,2);
+  h.m.now=250000;finishToolbar(h,6,'aria-label',row=>{row[0].attrs['aria-label']='Copied';row[0].shape='checkmark';});
+  await toolbarSent(h,360000,3);
+});
+
+test('v0.6.8: selected Good response artwork and combined votes do not become reply identity',async()=>{
+  const h=await browser('toolbar');await firstToolbarSend(h);
+  h.m.now=130000;finishToolbar(h,6,'aria-label',row=>{row[1].shape='thumb-up-filled';row[1].attrs['aria-pressed']='true';});
+  await toolbarSent(h,240000,2);
+  h.m.now=250000;finishToolbar(h,5,'aria-label',row=>{row[1].shape='combined-feedback-v2';});
+  await toolbarSent(h,360000,3);
+});
+
+for(const [description,parts] of [
+  ['inline paths',[{tag:'path',attrs:{d:'M8 4h10v12H8z'}},{tag:'path',attrs:{d:'M5 7v12h10'}}]],
+  ['a changed SVG resource ID',[{tag:'use',attrs:{href:'#icon-copy-render-2'}}]],
+])test('v0.6.8: semantic Copy identity survives '+description+' on the next reply',async()=>{
+  const h=await browser('toolbar');await firstToolbarSend(h);
+  h.m.now=130000;finishToolbar(h,6,'aria-label',row=>toolbarSvg(row[0],parts));
+  await toolbarSent(h,240000,2);
+});
+
+test('v0.6.8: nested SVG wrappers with the same descendant fragments still match',async()=>{
+  const h=await browser('toolbar');await firstToolbarSend(h,null);
+  h.m.now=130000;finishToolbar(h,6,null,row=>{
+    for(const button of row)toolbarSvg(button,[{tag:'use',attrs:{href:'#'+button.shape}}]);
+  });
+  await toolbarSent(h,240000,2);
+});
+
+for(const channel of ['aria-label','title','mixed'])test('v0.6.8: '+channel+' metadata recognises changing copy, share and more artwork across three continuations',async()=>{
+  const h=await browser('toolbar');await firstToolbarSend(h,channel);
+  h.m.now=130000;finishToolbar(h,5,channel,row=>{
+    row[0].shape='copy-layout-two';row.at(-2).shape='share-layout-two';row.at(-1).shape='more-layout-two';
+  });
+  await toolbarSent(h,240000,2);
+  h.m.now=250000;finishToolbar(h,6,channel,row=>{
+    row[0].shape='copy-layout-three';row.at(-2).shape='share-layout-three';row.at(-1).shape='more-layout-three';
+  });
+  await toolbarSent(h,360000,3);
+});
+
+test('v0.6.8: mixed labelled and unlabelled anchors require exact artwork for each unlabelled role',async()=>{
+  const h=await browser('toolbar');
+  toolbarMetadata(h.toolbarRows[0]);delete h.toolbarRows[0].at(-2).attrs['aria-label'];
+  await firstToolbarSend(h,null);
+  h.m.now=130000;finishToolbar(h,5,'aria-label',row=>{
+    row[0].shape='copy-alternate';delete row.at(-2).attrs['aria-label'];
+  });
+  await toolbarSent(h,240000,2);
+  h.m.now=250000;finishToolbar(h,6,'aria-label',row=>{
+    row[0].shape='another-copy';delete row.at(-2).attrs['aria-label'];row.at(-2).shape='unknown-unlabelled-share';
+  });
+  await h.at(360000);const held=await h.get();
+  a.equal(h.m.clicks,2);a.equal(held.sentCount,2);a.equal(held.t.reason,'toolbar-unmatched');
+  a.equal(held.uncertain,false);a.equal(h.local.nex040History.keys.length,2);
+});
+
+for(const [description,metadata] of [
+  ['unknown Copy label',{'aria-label':'Buy now'}],
+  ['contradictory known labels',{'aria-label':'Copy','title':'Share'}],
+  ['known label with unknown title',{'aria-label':'Copy','title':'Buy now'}],
+  ['known label with contradictory recognised testid',{'aria-label':'Copy','data-testid':'good-response-turn-action-button'}],
+])test('v0.6.8: '+description+' rejects the newer reply even when all SVG artwork matches',async()=>{
+  const h=await browser('toolbar');await firstToolbarSend(h);
+  h.m.now=130000;finishToolbar(h,6,'aria-label',row=>Object.assign(row[0].attrs,metadata));
+  await h.at(240000);const held=await h.get();
+  a.equal(h.m.clicks,1);a.equal(held.t.reason,'toolbar-unmatched');a.equal(held.uncertain,false);
+  a.equal(h.editor.value,'');a.equal(h.local.nex040History.keys.length,1);
+});
+
+test('v0.6.8: removing Copy metadata cannot authorise unfamiliar unlabelled artwork',async()=>{
+  const h=await browser('toolbar');await firstToolbarSend(h);
+  h.m.now=130000;finishToolbar(h,6,'aria-label',row=>{delete row[0].attrs['aria-label'];row[0].shape='unrecognised';});
+  await h.at(240000);a.equal(h.m.clicks,1);a.equal((await h.get()).t.reason,'toolbar-unmatched');
+  a.equal(h.local.nex040History.keys.length,1);
+});
+
+test('v0.6.8: a newer unknown labelled row blocks fallback to a matching completed row',async()=>{
+  const h=await browser('toolbar');await firstToolbarSend(h);
+  h.m.now=130000;finishToolbar(h,6,'aria-label');
+  h.batch(()=>{const newer=h.appendToolbar();toolbarMetadata(newer);newer[0].attrs['aria-label']='Buy now';});
+  await h.at(240000);a.equal(h.m.clicks,1);a.equal((await h.get()).t.reason,'toolbar-unmatched');
+  a.equal(h.local.nex040History.keys.length,1);
+});
+
+test('v0.6.8: a changed semantic family cannot replay the consumed old reply without a new completed toolbar',async()=>{
+  const h=await browser('toolbar');await firstToolbarSend(h);
+  h.m.now=130000;h.m.busy=false;h.m.done=true;h.toolbarRows[0][0].shape='copied-checkmark';h.mutate();
+  await h.at(240000);a.equal(h.m.clicks,1);
+  h.m.now=250000;h.remountToolbar();await h.at(360000);
+  a.equal(h.m.clicks,1);a.equal(h.local.nex040History.keys.length,1);a.equal((await h.get()).uncertain,false);
+});
+
+for(const [description,change] of [
+  ['Copy artwork',row=>{row[0].shape='copied-checkmark';}],
+  ['Copy control identity with unchanged artwork',row=>{row[0].attrs['aria-label']='Share';}],
+])test('v0.6.8: changing frozen '+description+' after authorization blocks Send and cannot retry the key',async()=>{
+  const h=await browser('toolbar');toolbarMetadata(h.toolbarRows[0]);await h.arm();
+  h.m.afterAuthorization=()=>{change(h.toolbarRows[0]);h.mutate();};
+  await h.at(120000);const held=await h.get();
+  a.equal(h.m.clicks,0);a.equal(held.sentCount,0);a.equal(held.t.paused,true);a.equal(held.t.reason,'reply-binding-changed');
+  a.equal(h.local.nex040History.keys.length,1);
+  h.m.afterAuthorization=null;await h.at(360000);a.equal(h.m.clicks,0);a.equal(h.local.nex040History.keys.length,1);
+});
+
+test('v0.6.8: four-action toolbars with unlabelled roles keep exact artwork matching',async()=>{
+  const h=await browser('toolbar',4);await firstToolbarSend(h,null);
+  h.m.now=130000;finishToolbar(h,4,null);await toolbarSent(h,240000,2);
+  h.m.now=250000;finishToolbar(h,4,null,row=>{row[0].attrs['aria-label']='Copy';row[0].shape='copied-checkmark';});
+  await h.at(360000);a.equal(h.m.clicks,2);a.equal((await h.get()).t.reason,'toolbar-unmatched');
+  a.equal(h.local.nex040History.keys.length,2);
+});
+
+test('v0.6.8: four-action grouped toolbars may change artwork when all four known roles still match',async()=>{
+  const h=await browser('toolbar',4);await firstToolbarSend(h);
+  h.m.now=130000;finishToolbar(h,4,'aria-label',row=>{row[0].shape='copied-checkmark';row[1].shape='selected-thumb';});
+  await toolbarSent(h,240000,2);
+});
+
+for(const [description,count,change] of [
+  ['changed known interior role despite identical artwork',4,row=>{row[1].attrs['aria-label']='Bad response';}],
+  ['changed action count despite identical edge artwork',5,row=>{row[1].attrs['aria-label']='Good response';row[1].shape='up';}],
+])test('v0.6.8: four-action family rejects '+description,async()=>{
+  const h=await browser('toolbar',4);await firstToolbarSend(h);
+  h.m.now=130000;finishToolbar(h,count,'aria-label',change);
+  await h.at(240000);a.equal(h.m.clicks,1);a.equal((await h.get()).t.reason,'toolbar-unmatched');
+  a.equal(h.local.nex040History.keys.length,1);
+});
+
+test('v0.6.8: an opaque structural testid does not contradict a recognised Copy label',async()=>{
+  const h=await browser('toolbar');await firstToolbarSend(h);
+  h.m.now=130000;finishToolbar(h,6,'aria-label',row=>{row[0].attrs['data-testid']='dynamic-control-7';row[0].shape='copy-alternative';});
+  await toolbarSent(h,240000,2);
+});
+
+test('v0.6.8: five automatic prompts survive changing reply families, playback, focus and a dialog without overlapping',async()=>{
+  const h=await browser('toolbar');await firstToolbarSend(h);
+  h.m.now=130000;finishToolbar(h,5,'title',row=>{row[0].attrs.title='Copied';row[0].shape='checkmark';});
+  h.setPlayback(true);h.audioControl().svgKind='rect';
+  await h.advance(239999);a.equal(h.m.clicks,1);
+  await toolbarSent(h,240000,2);
+  h.m.now=250000;finishToolbar(h,6,'mixed',row=>{
+    toolbarSvg(row.at(-2),[{tag:'path',attrs:{d:'M12 3v12M8 7l4-4 4 4M5 12v7h14v-7'}}]);
+  });
+  h.focus(false);await h.advance(360000);a.equal(h.m.clicks,2);
+  h.m.now=360001;h.focus(true);await h.advance(375001);a.equal(h.m.clicks,3);
+  h.m.now=390000;h.dialog(true);finishToolbar(h,5,null);
+  await h.advance(495001);a.equal(h.m.clicks,3,'a dialog cannot cause a hidden send');
+  h.m.now=500000;h.dialog(false);await h.advance(515001);a.equal(h.m.clicks,4);
+  h.m.now=530000;finishToolbar(h,6,'aria-label',row=>{row.at(-1).shape='three-dots-alternative';});
+  await h.advance(635001);a.equal(h.m.clicks,5);
+  await h.advance(755001);a.equal(h.m.clicks,5,'running generation cannot overlap a continuation');
+  const state=await h.get();a.equal(state.sentCount,5);a.equal(state.uncertain,false);a.equal(state.t.paused,false);
+  a.equal(new Set(h.local.nex040History.keys).size,5);a.equal(h.m.tabMessages.filter(message=>message.type==='baseline').length,1);
+});
+
+test('v0.6.8: ungrouped six-to-five actions retain strict original artwork matching',async()=>{
+  const h=await browser('toolbar');for(const button of h.toolbarRows[0])button.parentElement=null;
+  await firstToolbarSend(h,null);
+  h.m.now=130000;finishToolbar(h,5,null,row=>{for(const button of row)button.parentElement=null;});
+  await h.at(240000);a.equal(h.m.clicks,1);a.equal((await h.get()).t.reason,'toolbar-unmatched');
+  a.equal(h.local.nex040History.keys.length,1);
+});
+
+test('v0.6.8: changing only a frozen toolbar group parent after authorization blocks Send',async()=>{
+  const h=await browser('toolbar');toolbarMetadata(h.toolbarRows[0]);await h.arm();
+  const group=h.toolbarRows[0][0].parentElement,buttons=[...h.toolbarRows[0]];
+  h.m.afterAuthorization=()=>{
+    group.parentElement={tagName:'DIV',isConnected:true,parentElement:null,matches:()=>false,getAttribute:()=>null};h.mutate();
+  };
+  await h.at(120000);const held=await h.get();
+  a.ok(buttons.every(button=>button.parentElement===group&&button.isConnected),'button identity and direct parents did not change');
+  a.equal(h.m.clicks,0);a.equal(held.t.paused,true);a.equal(held.t.reason,'reply-binding-changed');
+  a.equal(h.local.nex040History.keys.length,1);
+});
+
+test('v0.6.8: an explicitly unknown interior action cannot hide between compatible anchors',async()=>{
+  const h=await browser('toolbar');await firstToolbarSend(h);
+  h.m.now=130000;finishToolbar(h,6,'aria-label',row=>{row[2].attrs['aria-label']='Purchase access';});
+  await h.at(240000);a.equal(h.m.clicks,1);a.equal((await h.get()).t.reason,'toolbar-unmatched');
+  a.equal(h.editor.value,'');a.equal(h.local.nex040History.keys.length,1);
+});
+
+test('v0.6.8: Check input describes matching six-to-five action families without changing send state',async()=>{
+  const h=await browser('toolbar');await firstToolbarSend(h);
+  h.m.now=130000;finishToolbar(h,5,'aria-label',row=>{row[0].shape='copied-checkmark';});
+  const inspected=await h.contentRequest({type:'inspect',path:'/c/automatic-test'});
+  a.equal(inspected.ok,true);a.equal(inspected.version,C.VERSION);a.equal(inspected.rowMode,true);
+  a.deepEqual(JSON.parse(JSON.stringify(inspected.toolbar)),{
+    baseline:{count:6,actions:['copy','positive','negative','audio','share','more'],grouped:true,valid:true},
+    latest:{count:5,actions:['copy','feedback','audio','share','more'],grouped:true,valid:true},
+    comparison:'match'
+  });
+  a.equal(h.m.clicks,1);a.equal((await h.get()).sentCount,1);a.equal(h.local.nex040History.keys.length,1);
+});
+
+test('v0.6.8: toolbar diagnostics expose only categories and never raw labels, SVG, draft or markup',async()=>{
+  const h=await browser('toolbar');await firstToolbarSend(h);
+  const privateLabel='PRIVATE_CONTROL_LABEL_73541',privateShape='PRIVATE_SVG_FRAGMENT_54736',privateDraft='PRIVATE_USER_DRAFT_82534';
+  h.m.now=130000;finishToolbar(h,6,'aria-label',row=>{
+    row[0].attrs['aria-label']=privateLabel;
+    toolbarSvg(row[0],[{tag:'path',attrs:{d:privateShape}}]);
+  });
+  h.editor.value=privateDraft;h.editor.textContent=privateDraft;
+  const inspected=await h.contentRequest({type:'inspect',path:'/c/automatic-test'}),diagnostic=inspected.toolbar;
+  a.equal(diagnostic.comparison,'unknown-action');a.equal(diagnostic.latest.valid,false);
+  a.equal(diagnostic.latest.actions[0],'unknown');
+  a.deepEqual(Object.keys(diagnostic).sort(),['baseline','comparison','latest']);
+  for(const summary of [diagnostic.baseline,diagnostic.latest]){
+    a.deepEqual(Object.keys(summary).sort(),['actions','count','grouped','valid']);
+    a.ok(summary.actions.every(action=>['copy','positive','negative','feedback','audio','share','more','unlabelled','unknown','conflict'].includes(action)));
+  }
+  const message=JSON.stringify(inspected);
+  for(const secret of [privateLabel,privateShape,privateDraft])a.equal(message.includes(secret),false);
+  a.equal(h.m.clicks,1);a.equal(h.editor.value,privateDraft);
+});
+
+test('v0.6.8: an explicitly invalid initial toolbar is rejected before the monitor arms',async()=>{
+  const h=await browser('toolbar');toolbarMetadata(h.toolbarRows[0]);h.toolbarRows[0][0].attrs['aria-label']='Buy now';
+  const result=await h.arm();a.equal(result.ok,false);
+  a.equal((await h.get()).t,null);a.equal(h.m.tabMessages.some(message=>message.type==='watch'),false);
+  await h.at(240000);a.equal(h.m.clicks,0);a.equal((await h.get()).sentCount,0);
 });

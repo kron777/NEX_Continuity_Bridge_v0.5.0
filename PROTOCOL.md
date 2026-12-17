@@ -1,0 +1,76 @@
+# Continuation protocol audit
+
+**Audit date:** 17 December 2026. **Scope:** popup, shared core, background worker, page script, and their continuation messages. The v0.6.7 source was audited before the v0.6.8 detector correction; the completed v0.6.8 patch was then compared directly with the preserved v0.6.7 package. This audit records interface contracts and structural evidence; it contains no conversation bodies.
+
+## Finding
+
+The audited messages agree on their field names, identities and state transitions. No popup-to-page command mismatch was found. The reported **Latest reply controls do not match** condition is produced by the page's reply-toolbar classifier before a draft or send reservation. It is distinct from an unavailable Send control or an uncertain submission.
+
+The latest supplied screenshot does not display the extension header or page-code version. It establishes the diagnostic, not the installed version or the particular icon that failed the comparison.
+
+## Contracts checked
+
+| Stage | Contract and checks |
+| --- | --- |
+| Configuration | The popup passes an explicit `autoSend` boolean. Shared configuration forces `autoFill` when automatic sending is selected. Direction and Result affect the manual prompt only. |
+| Baseline | The worker creates a fresh `arm` and sends `path`, `arm` and `autoSend`. The page returns `key`, `doc` and `version`. The worker requires the current page-code version and a valid key; automatic mode rejects observation-only baselines. |
+| Watch | The worker sends `path`, `arm`, `doc`, `autoSend` and `nextDue`. The page accepts only its current document, staged arm and route. |
+| Sample | The page sends `path`, `arm`, `doc`, `kind`, `reason`, `key` and `done`. The worker validates extension sender, frame 0, selected tab, arm, document and route. A reservation requires a completed reply and a valid hashed key. |
+| Reservation | The worker records the consumed key and pending token before returning a fill instruction. The page matches its key and arm, then verifies the same reply and empty composer before insertion. |
+| Send authorization | The page returns `path`, `arm`, `doc` and `token`. The worker requires the token in both session and durable pending state, automatic mode and no prior attempt. It persists `attempted=true` before granting one-use permission. |
+| Send receipt | The page reports the same arm, document and token with an allowlisted result. A send is credited only after authorization and observed response start. Uncertain results retain the pending evidence and pause. |
+| Loading recovery | `identity` proves version, route, document, arm and armed state. `resume-check` retains those identities and the original deadline. It cannot adopt another document or create a new monitor. |
+| Stop | Stop removes the active monitor and disarms the matching page. Unresolved action evidence remains. Stale callbacks and recovery timers cannot affect a new arm. |
+
+The implementation of these contracts is in `popup.js` (`cfg`, `refresh`, arm action), `background.js` (`handle`, `identityReason`, `verifySameDocument`), `content.js` (`probe`, `prepareDraft`, `sendPrepared`, message listener), and `core.js` (`config`, `judge`, `targetPath`).
+
+## Reported stall
+
+In v0.6.7, `latestSnapshot` and `rowEnd` compare the latest discovered toolbar's raw SVG edge signature with the template captured when the monitor was armed. A mismatch sets `toolbar-unmatched`. When no completed marker can be returned, `probe` sends `tracking` with that reason. The worker records a temporary hold, preserves the overdue opportunity, and grants no fill instruction. The popup displays the same allowlisted reason.
+
+That path explains why the composer remains empty even after the countdown expires. It does not establish whether the mismatch came from a changed icon state, a different action arrangement, or a different discovered row; the detector regression and structural inspection supply that evidence separately.
+
+## Guards retained
+
+- The original arm, document, route, observed generation, reply identity and consumed-key history remain authoritative. The correction must not silently restart monitoring to recover a classifier mismatch.
+- A newly completed reply still requires the applicable completion evidence, ordering and settling checks. A temporary visibility, focus, typing or dialog hold is not evidence of a completed reply.
+- Preparing a continuation and sending it remain separate operations. The prepared draft must match exactly, with the same composer and reserved reply, followed by current Send-control verification and one-use authorization.
+- A running response is allowed to finish. Stop, route changes, warnings and uncertain sends retain their existing handling. The interval remains 120 seconds; a ready overdue opportunity may recover without another full interval.
+- The extension reads interface controls and bounded interface warnings, not the assistant reply body, to make these decisions. Governance words in a reply do not cause an extension HOLD. Existing Phase 0 authority continues to be carried by the fixed continuation prompt and applied by the receiving conversation.
+
+Local toolbar-mode baseline IDs include the arm UUID. A deliberate manual restart therefore creates a new first-continuation opportunity. The consumed-key guarantee must not be described as durable recognition of the same visual reply across a new arm; automatic recovery must preserve the existing arm.
+
+## Evidence and limits
+
+The protocol audit ran `node --test tests/automatic-state.test.cjs` against the v0.6.7 baseline: **54 passed, 0 failed**. These tests include stale page versions, deadlines, temporary holds, sender and token rejection, one-use authorization, duplicate receipts, Stop, storage failure, uncertain outcomes and same-document recovery.
+
+The audited runtime hashes were:
+
+| File | SHA-256 |
+| --- | --- |
+| `background.js` | `4d4193ccac9e7e3ab9b8b6acb53c6d45605b1ae9c18e66d21aade7ab525486a8` |
+| `content.js` | `f2fec4c7100f4b731e02bf5093318fa05a7443c12a7fccdc87d62b6c5d7e8227` |
+| `core.js` | `21d9f9e4304900ced861a8dc4e9ede33f1d713dfef43c0cf952542cafb256c81` |
+
+## Final v0.6.8 review
+
+Direct comparison with the preserved v0.6.7 ZIP confirmed:
+
+- `background.js` is byte-identical. Reservation, persistence, authorization, receipt, deadline, identity, recovery and Stop handling did not change.
+- The only shared-core change is the version. The manifest, core, popup header and page injection guard all identify **0.6.8**. Permissions and script-loading order did not change.
+- The detector uses action-family recognition across different completed replies while retaining the original cycle and one-use key. There is no new automatic re-arm, baseline reset or identity substitution to escape a mismatch.
+- Final sending still binds the exact reserved reply controls, their signature and composer. The patch additionally checks the reserved toolbar group and its parent; semantic matching between replies does not replace those final checks.
+- The `inspect` response adds `toolbar: {baseline, latest, comparison}`. Each available toolbar summary contains `count`, allowlisted `actions`, `grouped` and `valid`. The popup consumes the same fields and comparison categories, tolerates an absent diagnostic from older page code, and explicitly shows a popup/page version mismatch. No raw action labels, SVG shapes, conversation bodies or draft text are included in that diagnostic.
+
+Two targeted release tests passed on the completed v0.6.8 runtime: **version parity across the package** and **rejection of stale v0.6.7 page code**. The main verification record contains the detector regressions and complete release-suite results; this review did not rerun that full suite.
+
+The final runtime files inspected for this review were:
+
+| File | SHA-256 |
+| --- | --- |
+| `background.js` | `4d4193ccac9e7e3ab9b8b6acb53c6d45605b1ae9c18e66d21aade7ab525486a8` |
+| `content.js` | `9e33e09b21ca789e3b53aae99b34b40885d581e84f69c1ee2c42585c3e7a84df` |
+| `core.js` | `b22ae2027f30bc682cbe8ceb1a83b259e12caff41c1af57fd350f2dbc79ecb81` |
+| `popup.js` | `267a0a21a22ed894c6b26c4165d3ea12f528ffdb688d80ac8eabe7111778506d` |
+
+Offline protocol checks do not demonstrate repeated sending in the installed browser. Live verification still requires the installed page-code version, successive completed replies producing successive continuations, and a working Stop without duplicate submission. The latest screenshot cannot prove those results or identify the specific control that failed its earlier match.

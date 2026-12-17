@@ -1,16 +1,26 @@
 ![NEX Continuity Bridge](assets/bridge.svg)
 
-# NEX Continuity Bridge · v0.6.7
+# NEX Continuity Bridge · v0.6.8
 
 A Brave extension that keeps one selected **NEX Phase 0** conversation moving. It checks roughly every **120 seconds** and can automatically prepare and send the next continuation after a reply finishes. The original draft and reminder modes remain available.
 
-**Status · 17 December 2026:** v0.6.7 fixes a repeat-continuation stall after a dialog opens. The installed v0.6.6 log shows **one sent continuation**, then **Dialog open**, followed by **Reply tracking is unavailable**. The previous code discarded the reply it was watching when a dialog appeared. This update preserves that reply and rechecks it after the dialog closes. **303/303 offline checks pass**, including second and third automatic continuations. Installed v0.6.7 operation still needs verification; see [the evidence record](VERIFICATION.md).
+**Status · 17 December 2026:** v0.6.8 fixes reproduced **Latest reply controls do not match** stalls. The previous detector treated a change to Copy or feedback artwork as a different kind of reply. The correction recognises compatible reply actions while keeping the exact prepared reply bound to its Send attempt. **336/336 offline checks pass**, including five successive automatic prompts through changing toolbar layouts, playback, focus and a dialog. The popup/page/send contracts were checked together. Installed v0.6.8 operation still needs verification; see [the evidence record](VERIFICATION.md) and [protocol audit](PROTOCOL.md).
 
 **[Download the extension](https://github.com/kron777/NEX_Continuity_Bridge_v0.5.0/archive/refs/heads/auto-continuation-120s-v0.6.0.zip)** · [Install](#install-in-brave) · [Automatic continuation](#automatic-continuation) · [Manual modes](#manual-draft-and-reminder-modes) · [Troubleshooting](#troubleshooting) · [Tests](#tests-and-verification)
 
 > **Choose how this chat continues.** Enable **Automatically send the next continuation** to send the displayed prompt automatically. Leave it off to review and send each draft yourself. Automatic mode waits while a reply is running and does not start overlapping requests.
 
-## What v0.6.7 fixes
+## What v0.6.8 fixes
+
+The latest supplied log reports **Waiting for verified reply completion · Latest reply controls do not match** after the countdown. That condition occurs before a draft is prepared or Send is authorised. The shared prompt and message protocol are consistent; the page detector rejects the new toolbar.
+
+Earlier code compared the raw SVG artwork of the first two and last two buttons with the original reply. A six-button toolbar with separate feedback buttons could therefore reject a five-button toolbar with combined feedback. Copy success marks, selected feedback and equivalent icons rendered differently also reproduced the stall. The older six-to-five test forced identical edge artwork and missed the natural transition.
+
+This version separates **recognising a new reply's action family** from **binding the exact reply before Send**. Known Copy/Copied, feedback, audio, Share and More labels are classified consistently. A coherent grouped toolbar can change its feedback arrangement while preserving the Copy/Share/More anchors. Unlabelled anchors still require exact artwork; ungrouped layouts retain the prior strict comparison. Unknown or conflicting labelled controls wait instead of being accepted.
+
+The final send still checks exact connected controls, parents, artwork signature, action identities and composer. It also checks the toolbar group and its parent. Generation, one new latest reply, settling, one-use permission, Stop and uncertain-send protections remain. **Check input** now reports baseline/latest action counts, known action categories and the specific comparison outcome without collecting reply text, draft text, raw labels or SVG markup.
+
+## Retained v0.6.7 correction
 
 Opening a normal dialog now temporarily blocks sending while retaining the reply already being watched. Closing it rechecks the original reply and restarts its settling period. The existing two-minute deadline and one-use reply history remain intact, so a due continuation can resume without another manual prompt or a new monitor.
 
@@ -66,7 +76,7 @@ An empty rich-text input can render as a line break. Version 0.6.0 could mistake
 2. Open `brave://extensions`. If you are upgrading, stop the previous monitor and disable the old copy first.
 3. Enable **Developer mode**, choose **Load unpacked**, and select the folder containing [manifest.json](manifest.json). If you replaced files in an existing unpacked installation, use its **Reload** button.
 4. Pin the **N** icon. Save any unsent work, then refresh the ChatGPT tab once so it loads the updated extension code.
-5. Open the extension and confirm that its header says **v0.6.7** before starting it again. If the old version left its continuation in the input, review it and remove only that extension-created draft before re-arming; keep any other unsent work.
+5. Open the extension and confirm that its header says **v0.6.8** and **Check input** reports page code **0.6.8** before starting it again. If the old version left its continuation in the input, review it and remove only that extension-created draft before re-arming; keep any other unsent work.
 
 No build step, API key, desktop helper or external server is required. Keep the computer and browser running and the selected ChatGPT tab visible and focused. Browser sleep, suspension and timer throttling can delay a check.
 
@@ -109,20 +119,23 @@ Choose **Arm this chat**, close the popup and send your next message yourself. T
 | --- | --- |
 | Watching this chat | A message or turn ID with completion controls. |
 | Local mode | A tracked send, generation starting and finishing, and a new pair of feedback buttons. |
-| Reply toolbar | The same generation sequence followed by one newly appended row matching stable edge controls. Optional middle actions can differ between replies; the candidate's control count must be stable before use. For rows with five or more controls, matching uses the first two and last two icons so a changing middle playback icon does not erase the reply match. This works without labelled thumbs or a turn ID. |
+| Reply toolbar | The same generation sequence followed by one newly appended compatible action row. Grouped rows with five or more controls match Copy/Share/More through known action identities or exact unlabelled artwork, allowing the feedback arrangement to differ. Ungrouped rows retain strict raw matching; four-control rows require compatible counts and roles. The candidate must settle before its exact controls and group are frozen for Send. |
 | Reminders only | The generation control disappearing can prompt manual review. Drafting and automatic sending remain unavailable when stronger reply evidence is missing. |
 
 Automatic mode requires a usable completed-reply detector and rejects a reminders-only start. A matching toolbar establishes an interface transition, not whether an answer is correct. Review the work itself when assessing progress or completion.
 
+Known semantic labels currently use an exact English allowlist. A fully unlabelled grouped row is matched through structure and exact outer artwork, not inferred feedback meaning. Unrecognised or contradictory labels remain a diagnostic hold. The [protocol audit](PROTOCOL.md) details the separate message identities, reservations and receipts.
+
 ## Troubleshooting
 
+- **Latest reply controls do not match?** v0.6.8 corrects reproduced Copy/feedback artwork and six-to-five arrangement failures. After updating, confirm both popup and page code versions. **Check input** now shows the baseline/latest action counts and whether the action family matches, an action is unknown, the group is missing, or an outer action could not be matched. These diagnostics describe controls only. A new or unsupported layout can still require inspection.
 - **Dialog open, then reply tracking unavailable?** This sequence is corrected in v0.6.7. Update the extension, refresh the finished chat once, and start its monitor again. The old v0.6.6 monitor has already lost its tracking record; simply waiting does not rebuild it. In v0.6.7, an ordinary dialog temporarily blocks sending and closing it rechecks the same tracked reply. Actual warnings still require review.
 - **A second reply box is open?** Close any diagnostic Question card or extra chat panel after saving its contents. The extension requires one input and waits for active generation to finish.
 - **Countdown expires with no send?** Read the last check's reason. An open popup can take keyboard focus from the chat. Choose **Close popup · keep running**, then return focus to the conversation. An overdue continuation resumes once the chat is ready and its quiet and settling periods finish. The popup shows **Continuation due · resumes when ready** during the hold. Closing the popup keeps the monitor armed.
 - **Loading or a connection hold?** Same-page loading is temporary in v0.6.6. Local activity records **Same document verified · monitoring continues** when the original page reconnects. A real page unload, replacement or lost connection has a separate reason. Review any unsent work and restart monitoring only after the intended chat is stable; automatic recovery never silently creates a new monitor.
 - **Reply tracking was lost?** The first unused continuation can reconnect when the current reply and composer are stable. Later observed replies can also survive an input redraw if the same composer and exact finished reply controls remain. A submitted message must finish before it can proceed. Local activity records the specific missing evidence; no send is counted merely because the timer ran or a reply was rebound.
 - **Listening to a reply?** Read-aloud playback is separate from response generation. A changing playback icon or focus left on a recognised reply-toolbar button does not discard a finished reply. Genuine generation and Stop monitor retain their controls.
-- **No continuation yet?** Open **Local activity** to see the actual check times and the current reason for waiting. Choose **Check input** for the editor count, toolbar count and turn ID status.
+- **No continuation yet?** Open **Local activity** to see the actual check times and the current reason for waiting. Choose **Check input** for the editor count, toolbar count, turn ID status and action-family comparison.
 - **Only drafts appear?** Confirm that **Automatically send the next continuation** is enabled. Stop the monitor before changing modes, then start it again. An upgrade preserves previous manual settings.
 - **Two inputs?** Close the side panel. For an unrecognised input, stop the monitor, choose **Pick input**, click inside the main typing area and start again.
 - **Reminders-only detection?** Stop, bring the latest finished reply and its toolbar into view, leave the input empty for 12 seconds, then try again. Automatic mode cannot start with reminders-only evidence. Manual mode and **Copy JSON** remain available.
@@ -141,19 +154,19 @@ The active tab and conversation path stay in session storage. Local storage hold
 
 ## Tests and verification
 
-This branch contains v0.6.7. See [VERIFICATION.md](VERIFICATION.md) for the tested scope, package identity and live status.
+This branch contains v0.6.8. See [VERIFICATION.md](VERIFICATION.md) for the tested scope, package identity and live status, and [PROTOCOL.md](PROTOCOL.md) for the component contract audit.
 
 With a recent Node.js version, run from the repository root:
 
 ```sh
-node --test tests/*.test.cjs
+node --test --test-reporter=tap tests/*.test.cjs
 ```
 
-**303/303 offline checks passed for v0.6.7**, including **124/124 combined background/content cases** and **54/54 background state cases**. The [current full TAP report](verification/offline-tests.tap) and [verification record](VERIFICATION.md) preserve the executed results. The dialog tests continue through the second and third automatic sends with the same monitor and deadline, and require three fresh seconds of reply settling after closing. They also retain Stop, warning, uncertain-send, draft, navigation and ambiguous-reply protections.
+**336/336 offline checks passed for v0.6.8**, including **155/155 combined background/content cases** and **56/56 background state cases**. The [current full TAP report](verification/offline-tests.tap) and [verification record](VERIFICATION.md) preserve the executed results. Thirty-one new detector cases cover the natural layout transition, semantic artwork variants, multiple cycles, final-send binding, unknown controls, grouping and private diagnostics. Two additional release checks cover version parity and stale v0.6.7 page rejection. Earlier Stop, warning, uncertain-send, draft, navigation, loading and dialog checks remain passing.
 
-The same 15 dialog cases against the exact preserved v0.6.6 runtime produced **11 passes and 4 failures**. Those four failures demonstrate lost recovery during generation, after completion, before the next due time, and when the same completed reply survives an input-only redraw. The [comparison report](verification/v0.6.6-dialog-regressions.tap) and [original v0.6.6 full report](verification/v0.6.6-offline-tests.tap) are retained with earlier verification records.
+The same 31 new cases against the untouched v0.6.7 runtime produced **6 passes and 25 failures**. These include reproduced stalls, new rejection requirements and diagnostic assertions; they are not 25 independently observed live incidents. The [comparison report](verification/v0.6.7-toolbar-regressions.tap), [original v0.6.7 full report](verification/v0.6.7-offline-tests.tap) and earlier evidence are retained.
 
-**Installed v0.6.6 sent once, then lost reply tracking.** The supplied log shows **Dialog open** at 21:17:16 SAST, followed by **Reply tracking is unavailable** at 21:18:57 and 21:18:58. The source reproduction matches that sequence; it does not identify which live dialog appeared. Brave was reachable, but another browser session controlled the target chat, so installed v0.6.7 repeated sending remains unverified.
+**The latest installed report is an action-signature mismatch.** The supplied log shows that reason twice at 21:51:52 SAST on 17 December. The screenshot does not show the installed version or exact changed icon. Brave was reachable, but another browser session controlled the target chat, so its controls could not be inspected and installed v0.6.8 repeated sending remains unverified.
 
 A complete live check must observe the installed version, one automatic continuation from a finished reply, a new reply followed by the next continuation, no repeat submission for the same reply, and a working stop. Actual check and send times should be visible in **Local activity**.
 

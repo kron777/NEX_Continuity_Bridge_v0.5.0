@@ -1,8 +1,55 @@
-# NEX Continuity Bridge v0.6.7 verification
+# NEX Continuity Bridge v0.6.8 verification
 
 Date: 17 December 2026 (South Africa).
 
-## Latest installed report: a dialog erased reply tracking
+## Latest installed report: reply controls do not match
+
+The latest supplied screenshot shows automatic sending selected, an active monitor, an empty composer and a finished reply. Local activity on 17 December 2026 (South Africa time) records:
+
+| Time | Observed entry |
+| --- | --- |
+| 21:50:54 | +120.0 s · Chat has no focus |
+| 21:51:52 | +57.4 s · Waiting for verified reply completion · Latest reply controls do not match |
+| 21:51:52 | +0.5 s · Waiting for verified reply completion · Latest reply controls do not match |
+
+This identifies the `toolbar-unmatched` detector path. It occurs before reservation, preparation or Send authorization. The screenshot is scrolled below the version header: it does not establish the installed version, exact icon variation or DOM structure. The inspected source baseline is the previously delivered v0.6.7 package.
+
+## Current correction: separate action-family recognition from exact reply binding
+
+The untouched v0.6.7 scripts reproduce one successful continuation followed by `tracking / toolbar-unmatched` when a natural six-control row becomes five controls, when Copy changes to a success mark, when feedback changes selection artwork, and when the same labelled icon uses a different SVG representation or resource identifier. These are synthetic valid DOM cases running the actual content/background scripts, not captured live ChatGPT markup.
+
+The old cross-reply signature included the raw SVG data of the first two and last two buttons. Thus a feedback control's artwork became part of reply-family identity. The older six-to-five-to-six test explicitly assigned identical edge shapes to every row and did not exercise the natural separate-vote to combined-vote change. Its name now states that limitation, and an independent natural transition case covers it.
+
+Version 0.6.8 classifies exact known action labels and recognised action test IDs, rejecting unknown or contradictory accessible labels. A bounded common group must contain exactly the eligible row controls before relaxed comparison is used. Grouped rows with five or more controls compare Copy, Share and More anchors; known semantic identities tolerate artwork changes, while an unlabelled anchor still requires the original exact artwork. The variable feedback/audio area can change arrangement. Ungrouped layouts retain the original strict raw comparison. Four-control layouts require the same count and compatible known roles before any artwork shortcut; complete matching semantic roles permit their artwork to change.
+
+This change concerns recognition between replies. The prepared reply retains its exact control nodes, direct parents, raw candidate edge signature, action categories, composer and reply key. The frozen binding now also includes the common group and its parent. Changes after authorization cannot rebind or replay the reservation. Real observed generation, one newly appended latest row, connected ordered prior anchor and settling remain required for later continuations. No automatic re-arm or replacement baseline is used.
+
+The new Check input diagnostic reports only counts, allowlisted action categories, grouping flags and comparison outcomes. It includes no raw labels, SVG markup, reply text or draft text. Explicit unsupported labels deliberately wait. A fully unlabelled grouped row is recognised through bounded structural and outer-artwork compatibility; this is not a claim to infer arbitrary feedback semantics.
+
+## v0.6.8 verification
+
+`node --test --test-reporter=tap tests/*.test.cjs`: **336 passed; 0 failed; 0 skipped**. The [full executed report](verification/offline-tests.tap) includes **155/155 combined actual-script background/content cases**, **56/56 background-state cases**, and all existing suites.
+
+Thirty-one new integrated cases cover natural six/five transitions, Copy and vote state, inline SVG versus references, changing resource IDs, aria-label/title/mixed metadata, partial unlabelled anchors, unknown and conflicting controls, strict four-control rules, grouping, consumed replies, frozen artwork/identity/group changes, diagnostic privacy and invalid initial toolbars. One scenario observes **five successive automatic prompts** under the same monitor through changing layouts, audio, focus and a dialog, asserting unique keys and no overlapping generation. The fixture's default raw SVG tokens no longer double as artificial accessible labels.
+
+The same 31 cases against the exact preserved v0.6.7 runtime produced **6 passes and 25 failures**, retained in the [comparison report](verification/v0.6.7-toolbar-regressions.tap). These failures include newly required rejection and diagnostic behavior as well as reproduced stalls; they are not evidence of 25 separate installed defects. The untouched v0.6.7 source hash was checked before the comparison, and its [303-case full report](verification/v0.6.7-offline-tests.tap) is retained.
+
+The added package-version test compares the shared core, manifest, popup header and content injection guard; the stale-page test now rejects v0.6.7. All four runtime JavaScript syntax checks pass. The manifest permissions and loading order are unchanged, the background worker is byte-identical to v0.6.7, and the core changes only its version.
+
+The [completed protocol audit](PROTOCOL.md) checked configuration, baseline, watch, sample, reservation, one-use send authorization, receipt, loading recovery, Stop and the additive diagnostic contract. The sender/receiver fields and identities agree. Independent detector review identified and corrected a four-control early-return ordering issue, then passed all eight targeted boundary cases. No remaining blocking source defect was found in this bounded correction.
+
+Brave was reachable, but the target chat was owned by another browser session. Its exact live toolbar variation could not be inspected. No installed v0.6.8 consecutive-send or Stop result is claimed.
+
+Current runtime SHA-256 values:
+
+| File | SHA-256 |
+| --- | --- |
+| `background.js` | `4d4193ccac9e7e3ab9b8b6acb53c6d45605b1ae9c18e66d21aade7ab525486a8` |
+| `content.js` | `9e33e09b21ca789e3b53aae99b34b40885d581e84f69c1ee2c42585c3e7a84df` |
+| `core.js` | `b22ae2027f30bc682cbe8ceb1a83b259e12caff41c1af57fd350f2dbc79ecb81` |
+| `popup.js` | `267a0a21a22ed894c6b26c4165d3ea12f528ffdb688d80ac8eabe7111778506d` |
+
+## Retained installed v0.6.6 report: a dialog erased reply tracking
 
 The supplied v0.6.6 popup remains **AUTO · REPLY TOOLBAR**, with **Continuation due · resumes when ready**, **13 checks**, and **1 sent · 1 prepared**. Its Local activity on 17 December 2026 (South Africa time) shows:
 
@@ -14,7 +61,7 @@ The supplied v0.6.6 popup remains **AUTO · REPLY TOOLBAR**, with **Continuation
 
 This establishes an armed monitor with one recorded send and a subsequent tracking failure. The screenshot does not identify the dialog, prove that the popup itself caused it, or expose the content-script state directly.
 
-## Current correction: retain the observed reply across a normal dialog
+## Retained v0.6.7 correction: retain the observed reply across a normal dialog
 
 The actual v0.6.6 scripts reproduce this sequence. `observeBusy()` previously called `resetCycle()` for every visible dialog. After the first automatic send, the initial reply key had been consumed and the send barrier remained set. Closing the dialog left no tracked reply, so later ready checks reported `tracking-lost` indefinitely unless another generation was observed.
 
@@ -24,7 +71,7 @@ Retaining the candidate's exact nodes allows the existing same-composer input-on
 
 ## v0.6.7 verification
 
-`node --test --test-reporter=tap tests/*.test.cjs`: **303 tests passed; 0 failed; 0 skipped**. The [full executed TAP report](verification/offline-tests.tap) is included. The actual-script combined background/content harness passes **124/124**, and the background state suite **54/54**.
+`node --test --test-reporter=tap tests/*.test.cjs`: **303 tests passed; 0 failed; 0 skipped**. The [preserved full TAP report](verification/v0.6.7-offline-tests.tap) is included. The actual-script combined background/content harness passes **124/124**, and the background state suite **54/54**.
 
 The 15 dialog regression cases cover the reported sequence during generation and after completion, second and third sends without re-arming, preserved deadlines, three fresh seconds of settling after closing, input-only redraw with exact controls, and a separately observed later generation. Negative cases retain no-new-reply, Stop, uncertain-send, navigation, replaced-anchor, replaced-editor-and-reply, user-draft and post-authorization protections. They also reject an entire unobserved extra generation and a transient nonempty alert dialog.
 
@@ -34,7 +81,7 @@ Two new compatibility checks reject stale v0.6.5 and v0.6.6 page code after upgr
 
 Brave was reachable during this repair, but the target NEX conversation was owned by another browser session. No live v0.6.7 installation, second send or Stop result is claimed. A complete installed check remains necessary. The source fix is verified by the executed cases above.
 
-Current runtime SHA-256 values:
+Retained v0.6.7 runtime SHA-256 values:
 
 | File | SHA-256 |
 | --- | --- |
@@ -240,14 +287,16 @@ The preserved `NEX_Continuity_Bridge_v0.6.5.zip` has SHA-256 `0fa37132c807c533e9
 
 The preserved `NEX_Continuity_Bridge_v0.6.6.zip` has SHA-256 `f03176bc9f48c7e2c1158b9fc8acb2674547bbe457608243fc4126c9476473d4`. Its 21 files were pushed at commit `b2bdc89251050c19c81e4fb89c5e3598ac6d3e45`. Its original full test report is now retained at `verification/v0.6.6-offline-tests.tap`.
 
-The v0.6.7 package contains the corrected source, manifest, popup, tests, this verification record and current and historical test reports. Its manifest, core version, content injection guard and popup header agree on 0.6.7. Earlier ZIP files remain unchanged. The new package checksum is reported alongside the delivered file, so the package need not contain its own recursive checksum.
+The preserved `NEX_Continuity_Bridge_v0.6.7.zip` has SHA-256 `db272ef0617eae435a790663b0112cea43f09b3e9eecbbbfea2e2acc497bb198`. Its 23 files were pushed at commit `fd9b26e499322122ae9fff8f337b54b7ea258c40`. Its full report is retained at `verification/v0.6.7-offline-tests.tap`.
+
+The v0.6.8 package contains the corrected source, manifest, popup, tests, protocol audit, this verification record and current and historical test reports. Its manifest, core version, content injection guard and popup header agree on 0.6.8. Earlier ZIP files remain unchanged. The new package checksum is reported alongside the delivered file, so the package need not contain its own recursive checksum.
 
 ## Remaining live check
 
-During an earlier investigation, the connected browser's URL security policy blocked the extensions-management page. In this correction's live attempt, Brave was reachable but the target NEX chat was owned by another browser session, so the connection could not inspect or operate that tab. The supplied screenshots establish installed v0.6.6 and its one-send tracking stall. No v0.6.7 installation or live send is claimed. The next installed check needs the following observations.
+During an earlier investigation, the connected browser's URL security policy blocked the extensions-management page. In this correction's live attempt, Brave was reachable but the target NEX chat was owned by another browser session, so the connection could not inspect or operate that tab. The newest screenshot establishes a toolbar-matching stall but does not show the installed version. No v0.6.8 installation or live send is claimed. The next installed check needs the following observations.
 
-1. Stop the old monitor, load this candidate and confirm v0.6.7 in the popup. Save unsent work, then refresh the target chat after updating the extension and after any active response finishes. The old v0.6.6 monitor has already lost its cycle; waiting alone does not restore that record.
-2. Review any old extension-created continuation left in the input and remove only that draft before re-arming. In the intended NEX conversation, leave a finished reply, its toolbar and the empty composer visible. Close extra chat panels, including a diagnostic Question card after saving its contents, and wait 12 seconds after typing. Check input should show page code 0.6.7 and one input.
+1. Stop the old monitor, load this candidate and confirm v0.6.8 in the popup. Save unsent work, then refresh the target chat after updating the extension and after any active response finishes. Refreshing loads the corrected page script; waiting with an older script does not apply the fix.
+2. Review any old extension-created continuation left in the input and remove only that draft before re-arming. In the intended NEX conversation, leave a finished reply, its toolbar and the empty composer visible. Close extra chat panels after saving their contents, and wait 12 seconds after typing. Check input should show page code 0.6.8 and one input, plus action counts/categories when a toolbar is available.
 3. Enable automatic sending and select Start automatic continuation. The popup closes automatically and the chat displays a brief confirmation. Keep that tab visible and focused.
 4. Observe one send at the first eligible two-minute check, its new response and a later single continuation. Confirm at least a second and third continuation after their respective replies finish. If an ordinary dialog appears, sending waits while it is open and resumes after closing when the same tracked reply and empty focused composer pass their normal checks. If a same-document loading signal occurs, Local activity should show its temporary loading state and verified recovery. Record actual times and increasing send counts; do not intentionally reload during this continuity check.
 5. Confirm a busy response is not interrupted, an existing draft is not replaced, and Stop monitor prevents another automatic send. Do not infer these results from the offline counts.
