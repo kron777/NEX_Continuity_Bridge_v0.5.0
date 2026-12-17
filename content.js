@@ -1,13 +1,14 @@
 (() => {
   'use strict';
-  if (globalThis.__nexBridgeV062) return;
-  globalThis.__nexBridgeV062 = true;
+  if (globalThis.__nexBridgeV063) return;
+  globalThis.__nexBridgeV063 = true;
   const core = globalThis.NexBridgeCore;
   let armed = false;
   let armedPath = null;
   let probing = false;
   let composing = false, quietUntil = 0, stopped=false, ownInsertion=null;
   let timer, arm=null, staged=null, autoMode=false, kickoffMarker=null;
+  let initialPending=null,initialCandidate=null,sendBarrier=false,trackingReason=null;
   const doc=crypto.randomUUID();
   for(const event of ['keydown','paste','beforeinput','drop','pointerdown'])document.addEventListener(event,e=>{
     if(!e.isTrusted)return;
@@ -126,6 +127,10 @@
     const region=composerRegion(editor)||editor?.parentElement;
     return !!region&&(controls(region,attachmentSelector).length>0||
       !!region.querySelector('input[type=file]')?.files?.length||!!editor.querySelector('img,video,audio'));
+  }
+  function enabledSendControls(editor){
+    const region=composerRegion(editor);
+    return region?controls(region,sendSelector).filter(el=>!el.disabled&&el.getAttribute('aria-disabled')!=='true'):[];
   }
   function activeControlKind(editor){
     const active=document.activeElement;
@@ -351,49 +356,145 @@
       const stable=g.length>=5?[...g.slice(0,2),...g.slice(-2)]:g;
       const shapes=stable.map(x=>x.shape);
       if(shapes.some(shape=>!shape)||new Set(shapes).size<3)continue;
-      result.push({node:g[0].b,buttons:g.map(x=>x.b),signature:JSON.stringify([g.length,shapes]),y:g[0].r.bottom});
+      result.push({node:g[0].b,buttons:g.map(x=>x.b),edgeSignature:JSON.stringify(shapes),signature:JSON.stringify([g.length,shapes]),y:g[0].r.bottom});
     }
     return result.sort((a,b)=>a.y-b.y);
   }
   let rowMode=false,template=null;
-  function rowEnd(){
-    const current=rows(cycle.editor).filter(x=>x.signature===template.signature);
-    const appended=current.filter(x=>!cycle.existing.has(x.node));
-    const last=current.at(-1);
-    if(appended.length!==1||last!==appended[0]||!last||last.y<1)return null;
-    if(!cycle.anchor.isConnected||
-       !(cycle.anchor.compareDocumentPosition(last.node)&4))return null;
-    if(last.node.closest('[aria-busy="true"],[data-is-streaming="true"]'))return null;
-    return last.node;
-  }
-  function resetCycle(){observer?.disconnect();observer=null;cycle=null;}
-  function observeBusy(){
-    if(!cycle)return;
-    if(!armed||armedPath!==route()||document.visibilityState!=='visible'||one(modalScope)||visibleAll(document,'[role="alert"],[data-testid="error-message"]').some(x=>x.textContent?.trim()))return resetCycle();
-    if(generationControl()){
-      if(cycle.id||(!cycle.busy&&Date.now()>cycle.deadline))return resetCycle();
-      cycle.busy=true;cycle.idleAt=0;
-    }else if(rowMode&&cycle.busy&&!cycle.idleAt){
-      cycle.idleAt=Date.now();
-    }
-  }
-  function startCycle(editor){
-    resetCycle();
-    // A trusted manual send may contain only an image/file. This records its
-    // generation cycle; automatic drafting still refuses all attachments.
-    if((!editorText(editor).trim()&&!attachmentPresent(editor))||generationControl())return false;
-    const before=pairs();
-    if(!rowMode&&!reminders&&!before.length)return false;
-    const prior=rowMode?rows(editor).filter(x=>x.signature===template.signature):[];
-    if(rowMode&&(!prior.length||prior.at(-1).y<1))return false;
-    cycle={before,existing:new Set(pairs(true)),editor,deadline:Date.now()+15000,busy:false,id:null};
+  const SETTLE_MS=3000;
+  const sameCandidate=(a,b)=>!!a&&!!b&&a.editor===b.editor&&a.end===b.end&&a.signature===b.signature;
+  function latestSnapshot(editor){
     if(rowMode){
-      cycle.anchor=prior.at(-1).node;
-      cycle.existing=new Set(document.querySelectorAll(icons));
+      // Never skip a newer unrecognised row in favour of an older matching one.
+      const last=rows(editor).at(-1);
+      if(!last||last.y<1){trackingReason='tracking-lost';return null;}
+      if(last.edgeSignature!==template?.edgeSignature){trackingReason='toolbar-unmatched';return null;}
+      if(last.node.closest('[aria-busy="true"],[data-is-streaming="true"]')){trackingReason='toolbar-settling';return null;}
+      return {editor,end:last.node,signature:last.signature};
     }
+    const list=pairs(),end=list.at(-1);
+    if(!end?.isConnected){trackingReason='tracking-lost';return null;}
+    return {editor,end,signature:'pair-'+list.length};
+  }
+  function rememberInitialCandidate(){
+    if(!initialPending||sendBarrier)return;
+    if(!armed||armedPath!==route()||document.visibilityState!=='visible'){
+      initialCandidate=null;return;
+    }
+    const ui=inspectUI(true);
+    if(ui.kind!=='ready'){initialCandidate=null;return;}
+    const next=latestSnapshot(ui.editor);
+    if(!next){initialCandidate=null;return;}
+    if(!sameCandidate(initialCandidate,next)){
+      trackingReason=initialCandidate&&initialCandidate.editor!==next.editor?'editor-remounted':'initial-binding';
+      initialCandidate={...next,since:Date.now()};
+    }
+  }
+  function bindInitialCandidate(){
+    // Called only before a sample. Final same-turn checks never rebind a marker.
+    if(!initialPending||sendBarrier||document.visibilityState!=='visible'||!document.hasFocus())return;
+    rememberInitialCandidate();
+    if(!initialCandidate||Date.now()-initialCandidate.since<SETTLE_MS){trackingReason=trackingReason||'initial-binding';return;}
+    kickoffMarker={...initialCandidate,id:initialPending.id};
+    trackingReason=null;
+  }
+  function rowEnd(){
+    const current=rows(cycle.editor),last=current.at(-1);
+    if(!last||last.y<1){trackingReason='tracking-lost';return null;}
+    if(last.edgeSignature!==template?.edgeSignature){trackingReason='toolbar-unmatched';return null;}
+    const appended=current.filter(x=>!cycle.existing.has(x.node));
+    if(appended.length!==1||last!==appended[0]){trackingReason='toolbar-settling';return null;}
+    if(!cycle.anchor.isConnected||!(cycle.anchor.compareDocumentPosition(last.node)&4)){
+      trackingReason='anchor-lost';return null;
+    }
+    if(last.node.closest('[aria-busy="true"],[data-is-streaming="true"]')){trackingReason='toolbar-settling';return null;}
+    return {editor:cycle.editor,end:last.node,signature:last.signature};
+  }
+  function cycleEnd(){
+    if(rowMode)return rowEnd();
+    const now=pairs(),old=cycle.before;
+    if(now.length!==old.length+1||old.some((x,i)=>x!==now[i])){trackingReason='tracking-lost';return null;}
+    const end=now.at(-1);
+    if(cycle.existing.has(end)||end.closest('[aria-busy="true"],[data-is-streaming="true"]')){trackingReason='toolbar-settling';return null;}
+    return {editor:cycle.editor,end,signature:'pair-'+now.length};
+  }
+  function rememberCycleCandidate(){
+    if(!cycle?.busy)return;
+    const editors=findEditor().found;
+    if(editors.length!==1||editors[0]!==cycle.editor||!cycle.editor.isConnected){
+      cycle.candidate=null;trackingReason='editor-remounted';return;
+    }
+    const next=cycleEnd();
+    if(!next){cycle.candidate=null;return;}
+    if(!sameCandidate(cycle.candidate,next))cycle.candidate={...next,since:Date.now()};
+    if(rowMode&&Date.now()-Math.max(cycle.idleAt||0,cycle.candidate.since)<SETTLE_MS)trackingReason='toolbar-settling';
+  }
+  function resetCycle(force=false){
+    // Automatic mode keeps a bounded structural observer while armed so a
+    // genuine generation can be seen even if the page consumed its Send event.
+    if(force||!armed||!autoMode){observer?.disconnect();observer=null;}
+    cycle=null;
+  }
+  function ensureObserver(){
+    if(observer)return;
     observer=new MutationObserver(observeBusy);
-    observer.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['aria-label','data-testid','hidden','aria-busy']});
-    observeBusy();
+    // Mutations only wake control inspection; their message text is never read.
+    // Visibility can change through CSS or aria-hidden without adding a node.
+    observer.observe(document.body,{childList:true,subtree:true,attributes:true,characterData:true,
+      attributeFilter:['aria-label','data-testid','hidden','aria-hidden','class','style','aria-busy','data-is-streaming']});
+  }
+  function hideCycle(){
+    initialCandidate=null;
+    if(autoMode&&cycle?.busy){cycle.idleAt=0;cycle.candidate=null;return;}
+    resetCycle();
+  }
+  function observeBusy(){
+    if(!armed||armedPath!==route()){resetCycle();return;}
+    if(document.visibilityState!=='visible'){hideCycle();return;}
+    if(one(modalScope)||visibleAll(document,'[role="alert"],[data-testid="error-message"]').some(x=>x.textContent?.trim())){
+      resetCycle();initialCandidate=null;trackingReason='tracking-lost';return;
+    }
+    if(generationControl()){
+      if(autoMode){
+        // A real generation is a barrier even if no click or Enter reached us.
+        sendBarrier=true;kickoffMarker=null;initialCandidate=null;
+        const editors=findEditor().found;
+        // A composer remount can occur as Send takes effect. Capture its current
+        // identity only while actual generation is visible, never after it ends.
+        if(!cycle||cycle.id||cycle.editor!==editors[0]||(!cycle.busy&&Date.now()>cycle.deadline)){
+          if(editors.length!==1||visibleAll(document,editable).filter(candidate).length!==1||
+             !startCycle(editors[0],false,true)){
+            resetCycle();trackingReason=trackingReason||'tracking-lost';return;
+          }
+        }
+      }
+      if(!cycle)return;
+      if(cycle.id||(!cycle.busy&&Date.now()>cycle.deadline)){resetCycle();trackingReason='generation-not-observed';return;}
+      cycle.busy=true;cycle.idleAt=0;cycle.candidate=null;
+      return;
+    }
+    if(cycle?.busy){
+      if(rowMode&&!cycle.idleAt)cycle.idleAt=Date.now();
+      rememberCycleCandidate();
+    }else if(cycle)trackingReason=Date.now()>cycle.deadline?'generation-not-observed':'manual-send-pending';
+    rememberInitialCandidate();
+  }
+  function startCycle(editor,trustedIntent=false,observed=false){
+    // An enabled, unique Send is sufficient evidence of trusted manual intent
+    // for unfamiliar attachment previews. It is never evidence of generation.
+    if(!observed&&((!editorText(editor).trim()&&!attachmentPresent(editor)&&
+       !(trustedIntent&&enabledSendControls(editor).length===1))||generationControl()))return false;
+    const before=pairs();
+    if(!rowMode&&!reminders&&!before.length){trackingReason='anchor-lost';return false;}
+    const prior=rowMode?latestSnapshot(editor):null;
+    if(rowMode&&!prior)return false;
+    resetCycle();
+    cycle={before,existing:new Set(pairs(true)),editor,deadline:Date.now()+15000,busy:observed,id:null,idleAt:0,candidate:null};
+    if(rowMode){cycle.anchor=prior.end;cycle.existing=new Set(document.querySelectorAll(icons));}
+    sendBarrier=true;kickoffMarker=null;initialCandidate=null;
+    trackingReason=observed?'toolbar-settling':'manual-send-pending';
+    ensureObserver();
+    if(!observed)observeBusy();
     return true;
   }
   function beginCycle(e){
@@ -405,34 +506,44 @@
     if(!key&&!send)return;
     const editors=findEditor().found,editor=editors[0];
     if(!editor||editors.length!==1||visibleAll(document,editable).filter(candidate).length!==1)return;
-    if(key?!(editor===e.target||editor.contains(e.target)):!editor.closest(composerScope)?.contains(send))return;
-    kickoffMarker=null;startCycle(editor);
+    if(key?!(editor===e.target||editor.contains(e.target)):!composerRegion(editor)?.contains(send))return;
+    const enabled=enabledSendControls(editor);
+    if(generationControl()||(!key&&(enabled.length!==1||enabled[0]!==send)))return;
+    if(key&&!editorText(editor).trim()&&!attachmentPresent(editor)&&enabled.length!==1)return;
+    // Empty Enter has returned above. Genuine intent invalidates the old
+    // binding even if an anchor is temporarily unavailable.
+    sendBarrier=true;kickoffMarker=null;initialCandidate=null;
+    if(!startCycle(editor,true)){resetCycle();trackingReason=trackingReason||'anchor-lost';}
   }
   document.addEventListener('click',beginCycle,true);
-  document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible')resetCycle();});
+  document.addEventListener('visibilitychange',()=>{
+    if(document.visibilityState!=='visible')hideCycle();else if(armed)observeBusy();
+  });
+  window.addEventListener('focus',()=>{if(armed)observeBusy();});
   function activeMarker(){
     if(!local)return marker();
     if(kickoffMarker){
-      if(!autoMode||generationControl()||findEditor().found[0]!==kickoffMarker.editor)return null;
-      const end=rowMode?rows(kickoffMarker.editor).filter(x=>x.signature===template.signature).at(-1)?.node:pairs().at(-1);
-      if(end!==kickoffMarker.end||!end?.isConnected)return null;
+      if(!autoMode||sendBarrier||generationControl()||findEditor().found[0]!==kickoffMarker.editor)return null;
+      const latest=latestSnapshot(kickoffMarker.editor);
+      if(!sameCandidate(kickoffMarker,latest)||!kickoffMarker.end?.isConnected)return null;
+      trackingReason=null;
       return {id:kickoffMarker.id,complete:true};
     }
     observeBusy();
     if(!cycle?.busy||generationControl()||findEditor().found[0]!==cycle.editor)return null;
-    if(rowMode){
-      if(!cycle.idleAt||Date.now()-cycle.idleAt<3000)return null;
-      const end=rowEnd();
-      if(!end)return null;
-      if(!cycle.id){cycle.end=end;cycle.id=crypto.randomUUID();}
-      return end===cycle.end?{id:cycle.id,complete:true}:null;
+    const current=cycleEnd();
+    if(!current)return null;
+    if(rowMode&&(!sameCandidate(cycle.candidate,current)||
+       Date.now()-Math.max(cycle.idleAt||0,cycle.candidate.since)<SETTLE_MS)){
+      trackingReason='toolbar-settling';return null;
     }
-    const now=pairs(),old=cycle.before;
-    if(now.length!==old.length+1||old.some((x,i)=>x!==now[i]))return null;
-    const end=now.at(-1);
-    if(cycle.existing.has(end)||end.closest('[aria-busy="true"],[data-is-streaming="true"]'))return null;
-    if(!cycle.id){cycle.end=end;cycle.id=crypto.randomUUID();observer.disconnect();}
-    return end===cycle.end?{id:cycle.id,complete:true}:null;
+    if(!cycle.id){
+      cycle.end=current.end;cycle.signature=current.signature;
+      cycle.id=initialPending?.id||crypto.randomUUID();
+      if(!autoMode&&!rowMode){observer?.disconnect();observer=null;}
+    }
+    if(current.end!==cycle.end||current.signature!==cycle.signature)return null;
+    trackingReason=null;return {id:cycle.id,complete:true};
   }
   async function fingerprint(path,id){
     const bits=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(path+'\n'+id));
@@ -443,7 +554,11 @@
     return armed&&arm===request.arm&&m?.complete&&m.id===request.id&&!stopped;
   }
   const route=()=>core.targetPath(location.href);
-  function disarm(){resetCycle();rowMode=false;template=null;reminders=false;local=false;autoMode=false;kickoffMarker=null;clearTimeout(timer);armed=false;arm=null;staged=null;}
+  function disarm(){
+    resetCycle(true);rowMode=false;template=null;reminders=false;local=false;autoMode=false;
+    kickoffMarker=null;initialPending=null;initialCandidate=null;sendBarrier=false;trackingReason=null;
+    clearTimeout(timer);armed=false;arm=null;staged=null;
+  }
   function interrupt(kind){
     if(!armed)return;
     const msg={type:'sample',arm,doc,path:route(),kind};
@@ -453,6 +568,16 @@
   function schedule(ms=core.POLL_MS){
     clearTimeout(timer);timer=setTimeout(probe,ms);
   }
+  function sampleState(){
+    let {kind,reason}=inspectUI();
+    if(reason==='editor-ambiguous')kind='multiple';
+    if(reason==='editor-missing'||reason==='editor-lost')kind='missing';
+    if(['ready','control-focus'].includes(kind)){
+      if(document.visibilityState!=='visible'){kind='hidden';reason='hidden';}
+      else if(!document.hasFocus()){kind='unfocused';reason='unfocused';}
+    }
+    return {kind,reason};
+  }
   async function probe(){
     if(!armed||probing)return;
     probing=true;
@@ -461,12 +586,22 @@
     try{
       const path=route();
       if(path!==armedPath)return interrupt('changed');
-      let {kind,reason}=inspectUI();
-      if(reason==='editor-ambiguous')kind='multiple';
-      if(reason==='editor-missing'||reason==='editor-lost')kind='missing';
-      if(['ready','control-focus'].includes(kind)){
-        if(document.visibilityState!=='visible'){kind='hidden';reason='hidden';}
-        else if(!document.hasFocus()){kind='unfocused';reason='unfocused';}
+      let {kind,reason}=sampleState();
+      if(autoMode&&local&&kind==='ready'){
+        observeBusy();
+        const initial=initialPending&&!sendBarrier;
+        const candidate=initial?initialCandidate:rowMode?cycle?.candidate:null;
+        if(candidate){
+          const since=Math.max(candidate.since,initial?0:cycle?.idleAt||0);
+          const remaining=SETTLE_MS-(Date.now()-since);
+          // Do not spend another full polling interval merely to settle a
+          // candidate first discovered at this otherwise eligible check.
+          if(remaining>0)await new Promise(resolve=>setTimeout(resolve,Math.min(SETTLE_MS,remaining)));
+        }
+        if(!armed||ticket!==arm)return;
+        if(route()!==path)return interrupt('changed');
+        ({kind,reason}=sampleState());
+        if(kind==='ready'){observeBusy();bindInitialCandidate();}
       }
       if(reminders&&kind==='ready'){
         observeBusy();
@@ -475,7 +610,12 @@
         }
       }
       const turn=kind==='ready'&&!reminders?activeMarker():null;
-      if(kind==='ready'&&!turn)kind=rowMode?(!cycle?'sendFirst':!cycle.busy?'awaitBusy':'awaitRow'):local?'waiting':'identity';
+      if(kind==='ready'&&!turn){
+        if(autoMode&&local){
+          kind=initialPending&&!sendBarrier?'reconnecting':'tracking';
+          reason=trackingReason||(!cycle?'tracking-lost':!cycle.busy?'generation-not-observed':'toolbar-settling');
+        }else kind=rowMode?(!cycle?'sendFirst':!cycle.busy?'awaitBusy':'awaitRow'):local?'waiting':'identity';
+      }
       const key=turn?.complete?await fingerprint(path,turn.id):null;
       if(!armed||ticket!==arm)return;
       const r=await chrome.runtime.sendMessage({type:'sample',path,arm,doc,kind,reason,key,done:!!turn?.complete});
@@ -483,6 +623,9 @@
       if(!r?.armed)return disarm();
       if(r.delay)delay=r.delay;
       if(r.fill&&key&&key===r.fill.key&&r.fill.arm===arm){
+        // The first matching reservation consumes the original initial key,
+        // including when a later final check blocks insertion or sending.
+        initialPending=null;initialCandidate=null;
         let status='failed';
         try{
           const request={...r.fill,id:turn.id};
@@ -507,6 +650,7 @@
       }
       const ui=inspectUI();
       reply({ok:true,version:core.VERSION,visible:document.visibilityState==='visible',focused:document.hasFocus(),activeControl:activeControlKind(findEditor().found[0])==='other',inputs:Math.min(2,visibleAll(document,editable).filter(candidate).length),
+        initialPending:!!initialPending,cycle:!!cycle,trackingReason:core.reasonCode(trackingReason),
         reason:core.reasonCode(ui.reason),rows:rows(findEditor().found[0]).filter(r=>r.y>0).length,rowMode,turn:!!marker(),pairs:pairs().length,local,observed:!!cycle?.busy});return;
     }
     if(m.type==='disarm'&&arm===m.arm){picked=null;disarm();reply({ok:true});return;}
@@ -527,7 +671,11 @@
         if(ui.kind==='ready'&&(pairs().length||row?.y>0)&&typeof MutationObserver==='function'){
           rowMode=!!row;template=row;
           local=true;staged=m.arm;
-          if(m.autoSend===true)kickoffMarker={id:'baseline-'+m.arm,editor:findEditor().found[0],end:rowMode?row.node:pairs().at(-1)};
+          if(m.autoSend===true){
+            initialPending={id:'baseline-'+m.arm};
+            initialCandidate={...latestSnapshot(findEditor().found[0]),since:Date.now()};
+            trackingReason='initial-binding';
+          }
           fingerprint(m.path,'baseline-'+m.arm).then(key=>reply({ok:staged===m.arm&&route()===m.path&&(rowMode?rows(findEditor().found[0]).at(-1)?.node===row.node:!!pairs().length),doc,key,local:true,rowMode,version:core.VERSION}),()=>reply({ok:false,version:core.VERSION}));
           return true;
         }
@@ -541,6 +689,7 @@
     }
     if(m.type==='watch'&&m.doc===doc&&m.arm===staged&&m.path===route()&&!probing){
       armed=true;armedPath=m.path;arm=m.arm;autoMode=m.autoSend===true;staged=null;schedule();
+      if(autoMode&&local){ensureObserver();observeBusy();}
       if(autoMode)hintText('Automatic continuation started · checks every 120 seconds');
       reply({ok:true});return;
     }

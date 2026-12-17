@@ -53,7 +53,7 @@ async function refresh(){
     const watchLabel=t?.cfg?.autoSend?'AUTO':'WATCHING';
     $('mode').textContent=uncertain?'CHECK LAST ACTION':!t&&tab?.status==='loading'?'LOADING':!t?'NOT ARMED':t.paused?'PAUSED':here&&t.reminders?'WATCHING · REMINDERS ONLY':here&&t.rowMode?watchLabel+' · REPLY TOOLBAR':here&&t.local?watchLabel+' · LOCAL MODE':here&&t.kind==='identity'?watchLabel+' · WAITING FOR ID':here?watchLabel+' THIS CHAT':watchLabel+' ANOTHER TAB';
     $('mode').dataset.hold=String(Number(!!t?.paused||uncertain));
-    const stateLabel=t?.kind==='baseline'&&t.kickoff?'First continuation pending · no manual message needed':t?.kind==='draft'&&t.reason?C.reasons[t.reason]:C.labels[t?.kind];
+    const stateLabel=t?.kind==='baseline'&&t.kickoff?'First continuation pending · no manual message needed':['draft','reconnecting','tracking'].includes(t?.kind)&&t.reason?C.reasons[t.reason]:C.labels[t?.kind];
     $('status').textContent=uncertain?(stateLabel||'Check the conversation and composer before continuing'):t?stateLabel:tab?.status==='loading'?'Wait for the tab to finish loading':C.targetPath(tab?.url)?($('autoSend').checked?'Start when the latest reply is finished':'Arm to watch the next reply'):'Open a saved ChatGPT conversation';
     $('resolve').textContent=t?.cfg?.autoSend?'Review uncertain send':'Review uncertain draft';
     $('progress').value=watching?Math.min(120,elapsed):0;
@@ -86,7 +86,9 @@ action('inspect',async()=>{
   const r=await editorAction('inspect');
   const automatic=last?.t?.cfg?.autoSend===true;
   const focusNote=r.visible===false?'Tab hidden':r.focused===false?'Page focus held by another surface (including this popup)':r.activeControl===true?'Another control has focus':r.focused===true?'Page focused':'Focus status unavailable; refresh after updating';
-  say('Page code '+(r.version||'older version; refresh this tab')+' · Inputs '+(r.inputs===2?'2+':r.inputs)+' · '+(C.reasons[r.reason]||'Check the page')+' · '+focusNote+' · Toolbars '+r.rows+' · Turn ID '+(r.turn?'found':'unavailable')+' · Feedback pairs '+r.pairs+(r.local?(r.observed?' · Generation seen':automatic?' · Waiting for the next continuation':' · Waiting for manual Send'):''));
+  const localNote=!r.local?'':r.initialPending===true?' · First automatic continuation pending':r.observed?' · Generation seen':automatic?' · Waiting for verified reply completion':' · Waiting for manual Send';
+  const trackingNote=automatic&&C.reasons[r.trackingReason]?' · '+C.reasons[r.trackingReason]:'';
+  say('Page code '+(r.version||'older version; refresh this tab')+' · Inputs '+(r.inputs===2?'2+':r.inputs)+' · '+(C.reasons[r.reason]||'Check the page')+' · '+focusNote+' · Toolbars '+r.rows+' · Turn ID '+(r.turn?'found':'unavailable')+' · Feedback pairs '+r.pairs+localNote+trackingNote);
 });
 action('arm',async()=>{
   const attempt=++armAttempt;

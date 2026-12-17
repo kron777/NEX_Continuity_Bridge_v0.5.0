@@ -1,7 +1,7 @@
 /* Pure, testable monitor decisions. No page actions or network requests. */
 (function (root) {
   'use strict';
-  const VERSION = '0.6.2';
+  const VERSION = '0.6.3';
   const POLL_MS = 120000;
   const labels = {
     reminder:'Generation control cleared · review manually. No draft',
@@ -13,6 +13,8 @@
     changed: "Tab changed or reloaded", hidden: "Chat tab is hidden · return to this tab", stopped: "Stop requested",
     unfocused: "Chat has no focus · close this popup and click the conversation",
     'control-focus': "Another control has focus · click a blank area of the conversation",
+    reconnecting: "Reconnecting to the finished reply",
+    tracking: "Waiting for verified reply completion",
     repeat: "Already checked this reply", ready: "New reply · check progress", pending: "Waiting for draft confirmation",
     filled: "Draft ready · check progress before sending", blocked: "Editor changed · review manually",
     failed: "Draft unconfirmed · check the composer", missed: "No confirmation · check the composer",
@@ -41,6 +43,14 @@
     'route-changed':'Conversation changed',
     'hidden':'Chat tab hidden', 'unfocused':'Chat has no keyboard focus',
     'control-focus':'Another control has focus', 'typing':'Recent input', 'alert':'Warning visible',
+    'initial-binding':'Rechecking the first completed reply',
+    'manual-send-pending':'Your message is awaiting a verified reply',
+    'generation-not-observed':'No generation signal has been observed',
+    'anchor-lost':'Earlier reply controls changed',
+    'editor-remounted':'Chat input was replaced',
+    'toolbar-unmatched':'Latest reply controls do not match',
+    'toolbar-settling':'Reply controls are still settling',
+    'tracking-lost':'Reply tracking is unavailable',
     'stop':'Stop requested', 'inspection-error':'Interface inspection failed'
   });
   function reasonCode(value) { return typeof value === 'string' && Object.prototype.hasOwnProperty.call(reasons,value) ? value : null; }
@@ -81,7 +91,7 @@
     if(t.pending)return hold('missed');
     if(now<t.last)return hold('error');
     if(now-t.last<POLL_MS)return {skip:true};
-    if(m.kind!=='ready')return {kind:['draft','running','hidden','unfocused','control-focus','dialog','multiple','missing','identity','waiting','reminder','sendFirst','awaitBusy','awaitRow'].includes(m.kind)?m.kind:'unknown'};
+    if(m.kind!=='ready')return {kind:['draft','running','hidden','unfocused','control-focus','dialog','multiple','missing','identity','waiting','reminder','sendFirst','awaitBusy','awaitRow','reconnecting','tracking'].includes(m.kind)?m.kind:'unknown'};
     if(!validKey(m.key)||m.done!==true)return {kind:'waiting'};
     if(!validKey(t.baseline))return {kind:'baseline',anchor:true};
     if(ledger.keys.includes(m.key)||(m.key===t.baseline&&!(t.cfg.autoSend&&t.kickoff)))return {kind:'repeat'};

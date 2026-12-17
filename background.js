@@ -125,7 +125,8 @@ async function handle(m,s){
   if(decision.skip)return {armed:true,delay:C.POLL_MS-(now-t.last)};
   const gap=now-t.last;
   t.kind=decision.kind;t.reason=C.reasonCode(m.reason);t.last=now;t.checks++;t.gap=gap;
-  log(h,'+'+(gap/1000).toFixed(1)+' s · '+C.labels[t.kind]);
+  const detail=['reconnecting','tracking'].includes(t.kind)&&t.reason?' · '+C.reasons[t.reason]:'';
+  log(h,'+'+(gap/1000).toFixed(1)+' s · '+C.labels[t.kind]+detail);
   let fill;
   if(decision.anchor){t.baseline=m.key;t.reminders=false;}
   if(decision.reserve){
@@ -140,7 +141,7 @@ async function handle(m,s){
     }
   }
   await save(t,h);
-  await badge(t,t.kind==='identity'?'WAIT':t.kind==='review'?'NEXT':fill?'…':'2m');
+  await badge(t,['identity','reconnecting','tracking'].includes(t.kind)?'WAIT':t.kind==='review'?'NEXT':fill?'…':'2m');
   if(t.kind==='review'||t.kind==='reminder')await notify(t);
   return {armed:true,fill};
 }

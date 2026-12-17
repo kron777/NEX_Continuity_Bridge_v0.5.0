@@ -1,8 +1,18 @@
-# NEX Continuity Bridge v0.6.2 verification
+# NEX Continuity Bridge v0.6.3 verification
 
 Date: 17 December 2026 (South Africa).
 
-## Current correction after the installed v0.6.1 report
+## Current correction after the installed v0.6.2 activity log
+
+The supplied activity screenshot records 17 December 2026, South Africa time: at 17:32:05 and 17:34:05, the chat was unfocused; at 17:36:05, the next 120-second check reached **Waiting for your next message**. In v0.6.2 that last label is the row-mode `sendFirst` state: no cycle exists and no usable marker is available. Focus alone is no longer the explanation at that check. The log does not identify which DOM or submission event invalidated the marker.
+
+Read-only reproductions of the actual scripts produced the exact `unfocused → unfocused → sendFirst` sequence for an enabled screenshot Send with unfamiliar preview markup, a hidden-tab event after observed generation, empty Enter, a missed send handler, a replaced composer, and replaced baseline toolbar buttons. Focus loss without those other changes preserved a recognised cycle and allowed a send.
+
+Version 0.6.3 separates the initially authorised continuation from volatile DOM references. Rebinding preserves its original identity and is restricted to the unused initial attempt. The binding is frozen before a reservation; final send checks never rebind it. A recognised submission or observed generation prevents fallback to an old completed toolbar. Later continuations still need observed generation and a new completed reply.
+
+The correction also preserves already observed generation across temporary visibility loss, treats a unique enabled composer Send as sufficient evidence of trusted manual send intent, and leaves the initial marker intact on empty Enter. Distinct replies may have different optional middle toolbar actions while matching the same stable edges. Recovery states carry specific reasons into Local activity.
+
+## Earlier correction after the installed v0.6.1 report
 
 The supplied screenshots establish that page code v0.6.1 loaded and that automatic mode armed. A later screenshot shows two checks, zero sends and the combined visibility/focus message. Another shows the popup closed, read-aloud playback active, and no visible continuation. These screenshots do not expose the installed DOM attributes or identify every internal state.
 
@@ -49,9 +59,9 @@ JavaScript syntax and Git whitespace checks passed. The popup's element referenc
 
 These are offline extension checks. They are not live Brave or ChatGPT results and do not establish a completed NEX development cycle.
 
-## v0.6.2 verification
+## Earlier v0.6.2 verification
 
-`node --test --test-reporter=tap tests/*.test.cjs`: **200 tests passed; 0 failed; 0 skipped**. The packaged `verification/offline-tests.tap` contains the final run. Syntax checks for all four scripts, popup element references, manifest version consistency and Git whitespace checks passed.
+`node --test --test-reporter=tap tests/*.test.cjs`: **200 tests passed; 0 failed; 0 skipped**. The preserved v0.6.2 archive contains that run. Syntax checks for all four scripts, popup element references, manifest version consistency and Git whitespace checks passed.
 
 The combined background/content suite now has 45 cases. New cases cover five-action and six-action reply toolbars, playback before and after arming, a middle icon drawn with an SVG rectangle, stopping playback without stopping the monitor, and two consecutive automatic cycles across playback changes. They also reject playback as a send receipt, retain a reply during competing-control focus, follow trusted attachment-only messages sent by click or Enter, preserve genuine composer Stop, and reject changed stable toolbar edges. The existing duplicate, draft, warning, hidden-page and final-send controls still pass.
 
@@ -59,12 +69,26 @@ Before adding the final five-action case, the same 44-case combined harness was 
 
 The additional background tests reject page code v0.6.1 when paired with v0.6.2 and confirm that both new focus states hold without consuming the initial reply. These remain offline results; a real automatic send in the installed browser has not been observed.
 
+## v0.6.3 verification
+
+`node --test --test-reporter=tap tests/*.test.cjs`: **217 tests passed; 0 failed; 0 skipped**. The current archive's `verification/offline-tests.tap` contains the executed full run. All four JavaScript files passed syntax checks; popup references, manifest version and Git whitespace checks passed.
+
+The combined background/content suite now has 59 cases. Added coverage includes unfamiliar screenshot preview markup with a real enabled Send; hide/show after observed generation; empty Enter; initial composer and toolbar remounts with the same original key; a consumed key never revived by later redraws; a pending submission unable to reuse an old toolbar; missed send events recovered through actual generation; generation without a new completed reply remaining blocked; strict handling of the newest unmatched toolbar; and six-to-five-to-six action changes across distinct observed replies.
+
+Before the final two remount cases were added, the same 57-case combined harness loaded the exact v0.6.2 `content.js` from the preserved ZIP in memory. It produced **46 passes and 11 failures**. All 45 prior cases passed; eleven new cases exposed the older failures, and one added duplicate-prevention control passed both versions. A timing assertion in the existing playback-stop case was then relaxed to permit the explicit 120-to-123-second settling window. The old comparison was not repeated for that relaxation.
+
+Two final regressions verify immediate composer replacement between manual Send and genuine generation, and toolbar replacement after durable send authorization. The former recovers only from the real generation and a new reply; the latter makes zero clicks, retains the consumed initial key, pauses, and cannot replay. The full 217-case run includes both.
+
+New compatibility coverage rejects stale page code v0.6.2. The new reconnecting/tracking states hold without reserving a reply. Structural observation also wakes on control visibility and text-node mutations, but reads only the existing bounded control inspection; mutation message text is not collected.
+
+These tests establish the correction in a simulated browser. The supplied live log proves the earlier waiting state, not successful v0.6.3 operation; installation and the first real automatic send remain outstanding.
+
 ## Remaining live check
 
-The first connected-browser attempt timed out. Later attempts connected successfully to Brave. Its URL security policy blocked access to the extensions-management page, and the target NEX chat remains controlled by another browser session. No alternate route was used to bypass those limits. The user's screenshots confirm v0.6.1 installation and arming, but this session has not installed or run v0.6.2 on that machine.
+The first connected-browser attempt timed out. Later attempts connected successfully to Brave. Its URL security policy blocked access to the extensions-management page, and the target NEX chat remains controlled by another browser session. No alternate route was used to bypass those limits. The user's screenshots confirm v0.6.2 installation and arming, but this session has not installed or run v0.6.3 on that machine.
 
-1. Load this candidate and confirm v0.6.2 in the popup. Refresh the target chat after updating the extension and after any active response finishes.
-2. In the intended NEX conversation, leave a finished reply, its toolbar and the empty composer visible. Close extra chat panels, including a diagnostic Question card after saving any contents, and wait 12 seconds after typing. Check input should show page code 0.6.2 and one input.
+1. Load this candidate and confirm v0.6.3 in the popup. Refresh the target chat after updating the extension and after any active response finishes.
+2. In the intended NEX conversation, leave a finished reply, its toolbar and the empty composer visible. Close extra chat panels, including a diagnostic Question card after saving any contents, and wait 12 seconds after typing. Check input should show page code 0.6.3 and one input.
 3. Enable automatic sending and select Start automatic continuation. The popup closes automatically and the chat displays a brief confirmation. Keep that tab visible and focused.
 4. Observe one send at the first eligible two-minute check, its new response and a later single continuation. Confirm actual times and send counts in Local activity.
 5. Confirm a busy response is not interrupted, an existing draft is not replaced, and Stop monitor prevents another automatic send. Do not infer these results from the offline counts.

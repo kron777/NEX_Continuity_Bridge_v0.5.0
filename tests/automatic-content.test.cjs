@@ -7,7 +7,7 @@ const read=p=>fs.readFileSync(path.join(__dirname,'..',p),'utf8');
 
 // Run the actual background and content scripts together. Only browser UI and
 // transport are simulated; no NEX source or live chat is accessed by these tests.
-async function browser(mode='native',actionCount=6){
+async function browser(mode='native',actionCount=6,edgeShapes=null){
   const m={now:0,mode,busy:false,done:true,reply:'assistant-000',hidden:false,focus:true,
     clicks:0,blockedSend:false,noReceipt:false,attachment:false,dual:false,warning:'',role:'assistant'};
   const route='/c/automatic-test',url='https://chatgpt.com'+route;
@@ -45,10 +45,10 @@ async function browser(mode='native',actionCount=6){
     events[name]=event=>{for(const listener of listeners.get(name))listener(event);};
   };
   class TextArea{set value(v){this.v=v;}get value(){return this.v||'';}}
-  const editor=Object.assign(new TextArea(),base,{tagName:'TEXTAREA',
-    matches:q=>q.startsWith('textarea'),closest:q=>closest(editor,q),
+  let editor=Object.assign(new TextArea(),base,{tagName:'TEXTAREA',
+    matches:q=>q.startsWith('textarea'),closest(query){return closest(this,query);},
     getBoundingClientRect:()=>({left:500,right:1200,top:800,bottom:900}),
-    focus(){document.activeElement=editor;},dispatchEvent(e){m.onInput?.(e);return true;},contains:()=>false});
+    focus(){document.activeElement=this;},dispatchEvent(e){m.onInput?.(e);return true;},contains:()=>false});
   const startGeneration=()=>{
     editor.value='';editor.textContent='';m.attachment=false;m.busy=true;m.done=false;
     mutate();
@@ -69,7 +69,8 @@ async function browser(mode='native',actionCount=6){
   const composerStop={...element('BUTTON',{'data-testid':'composer-stop-button','aria-label':'Stop'}),
     getAttribute(key){return key==='data-testid'&&m.genericComposerStop?null:this.attrs[key]??null;},
     click(){m.busy=false;mutate();}};
-  const attachment=element('DIV',{'data-testid':'attachment-preview'});
+  const attachment={...element('DIV',{'data-testid':'attachment-preview'}),
+    getAttribute(key){return key==='data-testid'&&m.unknownAttachment?'image-upload-chip':this.attrs[key]??null;}};
   const enabledSends=()=>((editor.tagName==='TEXTAREA'?editor.value:editor.textContent)||m.attachment)&&!m.busy&&!m.blockedSend?(m.multipleSend?[send,{...send}]:[send]):[];
   const form={...element('FORM',{'data-testid':'composer'}),querySelectorAll:query=>
     [...enabledSends(),...(m.busy?[composerStop]:[]),...(m.attachment?[attachment]:[])].filter(control=>matches(control,query))};
@@ -79,22 +80,24 @@ async function browser(mode='native',actionCount=6){
   Object.defineProperty(turn,'textContent',{get(){throw Error('Transcript must not be read');}});
   const icons=[],pairs=[],toolbarRows=[];
   function addPair(){const b={...base};b.parentElement={querySelectorAll:()=>[b]};pairs.push(b);return b;}
-  function addRow(y){
+  function addRow(y,count=actionCount,edges=edgeShapes){
     // Five- and six-action toolbars both put mutable Read Aloud in the middle.
     // These controls intentionally have no message/turn ancestor, as in the
     // fallback layout which requires toolbar detection in the first place.
     const row=element('DIV',{'role':'group'});
-    const actions=actionCount===5?['copy','votes','speaker','share','more']:['copy','up','down','speaker','share','more'];
+    const actions=count===5?['copy','votes','speaker','share','more']:['copy','up','down','speaker','share','more'];
+    if(edges)[actions[0],actions[1],actions[actions.length-2],actions[actions.length-1]]=edges;
     const nodes=actions.map((shape,i)=>({...element('BUTTON',{'aria-label':shape==='speaker'?'Read aloud':shape}),shape,action:shape==='speaker'?'audio':shape,parentElement:row,
-      compareDocumentPosition:other=>icons.indexOf(other)>icons.indexOf(nodes[i])?4:2,
+      compareDocumentPosition(other){return icons.indexOf(other)>icons.indexOf(this)?4:2;},
       getBoundingClientRect:()=>({left:500+i*32,right:532+i*32,width:32,height:32,top:y-16,bottom:y+16}),
       querySelector(query){return query==='svg'?{querySelectorAll:selectors=>
         this.svgKind==='rect'&&!selectors.split(',').includes('rect')?[]:[{getAttribute:key=>key==='href'?'#'+this.shape:null}]}:null;}
     }));
-    const audio=audioControl(nodes);audio.click=()=>setPlayback(audio.shape!=='audio-stop',nodes);
+    wireAudio(nodes);
     icons.push(...nodes);toolbarRows.push(nodes);return nodes;
   }
   function audioControl(nodes=toolbarRows.at(-1)){return nodes.find(button=>button.action==='audio');}
+  function wireAudio(nodes){const audio=audioControl(nodes);audio.click=()=>setPlayback(audio.shape!=='audio-stop',nodes);}
   function setPlayback(playing,nodes=toolbarRows.at(-1)){
     const audio=audioControl(nodes);audio.shape=playing?'audio-stop':'speaker';
     audio.attrs['aria-label']=playing?'Stop':'Read aloud';mutate();
@@ -159,24 +162,42 @@ async function browser(mode='native',actionCount=6){
     await settle();
   };
   const arm=async(autoSend=true)=>bgCall({type:'arm',tabId:7,path:route,cfg:{autoSend}});
-  const finish=()=>{m.busy=false;m.done=true;m.reply='assistant-'+(++sequence);if(mode==='local')addPair();if(mode==='toolbar')addRow(450+sequence);mutate();};
+  const finish=(count=actionCount)=>{m.busy=false;m.done=true;m.reply='assistant-'+(++sequence);if(mode==='local')addPair();if(mode==='toolbar')addRow(450+sequence,count);mutate();};
+  const appendToolbar=(count=actionCount,edges=edgeShapes)=>{const nodes=addRow(450+(++sequence),count,edges);mutate();return nodes;};
+  const remountComposer=()=>{
+    const old=editor;editor=Object.assign(new TextArea(),old,{isConnected:true});old.isConnected=false;
+    if(document.activeElement===old)document.activeElement=null;
+    mutate();return editor;
+  };
+  const remountToolbar=(index=toolbarRows.length-1)=>{
+    const old=toolbarRows[index],row=element('DIV',{'role':'group'});
+    const replacements=old.map(button=>({...button,isConnected:true,parentElement:row}));
+    for(const button of old)button.isConnected=false;
+    icons.splice(icons.indexOf(old[0]),old.length,...replacements);toolbarRows[index]=replacements;wireAudio(replacements);
+    mutate();return replacements;
+  };
+  const visibility=visible=>{
+    m.hidden=!visible;m.focus=visible;events.visibilitychange?.({type:'visibilitychange'});mutate();
+  };
   const humanClick=async control=>{
     document.activeElement=control;
     events.pointerdown?.({type:'pointerdown',button:0,target:control,isTrusted:true});
     events.click?.({type:'click',target:control,isTrusted:true});
     control.click?.();await settle();
   };
-  const humanSend=async({text='',file=false,via='click'}={})=>{
+  const humanSend=async({text='',file=false,via='click',deferGeneration=false}={})=>{
     editor.value=text;editor.textContent=text;m.attachment=file;document.activeElement=editor;
     if(via==='Enter')events.keydown?.({type:'keydown',key:'Enter',target:editor,isTrusted:true});
     else{
       events.pointerdown?.({type:'pointerdown',button:0,target:send,isTrusted:true});
       events.click?.({type:'click',target:send,isTrusted:true});
     }
-    startGeneration();await settle();
+    if(deferGeneration){editor.value='';editor.textContent='';m.attachment=false;m.done=false;mutate();}
+    else startGeneration();
+    await settle();
   };
-  return {m,editor,location,tab,events,at,arm,finish,settle,mutate,local,document,toolbarRows,composerStop,
-    setPlayback,audioControl,humanClick,humanSend,foreignControl:element('BUTTON',{'aria-label':'Search chats'}),
+  return {m,get editor(){return editor;},location,tab,events,at,arm,finish,settle,mutate,local,document,toolbarRows,composerStop,
+    setPlayback,audioControl,humanClick,humanSend,startGeneration,appendToolbar,remountComposer,remountToolbar,visibility,foreignControl:element('BUTTON',{'aria-label':'Search chats'}),
     get:()=>bgCall({type:'get'}),stop:()=>bgCall({type:'stop'}),expire:async()=>at(m.now+15000)};
 }
 
@@ -292,7 +313,10 @@ test('clicking the reply toolbar Stop ends playback without stopping the automat
   await h.humanClick(h.audioControl());
   a.equal((await h.get()).t.paused,false);
   a.equal(h.audioControl().getAttribute('aria-label'),'Read aloud');
-  await h.at(120000);a.equal(h.m.clicks,1);a.equal((await h.get()).sentCount,1);
+  // A fresh structural candidate may use the bounded settling window, but
+  // ending playback must not cost another full two-minute check interval.
+  await h.at(120000);await h.at(123000);
+  a.equal(h.m.clicks,1);a.equal((await h.get()).sentCount,1);
 });
 
 test('read-aloud playback and a cleared input are not a generation receipt',async()=>{
@@ -357,4 +381,120 @@ test('five-action combined-votes toolbar preserves two automatic cycles across s
   h.setPlayback(true);h.audioControl().svgKind='rect';
   await h.at(240000);a.equal(h.m.clicks,2);a.equal((await h.get()).sentCount,2);
   a.equal((await h.get()).uncertain,false);
+});
+
+test('an enabled manual image Send with unrecognised preview markup still establishes a reply cycle',async()=>{
+  const h=await browser('toolbar',5);await h.arm();h.m.unknownAttachment=true;h.m.now=1000;
+  await h.humanSend({file:true});
+  await h.at(120000);a.equal(h.m.clicks,0,'the submitted image is still generating');
+  h.m.now=130000;h.finish();
+  await h.at(240000);a.equal(h.m.clicks,1);a.equal((await h.get()).sentCount,1);
+});
+
+test('a witnessed generation survives hide and show without a hidden send',async()=>{
+  const h=await browser('toolbar',5);await h.arm();h.m.now=1000;await h.humanSend({file:true});
+  h.m.now=2000;h.visibility(false);
+  h.m.now=30000;h.finish();
+  await h.at(120000);a.equal(h.m.clicks,0);a.equal(h.local.nex040History.keys.length,0);
+  h.m.now=130000;h.visibility(true);
+  await h.at(130001);a.equal(h.m.clicks,0);
+  await h.at(240000);a.equal(h.m.clicks,1);a.equal((await h.get()).sentCount,1);
+  await h.at(360000);a.equal(h.m.clicks,1,'returning to the tab cannot duplicate the completion');
+});
+
+test('empty Enter preserves the original initial continuation key',async()=>{
+  const h=await browser('toolbar',5);await h.arm();const initial=(await h.get()).t.baseline;
+  h.m.now=1000;h.events.keydown({type:'keydown',key:'Enter',target:h.editor,isTrusted:true});
+  await h.at(120000);
+  a.equal(h.m.clicks,1);a.deepEqual([...h.local.nex040History.keys],[initial]);
+});
+
+for(const target of ['composer','toolbar'])test(target+' remount before the first send retains the original continuation key',async()=>{
+  const h=await browser('toolbar',5);await h.arm();const initial=(await h.get()).t.baseline;
+  h.m.now=1000;
+  if(target==='composer')h.remountComposer();else h.remountToolbar();
+  await h.at(120000);
+  a.equal(h.m.clicks,1);a.equal((await h.get()).sentCount,1);
+  a.deepEqual([...h.local.nex040History.keys],[initial]);
+});
+
+test('a consumed initial key is not revived by an unchanged or remounted old toolbar',async()=>{
+  const h=await browser('toolbar',5);await h.arm();const initial=(await h.get()).t.baseline;
+  await h.at(120000);a.equal(h.m.clicks,1);
+  // Generation ends, but no new completed reply toolbar appears.
+  h.m.now=130000;h.m.busy=false;h.m.done=true;h.mutate();
+  await h.at(240000);a.equal(h.m.clicks,1);
+  h.m.now=250000;h.remountComposer();h.remountToolbar();
+  await h.at(360000);
+  a.equal(h.m.clicks,1);a.deepEqual([...h.local.nex040History.keys],[initial]);
+});
+
+test('pending manual submission cannot reuse an old toolbar after the empty composer remounts',async()=>{
+  const h=await browser('toolbar',5);await h.arm();h.m.now=1000;
+  await h.humanSend({file:true,deferGeneration:true});h.remountComposer();
+  // The real submission has cleared the input, but generation has not appeared.
+  await h.at(120000);a.equal(h.m.clicks,0);a.equal(h.local.nex040History.keys.length,0);
+  h.m.now=130000;h.startGeneration();h.m.now=150000;h.finish();
+  await h.at(240000);a.equal(h.m.clicks,1);a.equal((await h.get()).sentCount,1);
+});
+
+test('persistent generation observation recovers a send missed by the click and Enter listeners',async()=>{
+  const h=await browser('toolbar',5);await h.arm();h.m.now=1000;
+  h.startGeneration(); // The browser UI changes without either captured send event.
+  await h.at(120000);a.equal(h.m.clicks,0);
+  h.m.now=130000;h.finish();
+  await h.at(240000);a.equal(h.m.clicks,1);a.equal((await h.get()).sentCount,1);
+});
+
+test('generation without a new completed toolbar cannot turn the old baseline into a continuation',async()=>{
+  const h=await browser('toolbar',5);await h.arm();h.m.now=1000;h.startGeneration();
+  h.m.now=30000;h.m.busy=false;h.m.done=true;h.mutate();
+  await h.at(120000);await h.at(240000);
+  a.equal(h.m.clicks,0);a.equal(h.local.nex040History.keys.length,0);
+});
+
+test('initial continuation cannot fall back to an older toolbar behind a newer unmatched one',async()=>{
+  const h=await browser('toolbar',5);await h.arm();h.m.now=1000;
+  h.appendToolbar(5,['different-copy','different-votes','share','more']);
+  await h.at(120000);
+  a.equal(h.m.clicks,0);a.equal(h.local.nex040History.keys.length,0);
+});
+
+test('an observed reply cannot fall back to a matching toolbar behind a newer unmatched one',async()=>{
+  const h=await browser('toolbar',5);await h.arm();h.m.now=1000;await h.humanSend({text:'Continue'});
+  h.m.now=30000;h.finish();h.appendToolbar(5,['different-copy','different-votes','share','more']);
+  await h.at(120000);
+  a.equal(h.m.clicks,0);a.equal(h.local.nex040History.keys.length,0);
+});
+
+test('distinct observed replies can change six to five to six actions while preserving stable toolbar edges',async()=>{
+  const h=await browser('toolbar',6,['copy','votes','share','more']);await h.arm();
+  await h.at(120000);a.equal(h.m.clicks,1);
+  h.m.now=130000;h.finish(5);
+  await h.at(240000);a.equal(h.m.clicks,2);a.equal(h.toolbarRows.at(-1).length,5);
+  h.m.now=250000;h.finish(6);
+  await h.at(360000);a.equal(h.m.clicks,3);a.equal(h.toolbarRows.at(-1).length,6);
+  a.equal((await h.get()).sentCount,3);a.equal(h.local.nex040History.keys.length,3);
+});
+
+test('manual Send followed by immediate composer remount before generation preserves the new reply cycle',async()=>{
+  const h=await browser('toolbar',5);await h.arm();h.m.now=1000;
+  await h.humanSend({file:true,deferGeneration:true});
+  h.m.now=1001;h.remountComposer();
+  h.m.now=1002;h.startGeneration();
+  h.m.now=30000;h.finish();
+  await h.at(120000);
+  a.equal(h.m.clicks,1);a.equal((await h.get()).sentCount,1);a.equal((await h.get()).uncertain,false);
+});
+
+test('toolbar remount after durable send authorization cannot rebind or replay the frozen initial candidate',async()=>{
+  const h=await browser('toolbar',5);await h.arm();const initial=(await h.get()).t.baseline;
+  h.m.afterAuthorization=()=>h.remountToolbar();
+  await h.at(120000);
+  const state=await h.get();
+  a.equal(h.m.clicks,0);a.equal(state.sentCount,0);
+  a.equal(state.t.kind,'send-blocked');a.equal(state.t.paused,true);
+  a.deepEqual([...h.local.nex040History.keys],[initial]);
+  await h.at(360000);
+  a.equal(h.m.clicks,0);a.deepEqual([...h.local.nex040History.keys],[initial]);
 });
