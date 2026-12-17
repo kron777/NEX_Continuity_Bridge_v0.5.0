@@ -1,15 +1,27 @@
 'use strict';
 const $=id=>document.getElementById(id), C=NexBridgeCore;
 const say=text=>$('feedback').textContent=text;
-const cfg=()=>C.config({task:$('task').value,mode:$('intent').value,delta:$('delta').value,autoFill:$('autoFill').checked});
+const cfg=()=>C.config({task:$('task').value,mode:$('intent').value,delta:$('delta').value,autoFill:$('autoSend').checked||$('autoFill').checked,autoSend:$('autoSend').checked});
 const active=async()=> (await chrome.tabs.query({active:true,currentWindow:true}))[0];
 async function call(type,data={}){
   const r=await chrome.runtime.sendMessage({type,...data});
   if(!r?.ok)throw Error(r?.error||'Bridge unavailable. Check the tab and try again.');
   return r;
 }
-let initialized=false,busy=false,loading=false,last=null;
+let initialized=false,busy=false,loading=false,last=null,armAttempt=0;
 function preview(){
+  const automatic=$('autoSend').checked;
+  if(automatic)$('autoFill').checked=true;
+  $('autoFill').disabled=automatic||!!(last?.t&&!last.t.paused)||!!last?.uncertain;
+  for(const id of ['intent','delta']){
+    $(id).disabled=automatic||!!(last?.t&&!last.t.paused)||!!last?.uncertain;
+    $(id).title=automatic?'Applies to the manual JSON prompt':'';
+  }
+  $('arm').textContent=automatic?'Start automatic continuation':'Arm this chat';
+  $('promptTitle').textContent=automatic?'Automatic continuation prompt':'Phase 0 prompt';
+  $('copy').textContent=automatic?'Copy prompt':'Copy JSON';
+  $('modeHelp').textContent=automatic?'Checks every 120 seconds. Waits for a finished reply; never overlaps requests.':$('autoFill').checked?'Checks every 120 seconds. Prepares one draft per new reply; you press Send.':'Checks every 120 seconds. Notifies you after a new reply; you prepare and send the prompt.';
+  $('modeNote').textContent=automatic?'Keep this chat visible and focused, with the computer and browser on. Automatic mode sends the continuation shown above. Navigation, errors or an uncertain send pause the monitor.':'Keep this chat visible and focused. Review the work before you press Send. Stop if progress stalls or a hold applies.';
   try{$('prompt').value=C.prompt(cfg());$('copy').disabled=false;}
   catch{$('prompt').value='';$('copy').disabled=true;}
 }
@@ -21,24 +33,29 @@ async function refresh(){
     if(busy)return;
     last=r;
     const t=r.t, watching=t&&!t.paused;
+    const inFlight=watching&&['pending','sending'].includes(t.kind);
+    const uncertain=r.uncertain&&!inFlight;
     const here=t?.id===tab?.id&&t?.path===C.targetPath(tab?.url);
     if(!initialized){
-      $('task').value=r.cfg.task;$('intent').value=r.cfg.mode;$('delta').value=r.cfg.delta;$('autoFill').checked=r.cfg.autoFill;
+      $('task').value=r.cfg.task;$('intent').value=r.cfg.mode;$('delta').value=r.cfg.delta;$('autoFill').checked=r.cfg.autoFill;$('autoSend').checked=r.cfg.autoSend===true;
       initialized=true;preview();
     }
-    for(const id of ['task','intent','delta','autoFill'])$(id).disabled=!!watching||r.uncertain;
+    for(const id of ['task','intent','delta','autoFill','autoSend'])$(id).disabled=!!watching||r.uncertain;
+    if($('autoSend').checked)for(const id of ['autoFill','intent','delta'])$(id).disabled=true;
     $('arm').disabled=!!watching||r.uncertain||!C.targetPath(tab?.url)||!!tab?.incognito||tab?.status!=='complete';
-    $('stop').disabled=!t;
+    $('stop').disabled=false;
     $('pick').disabled=$('arm').disabled;
-    $('resolve').hidden=!r.uncertain;
+    $('resolve').hidden=!uncertain;
     $('newChat').hidden=!(here&&t?.paused&&t.kind==='length'&&!r.uncertain);
     const elapsed=t?Math.max(0,Math.floor((Date.now()-t.last)/1000)):0;
-    $('mode').textContent=r.uncertain?'CHECK DRAFT':!t&&tab?.status==='loading'?'LOADING':!t?'NOT ARMED':t.paused?'PAUSED':here&&t.reminders?'WATCHING · REMINDERS ONLY':here&&t.rowMode?'WATCHING · REPLY TOOLBAR':here&&t.local?'WATCHING · LOCAL MODE':here&&t.kind==='identity'?'WATCHING · WAITING FOR ID':here?'WATCHING THIS CHAT':'WATCHING ANOTHER TAB';
-    $('mode').dataset.hold=String(Number(!!t?.paused||r.uncertain));
-    $('status').textContent=r.uncertain?'Check the composer before continuing':t?C.labels[t.kind]:tab?.status==='loading'?'Wait for the tab to finish loading':C.targetPath(tab?.url)?'Arm to watch the next reply':'Open a saved ChatGPT conversation';
+    const watchLabel=t?.cfg?.autoSend?'AUTO':'WATCHING';
+    $('mode').textContent=uncertain?'CHECK LAST ACTION':!t&&tab?.status==='loading'?'LOADING':!t?'NOT ARMED':t.paused?'PAUSED':here&&t.reminders?'WATCHING · REMINDERS ONLY':here&&t.rowMode?watchLabel+' · REPLY TOOLBAR':here&&t.local?watchLabel+' · LOCAL MODE':here&&t.kind==='identity'?watchLabel+' · WAITING FOR ID':here?watchLabel+' THIS CHAT':watchLabel+' ANOTHER TAB';
+    $('mode').dataset.hold=String(Number(!!t?.paused||uncertain));
+    $('status').textContent=uncertain?(C.labels[t?.kind]||'Check the conversation and composer before continuing'):t?C.labels[t.kind]:tab?.status==='loading'?'Wait for the tab to finish loading':C.targetPath(tab?.url)?($('autoSend').checked?'Start when the latest reply is finished':'Arm to watch the next reply'):'Open a saved ChatGPT conversation';
+    $('resolve').textContent=t?.cfg?.autoSend?'Review uncertain send':'Review uncertain draft';
     $('progress').value=watching?Math.min(120,elapsed):0;
     $('detail').textContent=watching?(elapsed>135?'Check overdue · inspect tab':('Next check in '+Math.max(0,120-elapsed)+' s'))+' · '+t.checks+' checks':'One conversation only';
-    $('count').textContent=r.count+' drafts total';
+    $('count').textContent=(r.sentCount||0)+' sent · '+(r.count||0)+' drafts';
     $('log').replaceChildren(...r.history.map(([at,txt])=>{const li=document.createElement('li');li.textContent=new Date(at).toLocaleString()+' · '+txt;return li;}));
   }catch(e){say(e.message);$('arm').disabled=true;}
   finally{loading=false;}
@@ -50,7 +67,7 @@ function action(id,fn){
     finally{busy=false;$(id).disabled=false;await refresh();}
   };
 }
-for(const id of ['task','intent','delta','autoFill'])$(id).oninput=()=>{say('');preview();};
+for(const id of ['task','intent','delta','autoFill','autoSend'])$(id).oninput=()=>{say('');preview();};
 async function editorAction(type){
   const tab=await active(),path=C.targetPath(tab?.url);
   if(!path||tab.incognito)throw Error('Open a saved chat in a regular tab.');
@@ -63,16 +80,23 @@ async function editorAction(type){
 action('pick',async()=>{await editorAction('pick');window.close();});
 action('inspect',async()=>{
   const r=await editorAction('inspect');
-  say('Inputs '+(r.inputs===2?'2+':r.inputs)+' · '+(C.reasons[r.reason]||'Check the page')+' · Toolbars '+r.rows+' · Turn ID '+(r.turn?'found':'unavailable')+' · Feedback pairs '+r.pairs+(r.local?(r.observed?' · Generation seen':' · Waiting for manual Send'):''));
+  const automatic=last?.t?.cfg?.autoSend===true;
+  say('Inputs '+(r.inputs===2?'2+':r.inputs)+' · '+(C.reasons[r.reason]||'Check the page')+' · Toolbars '+r.rows+' · Turn ID '+(r.turn?'found':'unavailable')+' · Feedback pairs '+r.pairs+(r.local?(r.observed?' · Generation seen':automatic?' · Waiting for the next continuation':' · Waiting for manual Send'):''));
 });
 action('arm',async()=>{
+  const attempt=++armAttempt;
   const tab=await active();
+  if(attempt!==armAttempt)return;
   const request={type:'arm',tabId:tab.id,path:C.targetPath(tab.url),cfg:cfg()};
   // Keep the popup open for a bounded load check. No monitor, draft or
   // reservation exists during this wait. Only one request at a time.
   for(let n=0;n<=15;n++){
+    if(attempt!==armAttempt)return;
     const result=await chrome.runtime.sendMessage(request);
+    if(attempt!==armAttempt){if(result?.ok)await call('stop');return;}
     if(result?.ok){
+      if(request.cfg.autoSend)return say('Automatic continuation started. Close this popup and keep the chat visible and focused. The first continuation is due in about 120 seconds from the finished reply. No initial message is needed.');
+      if(!request.cfg.autoFill)return say('Reminders armed. Send a message yourself and keep this tab visible. A new completed reply prompts a reminder; nothing is sent automatically.');
       if(result.rowMode)return say('Toolbar detected. Send with Enter and keep this tab visible. Review the next draft before sending.');
       if(result.local)return say('Local mode. Send a message yourself and keep this tab visible. A new feedback pair is required.');
       if(result.reminders)return say('No reply ID or usable feedback pair. Send manually with Enter and stay on this tab. A detected generation ending can prompt review only.');
@@ -85,18 +109,24 @@ action('arm',async()=>{
   }
   say('Armed. The current reply is the starting point. Review the next draft before sending.');
 });
-action('stop',async()=>{await call('stop');say('Stopped. Your composer was left alone.');});
+$('stop').onclick=async()=>{
+  ++armAttempt;
+  say('Stopping…');
+  try{await call('stop');say('Stopped. Existing drafts and sent messages stay in the conversation.');}
+  catch(e){say(e.message);}
+  finally{await refresh();}
+};
 action('resolve',async()=>{
-  if(confirm('Have you checked the draft in the monitored chat? This stops monitoring and keeps the previous turn blocked.')){
+  if(confirm('Have you checked the monitored conversation and composer? This stops monitoring and keeps the previous reply blocked from another automatic attempt.')){
     await call('resolve');say('Reviewed. Re-arm for future replies.');
   }
 });
-action('copy',async()=>{await navigator.clipboard.writeText(C.prompt(cfg()));say('Copied. Review before sending.');});
+action('copy',async()=>{const options=cfg();await navigator.clipboard.writeText(C.prompt(options));say(options.autoSend?'Continuation prompt copied.':'Copied. Review before sending.');});
 action('newChat',async()=>{
   if(!confirm('Save your checkpoint first. Open a blank tab and copy a G-0 review prompt? No history or files will be transferred.'))return;
   const tab=await active(),r=await call('get');
   if(!r.t?.paused||r.t.kind!=='length'||r.t.id!==tab.id||r.t.path!==C.targetPath(tab.url)||r.uncertain||!last)throw Error('Check the original tab first.');
-  await navigator.clipboard.writeText(C.prompt({task:'G-0'}));
+  await navigator.clipboard.writeText(C.prompt({task:'G-0',autoSend:false}));
   await call('stop');await chrome.tabs.create({url:'https://chatgpt.com/'});
 });
 refresh();setInterval(refresh,1000);

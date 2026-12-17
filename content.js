@@ -1,16 +1,20 @@
 (() => {
   'use strict';
-  if (globalThis.__nexBridgeV050) return;
-  globalThis.__nexBridgeV050 = true;
+  if (globalThis.__nexBridgeV060) return;
+  globalThis.__nexBridgeV060 = true;
   const core = globalThis.NexBridgeCore;
   let armed = false;
   let armedPath = null;
   let probing = false;
-  let composing = false, quietUntil = 0, stopped=false;
-  let timer, arm=null, staged=null;
+  let composing = false, quietUntil = 0, stopped=false, ownInsertion=null;
+  let timer, arm=null, staged=null, autoMode=false, kickoffMarker=null;
   const doc=crypto.randomUUID();
   for(const event of ['keydown','paste','beforeinput','drop','pointerdown'])document.addEventListener(event,e=>{
     if(!e.isTrusted)return;
+    // execCommand may emit a trusted beforeinput synchronously for our insertion.
+    // Only that matching event is ours; real typing and all other trusted input still pause sending.
+    if(e.type==='beforeinput'&&ownInsertion&&e.inputType==='insertText'&&
+       (e.target===ownInsertion.editor||ownInsertion.editor.contains(e.target))&&e.data===ownInsertion.prompt)return;
     if(e.type==='pointerdown'&&picking){acceptPick(e);return;}
     if(e.type==='keydown'&&e.key==='Escape'&&picking){picking=null;hintText('Selection cancelled.');return;}
     if(e.type==='pointerdown'&&e.target.closest?.(stopSelector)&&armed){stopped=true;interrupt('stopped');}
@@ -98,7 +102,9 @@
     found = candidatesUnder(forms);
     return {found, reason: 'editor-form'};
   }
-  function inspectUI(includeEditor = false) {
+  const editorText=editor=>String(editor?.tagName==='TEXTAREA'?editor.value:editor?.innerText||editor?.textContent||'');
+  const normalize=s=>String(s||'').replace(/[\u200B-\u200D\uFEFF]/g,'').replace(/\r\n/g,'\n').replace(/\n$/,'');
+  function inspectUI(includeEditor = false, expectedDraft = null) {
     // Only inspect controls and bounded explicit interface alerts; never enumerate chat messages.
     const result = (kind, reason) => ({kind, reason});
     const alerts = controls(document, '[role="alert"],[role="alertdialog"],[data-testid="toast"],[data-testid="error-message"]');
@@ -121,10 +127,11 @@
     if (!region) return result('unknown', 'composer-missing');
     if (region.matches('[aria-busy="true"]') || controls(region, '[aria-busy="true"]').length) return result('unknown', 'composer-busy');
     // Only an empty/nonempty Boolean is used; never retain or transmit the draft.
-    const hasDraft = Boolean(String(editor.tagName === 'TEXTAREA' ? editor.value : editor.textContent || '').replace(/[\u200B-\u200D\uFEFF]/g, ''));
+    const hasDraft = Boolean(editorText(editor).replace(/[\u200B-\u200D\uFEFF]/g, ''));
+    const ownDraft = typeof expectedDraft==='string' && hasDraft && normalize(editorText(editor))===normalize(expectedDraft);
     const attachment = controls(region, '[data-testid*="attachment" i],[data-testid*="file-preview" i],[data-testid*="upload-progress" i],[data-testid*="remove-file" i],button[aria-label*="Remove file" i],button[aria-label*="Remove attachment" i],button[aria-label*="Cancel upload" i]').length > 0;
     const send = controls(region, sendSelector).some(el => !el.disabled && el.getAttribute('aria-disabled') !== 'true');
-    if (hasDraft || attachment || send || composing || editor.querySelector('img,video,audio,[contenteditable=false]') || region.querySelector('input[type=file]')?.files?.length) return result('draft', 'draft-present');
+    if ((hasDraft&&!ownDraft) || attachment || (send&&!ownDraft) || composing || editor.querySelector('img,video,audio,[contenteditable=false]') || region.querySelector('input[type=file]')?.files?.length) return result('draft', 'draft-present');
     return includeEditor ? {kind:'ready', reason:match.reason, editor} : result('ready', match.reason);
   }
   function prepareDraft(request) {
@@ -157,12 +164,68 @@
       range.selectNodeContents(editor);
       range.collapse(false);
       selection.removeAllRanges(); selection.addRange(range);
-      // Chromium's editing command generates ordinary editor input. Never emulate Send.
-      if (!document.execCommand('insertText', false, request.prompt)) return 'failed';
+      // Chromium's editing command inserts text. Sending uses a separate verified path below.
+      ownInsertion={editor,prompt:request.prompt};
+      try{if(!document.execCommand('insertText',false,request.prompt))return 'failed';}
+      finally{ownInsertion=null;}
     }
-    const normalize = s => String(s || '').replace(/[\u200B-\u200D\uFEFF]/g,'').replace(/\r\n/g,'\n').replace(/\n$/,'');
-    const actual = editor.tagName === 'TEXTAREA' ? editor.value : editor.innerText || editor.textContent;
-    return normalize(actual) === normalize(request.prompt) ? 'filled' : 'failed';
+    return normalize(editorText(editor)) === normalize(request.prompt) ? 'filled' : 'failed';
+  }
+  // Observe only visible UI state. A timer is a deadline, never evidence that a send worked.
+  function watchState(read, milliseconds){
+    let observer,timeout,settled=false,finish;
+    const promise=new Promise(resolve=>{finish=value=>{
+      if(settled)return;settled=true;observer?.disconnect();clearTimeout(timeout);resolve(value);
+    };});
+    const check=()=>{try{const value=read();if(value!==null)finish(value);}catch{finish(null);}};
+    observer=new MutationObserver(check);
+    observer.observe(document.body,{childList:true,subtree:true,attributes:true,characterData:true});
+    timeout=setTimeout(()=>finish(null),milliseconds);check();
+    return {promise,check,finish};
+  }
+  function preparedState(request){
+    if(!autoMode||!armed||stopped||arm!==request.arm||route()!==request.path||
+       document.visibilityState!=='visible'||!document.hasFocus()||!sameTurn(request))return null;
+    const ui=inspectUI(true,request.prompt),editor=ui.editor;
+    if(ui.kind!=='ready'||!editor||normalize(editorText(editor))!==normalize(request.prompt))return null;
+    const active=document.activeElement;
+    if(active&&active!==document.body&&active!==document.documentElement&&active!==editor&&!editor.contains(active))return null;
+    const region=editor.closest('form')||editor.closest(composerLandmark)||editor.closest(composerScope);
+    if(!region)return null;
+    const sends=controls(region,sendSelector).filter(el=>!el.disabled&&el.getAttribute('aria-disabled')!=='true');
+    return {editor,send:sends.length===1?sends[0]:null};
+  }
+  async function sendPrepared(request){
+    // Allow React to enable Send after inserting our exact prompt, while preserving all guards.
+    const ready=watchState(()=>{
+      const state=preparedState(request);
+      return !state?'blocked':state.send?state:null;
+    },2500);
+    const state=await ready.promise;
+    if(!state||state==='blocked')return 'send-blocked';
+    let permission;
+    try{permission=await chrome.runtime.sendMessage({type:'authorize-send',path:route(),arm,doc,token:request.token});}
+    catch{return 'send-blocked';}
+    if(!permission?.allowed)return 'send-blocked';
+    const fresh=preparedState(request);
+    if(!fresh||fresh.editor!==state.editor||fresh.send!==state.send)return 'send-blocked';
+    // Programmatic sending deliberately starts the same local observation used for a human Send.
+    // Untrusted page events alone cannot create a cycle.
+    if(local&&!startCycle(fresh.editor))return 'send-blocked';
+    kickoffMarker=null;
+    let sawGeneration=false;
+    const receipt=watchState(()=>{
+      if(!armed||stopped||arm!==request.arm||route()!==request.path)return 'send-unconfirmed';
+      const editors=findEditor().found;
+      if(!fresh.editor.isConnected||editors.length!==1||editors[0]!==fresh.editor||visibleAll(document,editable).filter(candidate).length!==1)return 'send-unconfirmed';
+      if(controls(document,'[role="alert"],[role="alertdialog"],[data-testid="toast"],[data-testid="error-message"]').some(el=>el.textContent?.trim()))return 'send-unconfirmed';
+      if(one(stopSelector))sawGeneration=true;
+      if(sawGeneration&&!editorText(fresh.editor).trim())return 'sent';
+      return null;
+    },15000);
+    try{fresh.send.click();receipt.check();}
+    catch{receipt.finish('send-unconfirmed');}
+    return await receipt.promise||'send-unconfirmed';
   }
   // Only structural markers on the last turn. No turn text, HTML, transcript or credentials.
   function marker(){
@@ -272,6 +335,23 @@
       cycle.idleAt=Date.now();
     }
   }
+  function startCycle(editor){
+    resetCycle();
+    if(!editorText(editor).trim()||one(stopSelector))return false;
+    const before=pairs();
+    if(!rowMode&&!reminders&&!before.length)return false;
+    const prior=rowMode?rows(editor).filter(x=>x.signature===template.signature):[];
+    if(rowMode&&(!prior.length||prior.at(-1).y<1))return false;
+    cycle={before,existing:new Set(pairs(true)),editor,deadline:Date.now()+15000,busy:false,id:null};
+    if(rowMode){
+      cycle.anchor=prior.at(-1).node;
+      cycle.existing=new Set(document.querySelectorAll(icons));
+    }
+    observer=new MutationObserver(observeBusy);
+    observer.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['aria-label','data-testid','hidden','aria-busy']});
+    observeBusy();
+    return true;
+  }
   function beginCycle(e){
     if(!armed||(!local&&!reminders)||!e.isTrusted||!['click','keydown'].includes(e.type))return;
     if(e.target?.closest?.(stopSelector)){resetCycle();return;}
@@ -282,25 +362,18 @@
     const editors=findEditor().found,editor=editors[0];
     if(!editor||editors.length!==1||visibleAll(document,editable).filter(candidate).length!==1)return;
     if(key?!(editor===e.target||editor.contains(e.target)):!editor.closest(composerScope)?.contains(send))return;
-    resetCycle();
-    if(!String(editor.tagName==='TEXTAREA'?editor.value:editor.textContent||'').trim()||one(stopSelector))return;
-    const before=pairs();
-    if(!rowMode&&!reminders&&!before.length)return;
-    const prior=rowMode?rows(editor).filter(x=>x.signature===template.signature):[];
-    if(rowMode&&(!prior.length||prior.at(-1).y<1))return;
-    cycle={before,existing:new Set(pairs(true)),editor,deadline:Date.now()+15000,busy:false,id:null};
-    if(rowMode){
-      cycle.anchor=prior.at(-1).node;
-      cycle.existing=new Set(document.querySelectorAll(icons));
-    }
-    observer=new MutationObserver(observeBusy);
-    observer.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['aria-label','data-testid','hidden','aria-busy']});
-    observeBusy();
+    kickoffMarker=null;startCycle(editor);
   }
   document.addEventListener('click',beginCycle,true);
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible')resetCycle();});
   function activeMarker(){
     if(!local)return marker();
+    if(kickoffMarker){
+      if(!autoMode||one(stopSelector)||findEditor().found[0]!==kickoffMarker.editor)return null;
+      const end=rowMode?rows(kickoffMarker.editor).filter(x=>x.signature===template.signature).at(-1)?.node:pairs().at(-1);
+      if(end!==kickoffMarker.end||!end?.isConnected)return null;
+      return {id:kickoffMarker.id,complete:true};
+    }
     observeBusy();
     if(!cycle?.busy||one(stopSelector)||findEditor().found[0]!==cycle.editor)return null;
     if(rowMode){
@@ -326,7 +399,7 @@
     return armed&&arm===request.arm&&m?.complete&&m.id===request.id&&!stopped;
   }
   const route=()=>core.targetPath(location.href);
-  function disarm(){resetCycle();rowMode=false;template=null;reminders=false;local=false;clearTimeout(timer);armed=false;arm=null;staged=null;}
+  function disarm(){resetCycle();rowMode=false;template=null;reminders=false;local=false;autoMode=false;kickoffMarker=null;clearTimeout(timer);armed=false;arm=null;staged=null;}
   function interrupt(kind){
     if(!armed)return;
     const msg={type:'sample',arm,doc,path:route(),kind};
@@ -364,7 +437,11 @@
       if(r.delay)delay=r.delay;
       if(r.fill&&key&&key===r.fill.key&&r.fill.arm===arm){
         let status='failed';
-        try{status=prepareDraft({...r.fill,id:turn.id});}catch{}
+        try{
+          const request={...r.fill,id:turn.id};
+          status=prepareDraft(request);
+          if(status==='filled'&&r.fill.autoSend)status=await sendPrepared(request);
+        }catch{status=r.fill.autoSend?'send-unconfirmed':'failed';}
         const result=await chrome.runtime.sendMessage({type:'result',path:route(),arm:ticket,doc,token:r.fill.token,status});
         if(ticket===arm&&!result?.armed)disarm();
       }
@@ -402,6 +479,7 @@
         if(ui.kind==='ready'&&(pairs().length||row?.y>0)&&typeof MutationObserver==='function'){
           rowMode=!!row;template=row;
           local=true;staged=m.arm;
+          if(m.autoSend===true)kickoffMarker={id:'baseline-'+m.arm,editor:findEditor().found[0],end:rowMode?row.node:pairs().at(-1)};
           fingerprint(m.path,'baseline-'+m.arm).then(key=>reply({ok:staged===m.arm&&route()===m.path&&(rowMode?rows(findEditor().found[0]).at(-1)?.node===row.node:!!pairs().length),doc,key,local:true,rowMode}),()=>reply({ok:false}));
           return true;
         }
@@ -414,7 +492,7 @@
       return true;
     }
     if(m.type==='watch'&&m.doc===doc&&m.arm===staged&&m.path===route()&&!probing){
-      armed=true;armedPath=m.path;arm=m.arm;staged=null;schedule();reply({ok:true});return;
+      armed=true;armedPath=m.path;arm=m.arm;autoMode=m.autoSend===true;staged=null;schedule();reply({ok:true});return;
     }
     reply({ok:false});
   });

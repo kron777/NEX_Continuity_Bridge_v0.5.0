@@ -1,70 +1,96 @@
-![NEX Continuity Bridge — A fresh reply. One draft. You decide.](assets/bridge.svg)
+![NEX Continuity Bridge](assets/bridge.svg)
 
-# NEX Continuity Bridge
+# NEX Continuity Bridge · v0.6.0
 
-A Brave extension that prepares the next **NEX Phase 0** prompt in one selected ChatGPT conversation. When you come back to a long-running task, you can review the answer and pick up where you left off without rebuilding the JSON prompt.
+A Brave extension that keeps one selected **NEX Phase 0** conversation moving. It checks roughly every **120 seconds** and can automatically prepare and send the next continuation after a reply finishes. The original draft and reminder modes remain available.
 
-**[Download the extension](https://github.com/kron777/NEX_Continuity_Bridge_v0.5.0/archive/refs/heads/main.zip)** · [Install](#install-in-brave) · [First run](#first-run) · [Troubleshooting](#troubleshooting) · [Tests](#tests)
+**[Download the extension](https://github.com/kron777/NEX_Continuity_Bridge_v0.5.0/archive/refs/heads/auto-continuation-120s-v0.6.0.zip)** · [Install](#install-in-brave) · [Automatic continuation](#automatic-continuation) · [Manual modes](#manual-draft-and-reminder-modes) · [Troubleshooting](#troubleshooting) · [Tests](#tests-and-verification)
 
-> **You control Send.** The extension can fill an empty composer. It never submits a message, approves work, or decides whether a task is complete.
+> **Choose how this chat continues.** Enable **Automatically send the next continuation** to send the displayed prompt automatically. Leave it off to review and send each draft yourself. Automatic mode waits while a reply is running and does not start overlapping requests.
 
 ## Install in Brave
 
 1. Download the ZIP above and extract it to a folder you intend to keep.
-2. Open `brave://extensions`. If you're upgrading, stop the previous monitor and disable the old copy first.
-3. Enable **Developer mode**, choose **Load unpacked**, and select the folder containing [manifest.json](manifest.json).
-4. Pin the **N** icon. Save any unsent work, then refresh the ChatGPT tab once.
+2. Open `brave://extensions`. If you are upgrading, stop the previous monitor and disable the old copy first.
+3. Enable **Developer mode**, choose **Load unpacked**, and select the folder containing [manifest.json](manifest.json). If you replaced files in an existing unpacked installation, use its **Reload** button.
+4. Pin the **N** icon. Save any unsent work, then refresh the ChatGPT tab once so it loads the updated extension code.
+5. Open the extension and confirm that its header says **v0.6.0** before starting it again.
 
-No build step, API key, desktop helper or external server is required.
+No build step, API key, desktop helper or external server is required. Keep the computer and browser running and the selected ChatGPT tab visible and focused. Browser sleep, suspension and timer throttling can delay a check.
 
-## First run
+## Automatic continuation
 
-Open an existing conversation with a finished reply. Keep the row of buttons beneath the reply in view and close extra chat panels.
+Open an existing conversation with a finished reply and an empty input. Keep the row of buttons beneath the latest reply in view and close extra chat panels.
 
 | Setting | What to choose |
 | --- | --- |
-| Task ID | The current NEX task, such as `E-04`. Use `G-0` when unknown. |
-| Direction | **Continue** for the next step or **Review** to examine the result. |
-| Result | **? Open** until you have evidence for Pass or Fail. |
-| Prepare a draft | Enable to fill an empty composer. Disable for notifications only. |
+| Task ID | Identifies the monitored NEX task, such as `E-04`. Use `G-0` when unknown. |
+| Direction | Applies to the manual JSON prompt: **Continue** for the next step or **Review** to examine the result. |
+| Result | Applies to the manual JSON prompt: keep **? Open** until there is evidence for Pass or Fail. |
+| Automatically send the next continuation | Enable to prepare and send the displayed continuation automatically. |
+| Prepare a draft after a fresh reply | Automatic mode keeps this enabled because sending starts with preparing the prompt. |
 
-Click **Arm this chat** and close the popup. The current reply is the starting point. Send a new message yourself with **Enter** and keep that tab visible and focused. The extension checks roughly every **120 seconds**. Browser sleep and throttling can delay checks.
+Automatic sending is selected for a new installation. Existing saved settings retain manual sending until you select the new option.
 
-For a quick test, ask a harmless question in a disposable chat. After the reply finishes, look for one JSON draft. Delete it without sending and wait another check. The same reply should leave the composer empty.
+Review the plain-language prompt preview, then choose **Start automatic continuation** and close the popup. The first continuation is due in about **120 seconds** from the finished reply used as the starting point. You do not need to send an initial message yourself. After that, each new completed reply can produce one continuation on a later check.
+
+The interval is a check cadence. A reply that takes longer than two minutes is allowed to finish before another continuation is sent. An existing draft, attachment, busy composer or unrecognised reply prevents a new automatic send. The extension pauses if navigation, a service warning or an uncertain send prevents it from establishing the next state.
+
+**Stop monitor** remains available while monitoring or starting. It stops future automatic actions; it does not remove a draft or undo a message already sent. The popup shows separate totals for drafts prepared and sends confirmed by the extension.
+
+The extension recognises interface events. It does not judge the quality of NEX's work or grant approval to advance Gate 0. The continuation prompt carries the existing Phase 0, ownership and checkpoint requirements into the next turn. The receiving conversation must still apply those requirements.
+
+## Manual draft and reminder modes
+
+Turn **Automatically send the next continuation** off to use the original workflow.
+
+| Mode | Settings and behaviour |
+| --- | --- |
+| Draft | Keep **Prepare a draft after a fresh reply** enabled. A new reply can fill an empty composer with the symbolic JSON prompt. Review it and press Send yourself. |
+| Reminder | Turn both options off. A new reply can trigger a notification; the extension does not fill or submit the composer. |
+
+Choose **Arm this chat**, close the popup and send your next message yourself. The current reply is the baseline for detecting a new one. The prompt preview and **Copy JSON** button remain available in manual mode.
 
 ## How it recognises a reply
 
 | Mode | Evidence used |
 | --- | --- |
-| Watching this chat | A different message or turn ID with completion controls. |
-| Local mode | Your send action, generation starting and finishing, and a new pair of feedback buttons. |
-| Reply toolbar | The same generation sequence followed by one new row matching the previous reply's first four icons. This works without labelled thumbs or a turn ID. |
-| Reminders only | The generation control disappearing can prompt a manual review. Drafts stay locked for that session. |
+| Watching this chat | A message or turn ID with completion controls. |
+| Local mode | A tracked send, generation starting and finishing, and a new pair of feedback buttons. |
+| Reply toolbar | The same generation sequence followed by one new row matching the preceding reply's first four icons. This works without labelled thumbs or a turn ID. |
+| Reminders only | The generation control disappearing can prompt manual review. Drafting and automatic sending remain unavailable when stronger reply evidence is missing. |
 
-The last two reply detectors use interface signals. A matching toolbar cannot tell you whether the answer is correct. Review progress, ownership and any stop instructions before continuing. The prompt uses the NEX symbolic JSON format, so the receiving conversation needs that context.
+Automatic mode requires a usable completed-reply detector and rejects a reminders-only start. A matching toolbar establishes an interface transition, not whether an answer is correct. Review the work itself when assessing progress or completion.
 
 ## Troubleshooting
 
-- **No draft yet?** Open **Local activity** to see the actual check times. Choose **Check input** for the editor count, toolbar count and turn ID status.
-- **Two inputs?** Close the side panel. For an unrecognised input, stop the monitor, choose **Pick input**, then click inside the main typing area and re-arm.
-- **Reminders only?** Stop, bring the latest finished reply and its toolbar into view, leave the input empty for 12 seconds, then re-arm. If detection remains uncertain, use **Copy JSON**.
+- **No continuation yet?** Open **Local activity** to see the actual check times and the current reason for waiting. Choose **Check input** for the editor count, toolbar count and turn ID status.
+- **Only drafts appear?** Confirm that **Automatically send the next continuation** is enabled. Stop the monitor before changing modes, then start it again. An upgrade preserves previous manual settings.
+- **Two inputs?** Close the side panel. For an unrecognised input, stop the monitor, choose **Pick input**, click inside the main typing area and start again.
+- **Reminders-only detection?** Stop, bring the latest finished reply and its toolbar into view, leave the input empty for 12 seconds, then try again. Automatic mode cannot start with reminders-only evidence. Manual mode and **Copy JSON** remain available.
+- **Send blocked or unconfirmed?** Inspect both the conversation and composer before choosing **Review uncertain send**. The extension keeps the previous reply reserved and does not automatically retry an uncertain send. This avoids submitting a second copy when the first may already have gone through.
 - **Draft unconfirmed?** Inspect the composer before acknowledging the warning. The extension reserves the reply before insertion and does not retry an uncertain write.
-- **Changing tabs or chats?** A hidden tab can cancel local detection. Reloading or navigating requires re-arming. **Stop monitor** leaves any existing draft in place.
+- **Changed tabs or chats?** A hidden tab can cancel local detection. Reloading or navigating requires starting the monitor again. **Stop monitor** leaves any existing draft in place.
+- **A service warning or full conversation?** Resolve the warning or save a checkpoint before starting again. Opening a new chat does not transfer conversation history or files automatically.
 
 ## Privacy and permissions
 
-The extension uses access to `https://chatgpt.com/*` to inspect interface controls and prepare drafts. It checks the composer for existing input, verifies inserted text and inspects visible interface alerts. It does not collect conversation transcripts or send data to an external service.
+The extension uses access to `https://chatgpt.com/*` to inspect interface controls, prepare prompts and, when selected, submit them through the chat's Send control. It checks for existing input, verifies inserted text and observes visible interface alerts. It does not collect conversation transcripts or send data to an additional external service. Automatically submitted prompts are sent to ChatGPT as ordinary chat messages.
 
-The active tab and conversation path stay in session storage. Local storage holds settings, an activity history, a draft count and up to 50,000 hashed reply keys to prevent repeats. Clearing extension data or changing the extension ID can reset that history. Notifications report monitor events.
+The active tab and conversation path stay in session storage. Local storage holds settings, an activity history, draft and send counts, and up to 50,000 hashed reply keys to prevent repeated attempts. Clearing extension data or changing the extension ID can reset that history. Notifications report monitor events.
 
-## Tests
+## Tests and verification
 
-With a recent Node.js version, run from the repository root.
+This branch is the v0.6.0 candidate. See [VERIFICATION.md](VERIFICATION.md) for the tested scope and remaining live check.
+
+With a recent Node.js version, run from the repository root:
 
 ```sh
 node --test tests/*.test.cjs
 ```
 
-**115 offline checks passed for v0.5.0.** These use simulated browser controls. Live Brave testing confirmed that the extension could arm in reply toolbar mode. A complete live draft and duplicate-prevention check is still outstanding.
+**172/172 offline checks passed for v0.6.0**, including consecutive automatic cycles using native IDs, feedback buttons and unlabelled reply toolbars. The test suite runs the real extension scripts with simulated browser controls. **Live Brave verification of v0.6.0 has not completed:** the attempted browser connection timed out. Source changes and offline checks do not prove that an installed copy is running.
 
-[Detection and drafting](content.js) · [Monitor and storage](background.js) · [Prompt and decision rules](core.js) · [Test cases](tests/)
+A complete live check must observe the installed version, one automatic continuation from a finished reply, a new reply followed by the next continuation, no repeat submission for the same reply, and a working stop. Actual check and send times should be visible in **Local activity**.
+
+[Reply detection and continuation](content.js) · [Monitor and storage](background.js) · [Prompt and decision rules](core.js) · [Test cases](tests/)

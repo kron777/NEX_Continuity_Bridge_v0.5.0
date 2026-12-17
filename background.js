@@ -1,6 +1,6 @@
 importScripts('core.js');
 const C = NexBridgeCore;
-const S='nex050Tab', L='nex040History';
+const S='nex060Tab', L='nex040History';
 let chain=Promise.resolve();
 function serial(fn) {
   const p=chain.then(fn);
@@ -9,7 +9,7 @@ function serial(fn) {
 }
 async function load(){
   const [s,l]=await Promise.all([chrome.storage.session.get(S),chrome.storage.local.get(L)]);
-  return {t:s[S]||null,h:l[L]||{cfg:C.config(),keys:[],events:[],pending:null,count:0}};
+  return {t:s[S]||null,h:l[L]||{cfg:C.config({autoSend:true}),keys:[],events:[],pending:null,count:0,sentCount:0}};
 }
 async function save(t,h){
   // The durable reservation goes first. A stopped worker can lose permission, never gain an extra attempt.
@@ -37,7 +37,7 @@ async function handle(m,s){
   const {t,h}=await load();
   const ui=!s.tab && s.url===chrome.runtime.getURL('popup.html');
   if(ui){
-    if(m.type==='get')return {ok:true,t,history:h.events,cfg:h.cfg,count:h.count,uncertain:!!h.pending};
+    if(m.type==='get')return {ok:true,t,history:h.events,cfg:C.config(h.cfg),count:h.count,sentCount:h.sentCount||0,uncertain:!!h.pending};
     if(m.type==='stop'){
       if(t){log(h,'Stopped · existing drafts kept');await save(null,h);await badge(t,'');
         try{await chrome.tabs.sendMessage(t.id,{type:'disarm',arm:t.arm});}catch{}}
@@ -54,8 +54,8 @@ async function handle(m,s){
     if(!path||path!==m.path||!tab.active||tab.incognito||tab.status!=='complete')throw Error('Select a loaded, regular ChatGPT conversation.');
     const arm=crypto.randomUUID();
     let base;
-    try{base=await chrome.tabs.sendMessage(tab.id,{type:'baseline',path,arm},{frameId:0});}
-    catch{throw Error('Refresh the chat tab once to connect v0.5.0.');}
+    try{base=await chrome.tabs.sendMessage(tab.id,{type:'baseline',path,arm,autoSend:cfg.autoSend},{frameId:0});}
+    catch{throw Error('Refresh the chat tab once to connect v0.6.0.');}
     const waiting=base?.waiting===true&&base?.key===null&&typeof base?.doc==='string'&&!!base.doc;
     if(!base?.ok||(!waiting&&!C.validKey(base.key))){
       const reason=base?.reason||'no-turn';
@@ -74,27 +74,41 @@ async function handle(m,s){
       };
       return {ok:false,retry:['no-turn','editor-missing'].includes(reason),error:hints[reason]||'Chat controls unavailable. Check the main conversation.'};
     }
+    if(cfg.autoSend&&(waiting||base.reminders))return {ok:false,error:'Automatic continuation needs a recognised finished reply. Wait for completion, bring its toolbar into view, leave the input empty for 12 seconds, then start again. Reminders-only cannot send.'};
     const check=await chrome.tabs.get(tab.id);
     if(!check.active||C.targetPath(check.url)!==path||check.status!=='complete')throw Error('Tab changed. Select the conversation again.');
-    const next={id:tab.id,path,arm,cfg,reminders:waiting&&!!base.reminders,rowMode:!!base.rowMode,local:!!base.local,baseline:base.key,doc:base.doc,kind:waiting?'identity':'baseline',last:Date.now(),paused:false,checks:0};
+    const next={id:tab.id,path,arm,cfg,kickoff:cfg.autoSend,reminders:waiting&&!!base.reminders,rowMode:!!base.rowMode,local:!!base.local,baseline:base.key,doc:base.doc,kind:waiting?'identity':'baseline',last:Date.now(),paused:false,checks:0};
     if(t)await badge(t,'');
-    h.cfg=cfg;log(h,'Armed · '+cfg.task+' · 120 s');
+    h.cfg=cfg;log(h,(cfg.autoSend?'Automatic continuation':'Draft monitor')+' · '+cfg.task+' · 120 s');
     await save(next,h);
     try{
-      const res=await chrome.tabs.sendMessage(tab.id,{type:'watch',path,arm,doc:next.doc},{frameId:0});
+      const res=await chrome.tabs.sendMessage(tab.id,{type:'watch',path,arm,doc:next.doc,autoSend:cfg.autoSend},{frameId:0});
       if(!res?.ok)throw Error();
     }catch{await end(next,h,'changed');throw Error('Tab unavailable. Re-arm in the intended conversation.');}
     await badge(next,waiting?'WAIT':'2m');return {ok:true,waiting,reminders:next.reminders,rowMode:!!base.rowMode,local:!!base.local};
   }
   if(!t||t.paused||s.frameId!==0||s.tab?.id!==t.id||m.arm!==t.arm||m.doc!==t.doc)return {armed:false};
   if(C.targetPath(s.url)!==t.path||m.path!==t.path)return end(t,h,'changed');
+  if(m.type==='authorize-send'){
+    if(!t.cfg.autoSend||!t.pending||t.pending!==m.token||h.pending?.token!==m.token||h.pending.attempted)return {armed:false,allowed:false};
+    const tab=await chrome.tabs.get(t.id);
+    if(!tab.active||tab.status!=='complete'||C.targetPath(tab.url)!==t.path)return end(t,h,'changed');
+    // Record the single send permission before any page click. An uncertain outcome cannot replay it.
+    h.pending.attempted=true;t.kind='sending';log(h,C.labels.sending);
+    await save(t,h);await badge(t,'SEND');return {armed:true,allowed:true};
+  }
   if(m.type==='result'){
     if(!t.pending||h.pending?.token!==m.token||m.token!==t.pending)return {armed:false};
-    t.kind=['filled','blocked','failed'].includes(m.status)?m.status:'failed';
-    if(t.kind==='filled')h.count++;
-    if(t.kind!=='failed'){h.pending=null;t.pending=null;}
-    if(t.kind!=='filled')return end(t,h,t.kind);
-    log(h,C.labels.filled);await save(t,h);await badge(t,'DRAFT');await notify(t);return {armed:true};
+    const allowed=t.cfg.autoSend?['sent','send-blocked','send-unconfirmed','blocked','failed']:['filled','blocked','failed'];
+    t.kind=allowed.includes(m.status)?m.status:'failed';
+    if(t.kind==='sent'&&!h.pending.attempted)t.kind='send-unconfirmed';
+    if(t.kind==='filled'||t.kind==='sent')h.count++;
+    if(t.kind==='sent')h.sentCount=(h.sentCount||0)+1;
+    if(!['failed','send-unconfirmed'].includes(t.kind)){h.pending=null;t.pending=null;}
+    if(!['filled','sent'].includes(t.kind))return end(t,h,t.kind);
+    log(h,C.labels[t.kind]);await save(t,h);await badge(t,t.kind==='sent'?'AUTO':'DRAFT');
+    if(t.kind==='filled')await notify(t);
+    return {armed:true};
   }
   if(m.type!=='sample')return {armed:false};
   const tab=await chrome.tabs.get(t.id);
@@ -111,13 +125,14 @@ async function handle(m,s){
   let fill;
   if(decision.anchor){t.baseline=m.key;t.reminders=false;}
   if(decision.reserve){
+    t.kickoff=false;
     h.keys.unshift(m.key);
     // No automatic eviction of consumed keys. Stop before approaching local storage limits.
     if(h.keys.length>50000){h.keys.shift();return end(t,h,'error');}
     if(t.cfg.autoFill){
       t.pending=crypto.randomUUID();
-      h.pending={token:t.pending,at:now};
-      fill={key:m.key,token:t.pending,prompt:C.prompt(t.cfg),path:t.path,arm:t.arm};
+      h.pending={token:t.pending,at:now,attempted:false};
+      fill={key:m.key,token:t.pending,prompt:C.prompt(t.cfg),path:t.path,arm:t.arm,autoSend:t.cfg.autoSend};
     }
   }
   await save(t,h);

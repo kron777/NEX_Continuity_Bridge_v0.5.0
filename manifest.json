@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "NEX Continuity Bridge",
-  "version": "0.5.0",
-  "description": "Prepare one NEX Phase 0 draft per new reply in the selected ChatGPT tab. Check every two minutes. You review and send.",
+  "version": "0.6.0",
+  "description": "Continue one selected NEX chat automatically every two minutes when ready, or prepare drafts. Includes duplicate and Stop controls.",
   "permissions": [
     "storage",
     "activeTab",

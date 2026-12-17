@@ -13,7 +13,11 @@
     repeat: "Already checked this reply", ready: "New reply · check progress", pending: "Waiting for draft confirmation",
     filled: "Draft ready · check progress before sending", blocked: "Editor changed · review manually",
     failed: "Draft unconfirmed · check the composer", missed: "No confirmation · check the composer",
-    review: "New reply · review and copy the prompt", waiting: "Waiting for a completed reply"
+    review: "New reply · review and copy the prompt", waiting: "Waiting for a completed reply",
+    sending: "Sending continuation · waiting for response to start",
+    sent: "Continuation sent · response started",
+    'send-blocked': "Send blocked · inspect the composer",
+    'send-unconfirmed': "Send unconfirmed · paused to prevent a duplicate"
   };
   const reasons = Object.freeze({
     'editor-picked':'Selected chat input',
@@ -55,10 +59,12 @@
   function config(raw={}) {
     const task = String(raw.task || 'G-0').trim().toUpperCase();
     if(!/^[A-Z][A-Z0-9]{0,15}(?:-[A-Z0-9]{1,24}){1,5}$/.test(task)) throw Error('Use a task ID such as E-04 or G-0.');
-    return {task, delta:['✓','✗','?'].includes(raw.delta)?raw.delta:'?', mode:raw.mode==='▶'?'▶':'🔍', autoFill:raw.autoFill!==false};
+    const autoSend=raw.autoSend===true;
+    return {task, delta:['✓','✗','?'].includes(raw.delta)?raw.delta:'?', mode:raw.mode==='▶'?'▶':'🔍', autoFill:autoSend||raw.autoFill!==false, autoSend};
   }
   function prompt(raw) {
-    const {task,delta,mode}=config(raw);
+    const {task,delta,mode,autoSend}=config(raw);
+    if(autoSend)return 'Carry on with the next eligible NEX Phase 0 step already authorised in this conversation. Recover the latest saved checkpoint, check ownership and prior evidence, finish and verify useful work, then save the result and next action. Explain the findings and next direction simply. Preserve existing owners, protected reviews, holds, STOPs and Gate 0 pending. Do not duplicate active or completed work. This automatic continuation grants no new permission, approval, publication, live change or release of a hold. If no eligible work remains, state the exact blocker.';
     return JSON.stringify({NEX:{P:0,G:0,[mode]:1,'#':task,'Δ':delta,'→':'🔧→🧪→✓','↩':'JSON',
       '①':'📊→🔎','②':{'📊⇒🧭':'?','🎯':'?','📍':'?','💡':['?'],'🔀':[{'①':'?','＋':'?','−':'?'},{'②':'?','＋':'?','−':'?'}],
       '⭐':'?','⭐⇒❓':'?','⏭️':['1→?','2→?','3→?'],'🧪⇒✓':'?'},G0:'→100%'}});
@@ -74,7 +80,7 @@
     if(m.kind!=='ready')return {kind:['draft','running','hidden','dialog','multiple','missing','identity','waiting','reminder','sendFirst','awaitBusy','awaitRow'].includes(m.kind)?m.kind:'unknown'};
     if(!validKey(m.key)||m.done!==true)return {kind:'waiting'};
     if(!validKey(t.baseline))return {kind:'baseline',anchor:true};
-    if(m.key===t.baseline||ledger.keys.includes(m.key))return {kind:'repeat'};
+    if(ledger.keys.includes(m.key)||(m.key===t.baseline&&!(t.cfg.autoSend&&t.kickoff)))return {kind:'repeat'};
     return {kind:t.cfg.autoFill?'pending':'review',reserve:true};
   }
   const api={POLL_MS,labels,reasons,reasonCode,targetPath,alertKind,config,prompt,validKey,judge};
