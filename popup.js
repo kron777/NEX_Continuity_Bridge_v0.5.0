@@ -45,13 +45,16 @@ async function refresh(){
     $('arm').disabled=!!watching||r.uncertain||!C.targetPath(tab?.url)||!!tab?.incognito||tab?.status!=='complete';
     $('stop').disabled=false;
     $('pick').disabled=$('arm').disabled;
+    $('returnToChat').hidden=!watching;
+    $('popupNote').hidden=!(watching&&t.cfg.autoSend);
     $('resolve').hidden=!uncertain;
     $('newChat').hidden=!(here&&t?.paused&&t.kind==='length'&&!r.uncertain);
     const elapsed=t?Math.max(0,Math.floor((Date.now()-t.last)/1000)):0;
     const watchLabel=t?.cfg?.autoSend?'AUTO':'WATCHING';
     $('mode').textContent=uncertain?'CHECK LAST ACTION':!t&&tab?.status==='loading'?'LOADING':!t?'NOT ARMED':t.paused?'PAUSED':here&&t.reminders?'WATCHING · REMINDERS ONLY':here&&t.rowMode?watchLabel+' · REPLY TOOLBAR':here&&t.local?watchLabel+' · LOCAL MODE':here&&t.kind==='identity'?watchLabel+' · WAITING FOR ID':here?watchLabel+' THIS CHAT':watchLabel+' ANOTHER TAB';
     $('mode').dataset.hold=String(Number(!!t?.paused||uncertain));
-    $('status').textContent=uncertain?(C.labels[t?.kind]||'Check the conversation and composer before continuing'):t?C.labels[t.kind]:tab?.status==='loading'?'Wait for the tab to finish loading':C.targetPath(tab?.url)?($('autoSend').checked?'Start when the latest reply is finished':'Arm to watch the next reply'):'Open a saved ChatGPT conversation';
+    const stateLabel=t?.kind==='baseline'&&t.kickoff?'First continuation pending · no manual message needed':t?.kind==='draft'&&t.reason?C.reasons[t.reason]:C.labels[t?.kind];
+    $('status').textContent=uncertain?(stateLabel||'Check the conversation and composer before continuing'):t?stateLabel:tab?.status==='loading'?'Wait for the tab to finish loading':C.targetPath(tab?.url)?($('autoSend').checked?'Start when the latest reply is finished':'Arm to watch the next reply'):'Open a saved ChatGPT conversation';
     $('resolve').textContent=t?.cfg?.autoSend?'Review uncertain send':'Review uncertain draft';
     $('progress').value=watching?Math.min(120,elapsed):0;
     $('detail').textContent=watching?(elapsed>135?'Check overdue · inspect tab':('Next check in '+Math.max(0,120-elapsed)+' s'))+' · '+t.checks+' checks':'One conversation only';
@@ -78,10 +81,12 @@ async function editorAction(type){
   return r;
 }
 action('pick',async()=>{await editorAction('pick');window.close();});
+$('returnToChat').onclick=()=>window.close();
 action('inspect',async()=>{
   const r=await editorAction('inspect');
   const automatic=last?.t?.cfg?.autoSend===true;
-  say('Page code '+(r.version||'older version; refresh this tab')+' · Inputs '+(r.inputs===2?'2+':r.inputs)+' · '+(C.reasons[r.reason]||'Check the page')+' · Toolbars '+r.rows+' · Turn ID '+(r.turn?'found':'unavailable')+' · Feedback pairs '+r.pairs+(r.local?(r.observed?' · Generation seen':automatic?' · Waiting for the next continuation':' · Waiting for manual Send'):''));
+  const focusNote=r.visible===false?'Tab hidden':r.focused===false?'Page focus held by another surface (including this popup)':r.activeControl===true?'Another control has focus':r.focused===true?'Page focused':'Focus status unavailable; refresh after updating';
+  say('Page code '+(r.version||'older version; refresh this tab')+' · Inputs '+(r.inputs===2?'2+':r.inputs)+' · '+(C.reasons[r.reason]||'Check the page')+' · '+focusNote+' · Toolbars '+r.rows+' · Turn ID '+(r.turn?'found':'unavailable')+' · Feedback pairs '+r.pairs+(r.local?(r.observed?' · Generation seen':automatic?' · Waiting for the next continuation':' · Waiting for manual Send'):''));
 });
 action('arm',async()=>{
   const attempt=++armAttempt;
@@ -95,7 +100,10 @@ action('arm',async()=>{
     const result=await chrome.runtime.sendMessage(request);
     if(attempt!==armAttempt){if(result?.ok)await call('stop');return;}
     if(result?.ok){
-      if(request.cfg.autoSend)return say('Automatic continuation started. Close this popup and keep the chat visible and focused. The first continuation is due in about 120 seconds from the finished reply. No initial message is needed.');
+      if(request.cfg.autoSend){
+        say('Automatic continuation started. Returning to the chat; the monitor keeps running.');
+        window.close();return;
+      }
       if(!request.cfg.autoFill)return say('Reminders armed. Send a message yourself and keep this tab visible. A new completed reply prompts a reminder; nothing is sent automatically.');
       if(result.rowMode)return say('Toolbar detected. Send with Enter and keep this tab visible. Review the next draft before sending.');
       if(result.local)return say('Local mode. Send a message yourself and keep this tab visible. A new feedback pair is required.');

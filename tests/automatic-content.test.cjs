@@ -7,57 +7,111 @@ const read=p=>fs.readFileSync(path.join(__dirname,'..',p),'utf8');
 
 // Run the actual background and content scripts together. Only browser UI and
 // transport are simulated; no NEX source or live chat is accessed by these tests.
-async function browser(mode='native'){
+async function browser(mode='native',actionCount=6){
   const m={now:0,mode,busy:false,done:true,reply:'assistant-000',hidden:false,focus:true,
     clicks:0,blockedSend:false,noReceipt:false,attachment:false,dual:false,warning:'',role:'assistant'};
   const route='/c/automatic-test',url='https://chatgpt.com'+route;
-  const location={href:url},events={},observers=new Set(),timers=new Map(),local={},session={};
+  const location={href:url},events={},listeners=new Map(),observers=new Set(),timers=new Map(),local={},session={};
   let sequence=0,backgroundListener,contentListener;
   const base={isConnected:true,getClientRects:()=>[1],closest:()=>null,getAttribute:()=>null,
     matches:()=>false,querySelectorAll:()=>[],querySelector:()=>null};
+  // Match the tag/attribute selectors used by these controls. The same real
+  // aria-label="Stop" is present in both the composer and a reply toolbar.
+  const matches=(element,query)=>query.split(',').some(raw=>{
+    const part=raw.trim(),tag=part.match(/^[a-z][a-z0-9-]*/i)?.[0];
+    if(tag&&element.tagName!==tag.toUpperCase())return false;
+    const attrs=[...part.matchAll(/\[([\w-]+)(?:([*^]?=)(?:"([^"]*)"|'([^']*)'|([^\]\s]+))\s*(i)?)?\]/g)];
+    if(!tag&&!attrs.length)return false;
+    return attrs.every(([,key,operator,quoted,single,plain,insensitive])=>{
+      let actual=element.getAttribute(key),expected=quoted??single??plain;
+      if(actual===null)return false;
+      if(!operator)return true;
+      if(insensitive){actual=actual.toLowerCase();expected=expected.toLowerCase();}
+      return operator==='='?actual===expected:operator==='*='?actual.includes(expected):actual.startsWith(expected);
+    });
+  });
+  const closest=(element,query)=>{
+    for(let node=element;node;node=node.parentElement)if(node.matches?.(query))return node;
+    return null;
+  };
+  const element=(tag,attrs={})=>({...base,tagName:tag,attrs,
+    getAttribute(key){return this.attrs[key]??null;},setAttribute(key,value){this.attrs[key]=String(value);},
+    matches(query){return matches(this,query);},closest(query){return closest(this,query);},
+    contains(other){for(let node=other;node;node=node.parentElement)if(node===this)return true;return false;}
+  });
+  const addListener=(name,fn)=>{
+    if(!listeners.has(name))listeners.set(name,[]);
+    listeners.get(name).push(fn);
+    events[name]=event=>{for(const listener of listeners.get(name))listener(event);};
+  };
   class TextArea{set value(v){this.v=v;}get value(){return this.v||'';}}
   const editor=Object.assign(new TextArea(),base,{tagName:'TEXTAREA',
-    matches:q=>q.startsWith('textarea'),closest:q=>q==='form'||q.startsWith('form,')?form:null,
+    matches:q=>q.startsWith('textarea'),closest:q=>closest(editor,q),
     getBoundingClientRect:()=>({left:500,right:1200,top:800,bottom:900}),
     focus(){document.activeElement=editor;},dispatchEvent(e){m.onInput?.(e);return true;},contains:()=>false});
-  const send={...base,click(){
+  const startGeneration=()=>{
+    editor.value='';editor.textContent='';m.attachment=false;m.busy=true;m.done=false;
+    mutate();
+  };
+  const send={...element('BUTTON',{'data-testid':'send-button','aria-label':'Send message'}),click(){
     m.clicks++;
     if(m.throwSend)throw Error('UI send failed');
     if(m.noReceipt)return;
-    editor.value='';editor.textContent='';m.busy=true;m.done=false;
+    if(m.playbackOnlyReceipt){
+      editor.value='';editor.textContent='';setPlayback(true);return;
+    }
+    editor.value='';editor.textContent='';m.attachment=false;m.busy=true;m.done=false;
     if(m.receiptWarning)m.warning='Usage limit reached';
     if(m.detachedReceipt)editor.isConnected=false;
     if(m.ambiguousReceipt)m.dual=true;
     mutate();
   }};
-  const form={...base,contains:x=>x===send,querySelectorAll:q=>{
-    if(q.includes('attachment'))return m.attachment?[base]:[];
-    if(q.startsWith('button[data-testid="send-button"]'))return (editor.tagName==='TEXTAREA'?editor.value:editor.textContent)&&!m.busy&&!m.blockedSend?(m.multipleSend?[send,{...send}]:[send]):[];
-    return [];
-  }};
+  const composerStop={...element('BUTTON',{'data-testid':'composer-stop-button','aria-label':'Stop'}),
+    getAttribute(key){return key==='data-testid'&&m.genericComposerStop?null:this.attrs[key]??null;},
+    click(){m.busy=false;mutate();}};
+  const attachment=element('DIV',{'data-testid':'attachment-preview'});
+  const enabledSends=()=>((editor.tagName==='TEXTAREA'?editor.value:editor.textContent)||m.attachment)&&!m.busy&&!m.blockedSend?(m.multipleSend?[send,{...send}]:[send]):[];
+  const form={...element('FORM',{'data-testid':'composer'}),querySelectorAll:query=>
+    [...enabledSends(),...(m.busy?[composerStop]:[]),...(m.attachment?[attachment]:[])].filter(control=>matches(control,query))};
+  for(const child of [editor,send,composerStop,attachment])child.parentElement=form;
   const turn={...base,getAttribute:k=>k==='data-message-id'?m.reply:k==='data-message-author-role'?m.role:null,
     querySelector:q=>q.includes('copy-turn')&&m.done?base:null};
   Object.defineProperty(turn,'textContent',{get(){throw Error('Transcript must not be read');}});
-  const icons=[],pairs=[];
+  const icons=[],pairs=[],toolbarRows=[];
   function addPair(){const b={...base};b.parentElement={querySelectorAll:()=>[b]};pairs.push(b);return b;}
   function addRow(y){
-    const nodes=['copy','up','down','share','more'].map((shape,i)=>({...base,
+    // Five- and six-action toolbars both put mutable Read Aloud in the middle.
+    // These controls intentionally have no message/turn ancestor, as in the
+    // fallback layout which requires toolbar detection in the first place.
+    const row=element('DIV',{'role':'group'});
+    const actions=actionCount===5?['copy','votes','speaker','share','more']:['copy','up','down','speaker','share','more'];
+    const nodes=actions.map((shape,i)=>({...element('BUTTON',{'aria-label':shape==='speaker'?'Read aloud':shape}),shape,action:shape==='speaker'?'audio':shape,parentElement:row,
       compareDocumentPosition:other=>icons.indexOf(other)>icons.indexOf(nodes[i])?4:2,
       getBoundingClientRect:()=>({left:500+i*32,right:532+i*32,width:32,height:32,top:y-16,bottom:y+16}),
-      querySelector:q=>q==='svg'?{querySelectorAll:()=>[{getAttribute:k=>k==='href'?'#'+shape:null}]}:null
-    }));icons.push(...nodes);return nodes;
+      querySelector(query){return query==='svg'?{querySelectorAll:selectors=>
+        this.svgKind==='rect'&&!selectors.split(',').includes('rect')?[]:[{getAttribute:key=>key==='href'?'#'+this.shape:null}]}:null;}
+    }));
+    const audio=audioControl(nodes);audio.click=()=>setPlayback(audio.shape!=='audio-stop',nodes);
+    icons.push(...nodes);toolbarRows.push(nodes);return nodes;
+  }
+  function audioControl(nodes=toolbarRows.at(-1)){return nodes.find(button=>button.action==='audio');}
+  function setPlayback(playing,nodes=toolbarRows.at(-1)){
+    const audio=audioControl(nodes);audio.shape=playing?'audio-stop':'speaker';
+    audio.attrs['aria-label']=playing?'Stop':'Read aloud';mutate();
   }
   if(mode==='local')addPair();
   if(mode==='toolbar')addRow(400);
-  const document={body:{},documentElement:{},activeElement:null,addEventListener:(name,fn)=>events[name]=fn,
+  const document={body:{appendChild(node){node.isConnected=true;}},documentElement:{},activeElement:null,addEventListener:addListener,
     get visibilityState(){return m.hidden?'hidden':'visible';},hasFocus:()=>m.focus,
+    createElement:tag=>({...element(tag.toUpperCase()),style:{},remove(){this.isConnected=false;}}),
     querySelectorAll:q=>{
-      if(q==='button,[role="button"]')return icons;
+      if(q==='button,[role="button"]')return [...icons,...enabledSends(),...(m.busy?[composerStop]:[])];
       if(q.startsWith('button[data-testid="good-response'))return pairs;
       if(q.startsWith('main '))return m.mode==='native'?[turn]:[];
       if(q.startsWith('#prompt-textarea')||q.startsWith('textarea'))return m.dual?[editor,{...editor}]:[editor];
-      if(q.startsWith('button[data-testid="stop-button"]'))return m.busy?[base]:[];
+      if(q.startsWith('button'))return [...icons,...enabledSends(),...(m.busy?[composerStop]:[])].filter(control=>matches(control,q));
       if(q.startsWith('[role="alert"]'))return m.warning?[{...base,textContent:m.warning}]:[];
+      if(q==='form')return [form];
       return [];
     }};
   editor.ownerDocument=document;
@@ -106,7 +160,23 @@ async function browser(mode='native'){
   };
   const arm=async(autoSend=true)=>bgCall({type:'arm',tabId:7,path:route,cfg:{autoSend}});
   const finish=()=>{m.busy=false;m.done=true;m.reply='assistant-'+(++sequence);if(mode==='local')addPair();if(mode==='toolbar')addRow(450+sequence);mutate();};
-  return {m,editor,location,tab,events,at,arm,finish,settle,mutate,local,
+  const humanClick=async control=>{
+    document.activeElement=control;
+    events.pointerdown?.({type:'pointerdown',button:0,target:control,isTrusted:true});
+    events.click?.({type:'click',target:control,isTrusted:true});
+    control.click?.();await settle();
+  };
+  const humanSend=async({text='',file=false,via='click'}={})=>{
+    editor.value=text;editor.textContent=text;m.attachment=file;document.activeElement=editor;
+    if(via==='Enter')events.keydown?.({type:'keydown',key:'Enter',target:editor,isTrusted:true});
+    else{
+      events.pointerdown?.({type:'pointerdown',button:0,target:send,isTrusted:true});
+      events.click?.({type:'click',target:send,isTrusted:true});
+    }
+    startGeneration();await settle();
+  };
+  return {m,editor,location,tab,events,at,arm,finish,settle,mutate,local,document,toolbarRows,composerStop,
+    setPlayback,audioControl,humanClick,humanSend,foreignControl:element('BUTTON',{'aria-label':'Search chats'}),
     get:()=>bgCall({type:'get'}),stop:()=>bgCall({type:'stop'}),expire:async()=>at(m.now+15000)};
 }
 
@@ -193,4 +263,98 @@ for(const condition of ['receiptWarning','detachedReceipt','ambiguousReceipt'])t
   const h=await browser();h.m[condition]=true;await h.arm();await h.at(120000);
   a.equal(h.m.clicks,1);a.equal((await h.get()).sentCount,0);a.equal((await h.get()).uncertain,true);
   a.equal((await h.get()).t.kind,'send-unconfirmed');
+});
+
+for(const when of ['before arming','after arming'])test('Read Aloud toggled '+when+' preserves the baseline and subsequent automatic cycle',async()=>{
+  const h=await browser('toolbar');
+  if(when==='before arming')h.setPlayback(true);
+  a.equal((await h.arm()).ok,true);
+  if(when==='after arming')h.setPlayback(true);
+  await h.at(120000);
+  a.equal(h.m.clicks,1);a.equal((await h.get()).sentCount,1);
+  h.m.now=130000;h.setPlayback(false);h.finish();h.setPlayback(true);
+  await h.at(240000);
+  a.equal(h.m.clicks,2);a.equal((await h.get()).sentCount,2);
+  a.equal((await h.get()).uncertain,false);
+  await h.at(360000);a.equal(h.m.clicks,2,'audio playback must not bypass an actual running response');
+});
+
+test('a middle playback icon drawn with rect retains the same six-action reply toolbar',async()=>{
+  const h=await browser('toolbar');a.equal((await h.arm()).ok,true);
+  h.setPlayback(true);h.audioControl().svgKind='rect';
+  await h.at(120000);a.equal(h.m.clicks,1);
+  h.m.now=130000;h.finish();h.setPlayback(true);h.audioControl().svgKind='rect';
+  await h.at(240000);a.equal(h.m.clicks,2);a.equal((await h.get()).sentCount,2);
+});
+
+test('clicking the reply toolbar Stop ends playback without stopping the automatic monitor',async()=>{
+  const h=await browser('toolbar');await h.arm();h.setPlayback(true);h.m.now=1000;
+  await h.humanClick(h.audioControl());
+  a.equal((await h.get()).t.paused,false);
+  a.equal(h.audioControl().getAttribute('aria-label'),'Read aloud');
+  await h.at(120000);a.equal(h.m.clicks,1);a.equal((await h.get()).sentCount,1);
+});
+
+test('read-aloud playback and a cleared input are not a generation receipt',async()=>{
+  const h=await browser('toolbar');await h.arm();h.m.playbackOnlyReceipt=true;
+  await h.at(120000);
+  a.equal(h.m.clicks,1);a.equal((await h.get()).sentCount,0);
+  a.equal(h.m.busy,false);a.equal(h.editor.value,'');
+  a.equal(h.audioControl().getAttribute('aria-label'),'Stop');
+  await h.expire();
+  a.equal((await h.get()).t.kind,'send-unconfirmed');a.equal((await h.get()).t.paused,true);
+  a.equal((await h.get()).uncertain,true);
+  await h.at(360000);a.equal(h.m.clicks,1,'an unconfirmed send must not be retried');
+});
+
+test('passive focus on a recognised reply action permits continuation after the quiet period',async()=>{
+  const h=await browser('toolbar');await h.arm();h.m.now=1000;
+  // The action has finished; its button remains focused, with no dialog open.
+  await h.humanClick(h.toolbarRows.at(-1)[4]);
+  await h.at(120000);a.equal(h.m.clicks,1);a.equal((await h.get()).sentCount,1);
+});
+
+test('a competing focused control waits without consuming the reply reservation',async()=>{
+  const h=await browser('toolbar');await h.arm();h.document.activeElement=h.foreignControl;
+  await h.at(120000);
+  const held=await h.get();
+  a.equal(held.t.kind,'control-focus');a.equal(held.t.paused,false);a.equal(held.uncertain,false);
+  a.equal(held.t.kickoff,true);a.equal(h.local.nex040History.keys.length,0);a.equal(h.m.clicks,0);
+  h.document.activeElement=h.editor;
+  await h.at(240000);a.equal(h.m.clicks,1);a.equal((await h.get()).sentCount,1);
+});
+
+for(const via of ['click','Enter'])test('an image-only manual '+via+' is followed by automatic continuation after the reply',async()=>{
+  const h=await browser('toolbar');await h.arm();h.m.now=1000;
+  await h.humanSend({file:true,via});
+  await h.at(120000);a.equal(h.m.clicks,0);a.equal((await h.get()).t.kind,'running');
+  h.m.now=130000;h.finish();
+  await h.at(240000);a.equal(h.m.clicks,1);a.equal((await h.get()).sentCount,1);
+  h.m.now=250000;h.finish();
+  await h.at(360000);a.equal(h.m.clicks,2);a.equal((await h.get()).sentCount,2);
+});
+
+for(const generic of [false,true])test((generic?'generic':'specific')+' composer Stop still blocks generation and stops the monitor when clicked',async()=>{
+  const h=await browser('toolbar');await h.arm();h.m.genericComposerStop=generic;h.m.busy=true;
+  await h.at(120000);a.equal(h.m.clicks,0);a.equal((await h.get()).t.kind,'running');
+  h.m.now=125000;await h.humanClick(h.composerStop);
+  a.equal((await h.get()).t.paused,true);a.equal((await h.get()).t.kind,'stopped');
+  h.finish();await h.at(240000);a.equal(h.m.clicks,0);
+});
+
+for(const edge of [0,5])test('changing a stable toolbar edge '+edge+' still prevents automatic continuation',async()=>{
+  const h=await browser('toolbar');await h.arm();h.toolbarRows.at(-1)[edge].shape='unrelated-control';
+  await h.at(120000);
+  a.equal(h.m.clicks,0);a.equal((await h.get()).uncertain,false);a.equal(h.local.nex040History.keys.length,0);
+});
+
+test('five-action combined-votes toolbar preserves two automatic cycles across speaker-to-rect Stop changes',async()=>{
+  const h=await browser('toolbar',5);
+  a.equal(h.toolbarRows.at(-1).length,5);a.equal((await h.arm()).ok,true);
+  h.setPlayback(true);h.audioControl().svgKind='rect';
+  await h.at(120000);a.equal(h.m.clicks,1);a.equal((await h.get()).sentCount,1);
+  h.m.now=130000;h.setPlayback(false);h.finish();
+  h.setPlayback(true);h.audioControl().svgKind='rect';
+  await h.at(240000);a.equal(h.m.clicks,2);a.equal((await h.get()).sentCount,2);
+  a.equal((await h.get()).uncertain,false);
 });

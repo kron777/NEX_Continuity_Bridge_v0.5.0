@@ -1,7 +1,7 @@
 (() => {
   'use strict';
-  if (globalThis.__nexBridgeV061) return;
-  globalThis.__nexBridgeV061 = true;
+  if (globalThis.__nexBridgeV062) return;
+  globalThis.__nexBridgeV062 = true;
   const core = globalThis.NexBridgeCore;
   let armed = false;
   let armedPath = null;
@@ -17,7 +17,7 @@
        (e.target===ownInsertion.editor||ownInsertion.editor.contains(e.target))&&e.data===ownInsertion.prompt)return;
     if(e.type==='pointerdown'&&picking){acceptPick(e);return;}
     if(e.type==='keydown'&&e.key==='Escape'&&picking){picking=null;hintText('Selection cancelled.');return;}
-    if(e.type==='pointerdown'&&e.target.closest?.(stopSelector)&&armed){stopped=true;interrupt('stopped');}
+    if(e.type==='pointerdown'&&isGenerationTarget(e.target)&&armed){stopped=true;interrupt('stopped');}
     if(e.type==='keydown'&&e.key==='Escape'&&armed){stopped=true;interrupt('stopped');}
     beginCycle(e);
     quietUntil=Date.now()+12000;
@@ -29,7 +29,9 @@
   const composerLandmark = '[data-type="unified-composer"],[data-testid="composer"],[data-testid="composer-container"],[data-testid="composer-form"],[data-testid="composer-background"],[data-testid="composer-root"],#composer,#composer-container,#thread-bottom';
   const composerScope = `form,${composerLandmark},[data-testid="chat-input"],[data-testid="composer-input"]`;
   const editable = 'textarea,[contenteditable="true" i],[contenteditable=""],[contenteditable="plaintext-only" i]';
-  const stopSelector = 'button[data-testid="stop-button"],button[data-testid="composer-stop-button"],button[data-testid="stop-generating-button"],button[aria-label="Stop generating" i],button[aria-label="Stop generating response" i],button[aria-label="Stop streaming" i],button[aria-label="Stop response" i],button[aria-label="Stop responding" i],button[title="Stop generating" i],button[aria-label="Stop" i]';
+  const generationSelector = 'button[data-testid="stop-button"],button[data-testid="composer-stop-button"],button[data-testid="stop-generating-button"],button[aria-label="Stop generating" i],button[aria-label="Stop generating response" i],button[aria-label="Stop streaming" i],button[aria-label="Stop response" i],button[aria-label="Stop responding" i],button[title="Stop generating" i]';
+  const genericStopSelector = 'button[aria-label="Stop" i]';
+  const stopSelector = generationSelector+','+genericStopSelector;
   const sendSelector = 'button[data-testid="send-button"],button[data-testid="composer-send-button"],button[aria-label="Send prompt" i],button[aria-label="Send message" i],button[aria-label="Send" i]';
   const voiceSelector = 'button[data-testid="voice-mode-button"],button[data-testid="composer-voice-button"],button[aria-label="Start voice mode" i],button[aria-label="Use voice mode" i],button[aria-label="Voice mode" i],button[title="Start voice mode" i],button[title="Use voice mode" i]';
   const visible = el => {
@@ -41,6 +43,21 @@
   const visibleAll = (root, selectors) => [...root.querySelectorAll(selectors)].filter(visible);
   const controls = (root, selectors) => visibleAll(root, selectors).filter(outsideMessage);
   const one = selectors => controls(document, selectors)[0] || null;
+  const composerRegion=editor=>editor?.closest('form')||editor?.closest(composerLandmark)||editor?.closest(composerScope)||null;
+  function generationControls(){
+    const found=controls(document,generationSelector);
+    const editors=findEditor().found;
+    const region=editors.length===1?composerRegion(editors[0]):null;
+    // Read Aloud also exposes a button named Stop. Only the selected composer
+    // gives that generic label generation meaning.
+    if(region)found.push(...controls(region,genericStopSelector));
+    return [...new Set(found)];
+  }
+  const generationControl=()=>generationControls()[0]||null;
+  function isGenerationTarget(target){
+    const button=target?.closest?.(stopSelector);
+    return !!button&&generationControls().includes(button);
+  }
   const candidate = el => visible(el) && outsideMessage(el) && !el.closest(modalScope) &&
     el.matches(editable) && (el.tagName === 'TEXTAREA' || el.isContentEditable);
   const unique = items => [...new Set(items)].filter(candidate);
@@ -104,6 +121,22 @@
   }
   const editorText=editor=>String(editor?.tagName==='TEXTAREA'?editor.value:editor?.innerText||editor?.textContent||'');
   const normalize=s=>String(s||'').replace(/[\u200B-\u200D\uFEFF]/g,'').replace(/\r\n/g,'\n').replace(/\n$/,'');
+  const attachmentSelector='[data-testid*="attachment" i],[data-testid*="file-preview" i],[data-testid*="upload-progress" i],[data-testid*="remove-file" i],button[aria-label*="Remove file" i],button[aria-label*="Remove attachment" i],button[aria-label*="Cancel upload" i]';
+  function attachmentPresent(editor){
+    const region=composerRegion(editor)||editor?.parentElement;
+    return !!region&&(controls(region,attachmentSelector).length>0||
+      !!region.querySelector('input[type=file]')?.files?.length||!!editor.querySelector('img,video,audio'));
+  }
+  function activeControlKind(editor){
+    const active=document.activeElement;
+    if(!active||active===document.body||active===document.documentElement)return 'page';
+    if(active===editor||editor?.contains?.(active))return 'composer';
+    // A reply action may retain focus long after a click. Its passive focus is
+    // not an unfinished edit. Recent interaction is still held by quietUntil.
+    if(rows(editor).some(row=>row.buttons.some(button=>button===active||button.contains?.(active))))return 'reply-toolbar';
+    return 'other';
+  }
+  const editorFocusAllowed=editor=>activeControlKind(editor)!=='other';
   function inspectUI(includeEditor = false, expectedDraft = null) {
     // Only inspect controls and bounded explicit interface alerts; never enumerate chat messages.
     const result = (kind, reason) => ({kind, reason});
@@ -112,7 +145,7 @@
     for (const kind of ['limit', 'length', 'error']) if (kinds.has(kind)) return result(kind, 'interface-warning');
     if (stopped) return result('stopped','stop');
     if (alerts.some(el=>(el.textContent||'').trim())) return result('error','alert');
-    if (one(stopSelector)) return result('running', 'generation-control');
+    if (generationControl()) return result('running', 'generation-control');
     if (one(modalScope)) return result('dialog', 'dialog-open');
     if(one('[data-testid*="tool-progress"],[data-testid="composer-tool-running"],[data-testid="canvas-panel"],[data-testid="canvas-container"],[data-testid="login-button"],[data-testid="challenge"]')) return result('unknown','composer-busy');
     if(visibleAll(document,editable).filter(candidate).length>1)return result('unknown','editor-ambiguous');
@@ -132,9 +165,10 @@
     const draftContent=String(editor.tagName==='TEXTAREA'?editor.value:editor.textContent||'');
     const hasDraft = Boolean(draftContent.replace(/[\u200B-\u200D\uFEFF]/g, ''));
     const ownDraft = typeof expectedDraft==='string' && hasDraft && normalize(editorText(editor))===normalize(expectedDraft);
-    const attachment = controls(region, '[data-testid*="attachment" i],[data-testid*="file-preview" i],[data-testid*="upload-progress" i],[data-testid*="remove-file" i],button[aria-label*="Remove file" i],button[aria-label*="Remove attachment" i],button[aria-label*="Cancel upload" i]').length > 0;
+    const attachment = attachmentPresent(editor);
     const send = controls(region, sendSelector).some(el => !el.disabled && el.getAttribute('aria-disabled') !== 'true');
     if ((hasDraft&&!ownDraft) || attachment || (send&&!ownDraft) || composing || editor.querySelector('img,video,audio,[contenteditable=false]') || region.querySelector('input[type=file]')?.files?.length) return result('draft', 'draft-present');
+    if(!editorFocusAllowed(editor))return result('control-focus','control-focus');
     return includeEditor ? {kind:'ready', reason:match.reason, editor} : result('ready', match.reason);
   }
   function prepareDraft(request) {
@@ -146,9 +180,8 @@
     const current = inspectUI(true);
     if (current.kind !== 'ready' || !current.editor) return 'blocked';
     const editor = current.editor;
-    const active = document.activeElement;
-    // Do not steal focus from another control the user is operating.
-    if (active && active !== document.body && active !== document.documentElement && active !== editor && !editor.contains(active)) return 'blocked';
+    // Competing controls remain protected; a passive reply action may release focus.
+    if(!editorFocusAllowed(editor))return 'blocked';
     editor.focus({preventScroll:true});
     // Focus handlers can change the DOM. Check the exact editor again before insertion.
     const fresh = inspectUI(true);
@@ -191,8 +224,7 @@
        document.visibilityState!=='visible'||!document.hasFocus()||!sameTurn(request))return null;
     const ui=inspectUI(true,request.prompt),editor=ui.editor;
     if(ui.kind!=='ready'||!editor||normalize(editorText(editor))!==normalize(request.prompt))return null;
-    const active=document.activeElement;
-    if(active&&active!==document.body&&active!==document.documentElement&&active!==editor&&!editor.contains(active))return null;
+    if(!editorFocusAllowed(editor))return null;
     const region=editor.closest('form')||editor.closest(composerLandmark)||editor.closest(composerScope);
     if(!region)return null;
     const sends=controls(region,sendSelector).filter(el=>!el.disabled&&el.getAttribute('aria-disabled')!=='true');
@@ -222,7 +254,7 @@
       const editors=findEditor().found;
       if(!fresh.editor.isConnected||editors.length!==1||editors[0]!==fresh.editor||visibleAll(document,editable).filter(candidate).length!==1)return 'send-unconfirmed';
       if(controls(document,'[role="alert"],[role="alertdialog"],[data-testid="toast"],[data-testid="error-message"]').some(el=>el.textContent?.trim()))return 'send-unconfirmed';
-      if(one(stopSelector))sawGeneration=true;
+      if(generationControl())sawGeneration=true;
       if(sawGeneration&&!editorText(fresh.editor).trim())return 'sent';
       return null;
     },15000);
@@ -299,8 +331,11 @@
       if(b.closest(exclude))continue;
       const r=b.getBoundingClientRect();
       if(!(r.width>=12&&r.width<=56&&r.height>=12&&r.height<=56&&r.bottom<=box.top&&r.left>=box.left-85&&r.right<=box.right+85))continue;
+      // Keep a mutable middle SVG control in the row count even when its Stop
+      // state uses only a rect/circle rather than paths. Stable edge shapes are
+      // still required below to identify the reply toolbar.
+      if(!b.querySelector('svg'))continue;
       const shape=iconShape(b);
-      if(!shape)continue;
       const y=r.top+r.height/2;
       let group=groups.get(Math.round(y));
       if(!group){group=[];groups.set(Math.round(y),group);}
@@ -310,9 +345,13 @@
       g.sort((a,b)=>a.r.left-b.r.left);
       if(g.length<4||g.length>8||Math.abs(g[0].r.left-box.left)>85)continue;
       if(g.some((x,i)=>i&&(x.r.left-g[i-1].r.right>22||x.r.left<g[i-1].r.right-3)))continue;
-      const shapes=g.slice(0,4).map(x=>x.shape);
-      if(new Set(shapes).size<3)continue;
-      result.push({node:g[0].b,signature:JSON.stringify(shapes),y:g[0].r.bottom});
+      // The middle action includes Read Aloud, whose play/stop icon changes.
+      // Keep both edges and the count stable without making that transient icon
+      // part of reply identity. Four-button rows retain their full signature.
+      const stable=g.length>=5?[...g.slice(0,2),...g.slice(-2)]:g;
+      const shapes=stable.map(x=>x.shape);
+      if(shapes.some(shape=>!shape)||new Set(shapes).size<3)continue;
+      result.push({node:g[0].b,buttons:g.map(x=>x.b),signature:JSON.stringify([g.length,shapes]),y:g[0].r.bottom});
     }
     return result.sort((a,b)=>a.y-b.y);
   }
@@ -331,7 +370,7 @@
   function observeBusy(){
     if(!cycle)return;
     if(!armed||armedPath!==route()||document.visibilityState!=='visible'||one(modalScope)||visibleAll(document,'[role="alert"],[data-testid="error-message"]').some(x=>x.textContent?.trim()))return resetCycle();
-    if(one(stopSelector)){
+    if(generationControl()){
       if(cycle.id||(!cycle.busy&&Date.now()>cycle.deadline))return resetCycle();
       cycle.busy=true;cycle.idleAt=0;
     }else if(rowMode&&cycle.busy&&!cycle.idleAt){
@@ -340,7 +379,9 @@
   }
   function startCycle(editor){
     resetCycle();
-    if(!editorText(editor).trim()||one(stopSelector))return false;
+    // A trusted manual send may contain only an image/file. This records its
+    // generation cycle; automatic drafting still refuses all attachments.
+    if((!editorText(editor).trim()&&!attachmentPresent(editor))||generationControl())return false;
     const before=pairs();
     if(!rowMode&&!reminders&&!before.length)return false;
     const prior=rowMode?rows(editor).filter(x=>x.signature===template.signature):[];
@@ -357,7 +398,7 @@
   }
   function beginCycle(e){
     if(!armed||(!local&&!reminders)||!e.isTrusted||!['click','keydown'].includes(e.type))return;
-    if(e.target?.closest?.(stopSelector)){resetCycle();return;}
+    if(isGenerationTarget(e.target)){resetCycle();return;}
     const key=e.type==='keydown';
     if(key&&(e.key!=='Enter'||e.shiftKey||e.altKey||e.ctrlKey||e.metaKey||e.repeat||e.isComposing||composing))return;
     const send=!key&&e.target?.closest?.(sendSelector);
@@ -372,13 +413,13 @@
   function activeMarker(){
     if(!local)return marker();
     if(kickoffMarker){
-      if(!autoMode||one(stopSelector)||findEditor().found[0]!==kickoffMarker.editor)return null;
+      if(!autoMode||generationControl()||findEditor().found[0]!==kickoffMarker.editor)return null;
       const end=rowMode?rows(kickoffMarker.editor).filter(x=>x.signature===template.signature).at(-1)?.node:pairs().at(-1);
       if(end!==kickoffMarker.end||!end?.isConnected)return null;
       return {id:kickoffMarker.id,complete:true};
     }
     observeBusy();
-    if(!cycle?.busy||one(stopSelector)||findEditor().found[0]!==cycle.editor)return null;
+    if(!cycle?.busy||generationControl()||findEditor().found[0]!==cycle.editor)return null;
     if(rowMode){
       if(!cycle.idleAt||Date.now()-cycle.idleAt<3000)return null;
       const end=rowEnd();
@@ -423,7 +464,10 @@
       let {kind,reason}=inspectUI();
       if(reason==='editor-ambiguous')kind='multiple';
       if(reason==='editor-missing'||reason==='editor-lost')kind='missing';
-      if(kind==='ready'&&(document.visibilityState!=='visible'||!document.hasFocus()))kind='hidden';
+      if(['ready','control-focus'].includes(kind)){
+        if(document.visibilityState!=='visible'){kind='hidden';reason='hidden';}
+        else if(!document.hasFocus()){kind='unfocused';reason='unfocused';}
+      }
       if(reminders&&kind==='ready'){
         observeBusy();
         if(cycle?.busy&&findEditor().found[0]===cycle.editor){
@@ -434,7 +478,7 @@
       if(kind==='ready'&&!turn)kind=rowMode?(!cycle?'sendFirst':!cycle.busy?'awaitBusy':'awaitRow'):local?'waiting':'identity';
       const key=turn?.complete?await fingerprint(path,turn.id):null;
       if(!armed||ticket!==arm)return;
-      const r=await chrome.runtime.sendMessage({type:'sample',path,arm,doc,kind,key,done:!!turn?.complete});
+      const r=await chrome.runtime.sendMessage({type:'sample',path,arm,doc,kind,reason,key,done:!!turn?.complete});
       if(ticket!==arm)return;
       if(!r?.armed)return disarm();
       if(r.delay)delay=r.delay;
@@ -462,7 +506,7 @@
         reply({ok:true});return;
       }
       const ui=inspectUI();
-      reply({ok:true,version:core.VERSION,inputs:Math.min(2,visibleAll(document,editable).filter(candidate).length),
+      reply({ok:true,version:core.VERSION,visible:document.visibilityState==='visible',focused:document.hasFocus(),activeControl:activeControlKind(findEditor().found[0])==='other',inputs:Math.min(2,visibleAll(document,editable).filter(candidate).length),
         reason:core.reasonCode(ui.reason),rows:rows(findEditor().found[0]).filter(r=>r.y>0).length,rowMode,turn:!!marker(),pairs:pairs().length,local,observed:!!cycle?.busy});return;
     }
     if(m.type==='disarm'&&arm===m.arm){picked=null;disarm();reply({ok:true});return;}
@@ -476,7 +520,7 @@
       if(['error','limit','length','dialog','unknown'].includes(ui.kind)){
         fail(ui.kind==='unknown'?ui.reason:ui.kind);return;
       }
-      if(ui.kind==='draft'){fail(ui.reason);return;}
+      if(['draft','control-focus'].includes(ui.kind)){fail(ui.reason);return;}
       const turn=marker();
       if(!turn){
         const row=ui.kind==='ready'&&!pairs().length?rows(findEditor().found[0]).at(-1):null;
@@ -496,7 +540,9 @@
       return true;
     }
     if(m.type==='watch'&&m.doc===doc&&m.arm===staged&&m.path===route()&&!probing){
-      armed=true;armedPath=m.path;arm=m.arm;autoMode=m.autoSend===true;staged=null;schedule();reply({ok:true});return;
+      armed=true;armedPath=m.path;arm=m.arm;autoMode=m.autoSend===true;staged=null;schedule();
+      if(autoMode)hintText('Automatic continuation started · checks every 120 seconds');
+      reply({ok:true});return;
     }
     reply({ok:false});
   });

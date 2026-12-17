@@ -1,7 +1,7 @@
 /* Pure, testable monitor decisions. No page actions or network requests. */
 (function (root) {
   'use strict';
-  const VERSION = '0.6.1';
+  const VERSION = '0.6.2';
   const POLL_MS = 120000;
   const labels = {
     reminder:'Generation control cleared · review manually. No draft',
@@ -10,7 +10,9 @@
     baseline: "Waiting for a new reply", running: "Reply in progress", draft: "Draft, attachment or typing detected",
     dialog: "Dialog open", unknown: "Cannot verify this page", limit: "Usage limit · wait for access",
     length: "Conversation full · save a checkpoint", error: "Service warning · check this chat",
-    changed: "Tab changed or reloaded", hidden: "Bring the conversation into view", stopped: "Stop requested",
+    changed: "Tab changed or reloaded", hidden: "Chat tab is hidden · return to this tab", stopped: "Stop requested",
+    unfocused: "Chat has no focus · close this popup and click the conversation",
+    'control-focus': "Another control has focus · click a blank area of the conversation",
     repeat: "Already checked this reply", ready: "New reply · check progress", pending: "Waiting for draft confirmation",
     filled: "Draft ready · check progress before sending", blocked: "Editor changed · review manually",
     failed: "Draft unconfirmed · check the composer", missed: "No confirmation · check the composer",
@@ -37,7 +39,8 @@
     'draft-present':'Draft, attachment or active send control',
     'interface-warning':'Explicit interface warning',
     'route-changed':'Conversation changed',
-    'hidden':'Tab hidden or out of focus', 'typing':'Recent input', 'alert':'Warning visible',
+    'hidden':'Chat tab hidden', 'unfocused':'Chat has no keyboard focus',
+    'control-focus':'Another control has focus', 'typing':'Recent input', 'alert':'Warning visible',
     'stop':'Stop requested', 'inspection-error':'Interface inspection failed'
   });
   function reasonCode(value) { return typeof value === 'string' && Object.prototype.hasOwnProperty.call(reasons,value) ? value : null; }
@@ -78,7 +81,7 @@
     if(t.pending)return hold('missed');
     if(now<t.last)return hold('error');
     if(now-t.last<POLL_MS)return {skip:true};
-    if(m.kind!=='ready')return {kind:['draft','running','hidden','dialog','multiple','missing','identity','waiting','reminder','sendFirst','awaitBusy','awaitRow'].includes(m.kind)?m.kind:'unknown'};
+    if(m.kind!=='ready')return {kind:['draft','running','hidden','unfocused','control-focus','dialog','multiple','missing','identity','waiting','reminder','sendFirst','awaitBusy','awaitRow'].includes(m.kind)?m.kind:'unknown'};
     if(!validKey(m.key)||m.done!==true)return {kind:'waiting'};
     if(!validKey(t.baseline))return {kind:'baseline',anchor:true};
     if(ledger.keys.includes(m.key)||(m.key===t.baseline&&!(t.cfg.autoSend&&t.kickoff)))return {kind:'repeat'};

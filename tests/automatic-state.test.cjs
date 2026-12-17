@@ -96,7 +96,7 @@ test('automatic continuation is bounded to existing NEX authority',()=>{
   assert.doesNotThrow(()=>JSON.parse(C.prompt({autoSend:false})));
 });
 
-for(const version of ['missing','0.6.0'])test('stale page code '+version+' gives refresh guidance and cannot arm',async()=>{
+for(const version of ['missing','0.6.0','0.6.1'])test('stale page code '+version+' gives refresh guidance and cannot arm',async()=>{
   const h=harness();h.tab.staleCode=version;
   const result=await h.arm();assert.equal(result.ok,false);assert.match(result.error,/Refresh this ChatGPT tab/);
   assert.equal((await h.get()).t,null);assert.deepEqual(h.local.nex040History?.keys||[],[]);
@@ -121,7 +121,7 @@ test('a running reply postpones automatic continuation without interrupting it',
   assert.ok((await h.sample(360000)).fill);
 });
 
-for(const condition of ['draft','hidden','dialog','multiple','missing','identity','unknown']){
+for(const condition of ['draft','hidden','unfocused','control-focus','dialog','multiple','missing','identity','unknown']){
   test('automatic mode cannot reserve a continuation while '+condition,async()=>{
     const h=harness();await h.arm();
     assert.equal((await h.sample(120000,A,{kind:condition})).fill,undefined);

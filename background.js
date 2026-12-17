@@ -64,6 +64,7 @@ async function handle(m,s){
         'no-turn':'No completed reply could be confirmed. Keep its toolbar in view and use Check input.',
         'typing':'Recent input detected. Leave the chat input untouched for 12 seconds.',
         'draft-present':'A draft or attachment is present. Save it or clear it before starting.',
+        'control-focus':'Another control has focus. Click a blank area of the conversation, then reopen this popup and start again.',
         'editor-ambiguous':'Multiple chat inputs. Close the right-hand panel, then arm again.',
         'editor-missing':'Input not recognised. Use Pick input and click inside the main typing area.',
         'editor-lost':'Selected input changed. Use Pick input again.',
@@ -118,12 +119,12 @@ async function handle(m,s){
   if(tab.status!=='complete'||C.targetPath(tab.url)!==t.path)return end(t,h,'changed');
   if(h.pending)return end(t,h,'missed');
   if(t.reminders&&m.kind==='ready')m.kind='identity';
-  if(!tab.active&&['ready','reminder'].includes(m.kind))m.kind='hidden';
+  if(!tab.active&&['ready','reminder'].includes(m.kind)){m.kind='hidden';m.reason='hidden';}
   const now=Date.now(),decision=C.judge(t,m,h,now);
   if(decision.pause)return end(t,h,decision.kind);
   if(decision.skip)return {armed:true,delay:C.POLL_MS-(now-t.last)};
   const gap=now-t.last;
-  t.kind=decision.kind;t.last=now;t.checks++;t.gap=gap;
+  t.kind=decision.kind;t.reason=C.reasonCode(m.reason);t.last=now;t.checks++;t.gap=gap;
   log(h,'+'+(gap/1000).toFixed(1)+' s · '+C.labels[t.kind]);
   let fill;
   if(decision.anchor){t.baseline=m.key;t.reminders=false;}
