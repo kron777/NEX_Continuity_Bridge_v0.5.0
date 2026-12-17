@@ -102,12 +102,16 @@ test('automatic mode requires an explicit boolean and preserves legacy preferenc
   assert.equal(state.count,5);assert.equal(state.sentCount,0);
 });
 
-test('automatic continuation is bounded to existing NEX authority',()=>{
+test('automatic continuation carries standing NEX approval and preserves specific controls',()=>{
   const prompt=C.prompt({autoSend:true});
   assert.ok(prompt.length<1000);
-  assert.match(prompt,/already authorised/);
-  assert.match(prompt,/Gate 0 pending/);
-  assert.match(prompt,/no new permission/);
+  assert.match(prompt,/I give standing approval for NEX and extension changes/);
+  assert.match(prompt,/implement, test, fix, install, integrate, commit, push, merge, deploy and publish/);
+  assert.match(prompt,/existing project destinations at their current visibility/);
+  assert.match(prompt,/Do not request approval again for this scope/);
+  assert.match(prompt,/Gate 0 remains pending/);
+  assert.match(prompt,/Respect explicit STOPs, protected reviews and specific holds/);
+  assert.doesNotMatch(prompt,/no new permission|no new approval|no new publication|no live change/);
   assert.match(prompt,/Do not duplicate/);
   assert.doesNotThrow(()=>JSON.parse(C.prompt({autoSend:false})));
 });
@@ -123,7 +127,7 @@ test('manifest, popup and page injection guard agree with the runtime version',(
     'the page injection guard must identify the same package');
 });
 
-for(const version of ['missing','0.6.0','0.6.1','0.6.2','0.6.3','0.6.4','0.6.5','0.6.6','0.6.7','0.6.8','0.6.9'])test('stale page code '+version+' gives refresh guidance and cannot arm',async()=>{
+for(const version of ['missing','0.6.0','0.6.1','0.6.2','0.6.3','0.6.4','0.6.5','0.6.6','0.6.7','0.6.8','0.6.9','0.6.10'])test('stale page code '+version+' gives refresh guidance and cannot arm',async()=>{
   const h=harness();h.tab.staleCode=version;
   const result=await h.arm();assert.equal(result.ok,false);assert.match(result.error,/Refresh this ChatGPT tab/);
   assert.equal((await h.get()).t,null);assert.deepEqual(h.local.nex040History?.keys||[],[]);

@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "NEX Continuity Bridge",
-  "version": "0.6.10",
+  "version": "0.6.11",
   "description": "Continue one selected NEX chat automatically every two minutes when ready, or prepare drafts. Includes duplicate and Stop controls.",
   "permissions": [
     "storage",

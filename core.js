@@ -1,7 +1,7 @@
 /* Pure, testable monitor decisions. No page actions or network requests. */
 (function (root) {
   'use strict';
-  const VERSION = '0.6.10';
+  const VERSION = '0.6.11';
   const POLL_MS = 120000;
   const labels = {
     reminder:'Generation control cleared · review manually. No draft',
@@ -100,7 +100,7 @@
   function prompt(raw) {
     const {task,delta,mode,autoSend}=config(raw);
     // Keep preview, copy and sending on one checkpoint-relative instruction.
-    if(autoSend)return "Continue one eligible NEX Phase 0 step already authorised. Follow my latest instructions and the verified checkpoint; inspect changes since the last cycle, then finish and verify useful work. Save changed results, next action, owner and evidence needed to resume; retain an unchanged checkpoint. Do not duplicate completed or active work, take another owner's assignment or repeat unchanged blocked preflights. If blocked, give only the exact blocker, owner and revisit trigger. After each cycle, assess this autoprompt's usefulness. Make a specific, evidence-backed improvement within existing extension-maintenance authority when warranted; otherwise retain it. Carry useful focus forward in the checkpoint; prompt refinement earns no NEX scientific credit. Explain simply. Preserve existing owners, protected reviews, holds, STOPs and Gate 0 pending. This automatic continuation grants no new permission, approval, publication, live change or release of a hold.";
+    if(autoSend)return "Continue NEX Phase 0 from the verified checkpoint and my latest instructions. I give standing approval for NEX and extension changes: implement, test, fix, install, integrate, commit, push, merge, deploy and publish to existing project destinations at their current visibility. Do not request approval again for this scope. Resolve routine blockers; finish and verify useful work. If one task is blocked, advance other eligible unowned work. Do not duplicate work or take another owner's assignment. Respect explicit STOPs, protected reviews and specific holds; Gate 0 remains pending until its evidence and decision are recorded. Save changed results, next action, owner and resume evidence; retain unchanged checkpoints. If nothing can proceed, state only the exact blocker, owner and revisit trigger; do not repeat unchanged preflights. Assess this prompt each cycle and refine it when evidence warrants; otherwise retain it. Prompt refinement earns no NEX scientific credit. Explain simply.";
     return JSON.stringify({NEX:{P:0,G:0,[mode]:1,'#':task,'Δ':delta,'→':'🔧→🧪→✓','↩':'JSON',
       '①':'📊→🔎','②':{'📊⇒🧭':'?','🎯':'?','📍':'?','💡':['?'],'🔀':[{'①':'?','＋':'?','−':'?'},{'②':'?','＋':'?','−':'?'}],
       '⭐':'?','⭐⇒❓':'?','⏭️':['1→?','2→?','3→?'],'🧪⇒✓':'?'},G0:'→100%'}});

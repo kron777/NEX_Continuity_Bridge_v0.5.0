@@ -1,0 +1,2182 @@
+TAP version 13
+# Subtest: native: first automatic prompt and a second completed cycle without human Send
+ok 1 - native: first automatic prompt and a second completed cycle without human Send
+  ---
+  duration_ms: 52.004651
+  type: 'test'
+  ...
+# Subtest: local: first automatic prompt and a second completed cycle without human Send
+ok 2 - local: first automatic prompt and a second completed cycle without human Send
+  ---
+  duration_ms: 24.175778
+  type: 'test'
+  ...
+# Subtest: toolbar: first automatic prompt and a second completed cycle without human Send
+ok 3 - toolbar: first automatic prompt and a second completed cycle without human Send
+  ---
+  duration_ms: 51.470776
+  type: 'test'
+  ...
+# Subtest: automatic checks do not repeatedly send on one completed reply
+ok 4 - automatic checks do not repeatedly send on one completed reply
+  ---
+  duration_ms: 7.620605
+  type: 'test'
+  ...
+# Subtest: typing prevents automatic submission
+ok 5 - typing prevents automatic submission
+  ---
+  duration_ms: 6.094795
+  type: 'test'
+  ...
+# Subtest: attachment prevents automatic submission
+ok 6 - attachment prevents automatic submission
+  ---
+  duration_ms: 5.482042
+  type: 'test'
+  ...
+# Subtest: hidden tab prevents automatic submission
+ok 7 - hidden tab prevents automatic submission
+  ---
+  duration_ms: 5.457995
+  type: 'test'
+  ...
+# Subtest: lost focus prevents automatic submission
+ok 8 - lost focus prevents automatic submission
+  ---
+  duration_ms: 9.961012
+  type: 'test'
+  ...
+# Subtest: second composer prevents automatic submission
+ok 9 - second composer prevents automatic submission
+  ---
+  duration_ms: 6.871295
+  type: 'test'
+  ...
+# Subtest: generating response prevents automatic submission
+ok 10 - generating response prevents automatic submission
+  ---
+  duration_ms: 5.505456
+  type: 'test'
+  ...
+# Subtest: usage limit prevents automatic submission
+ok 11 - usage limit prevents automatic submission
+  ---
+  duration_ms: 5.725409
+  type: 'test'
+  ...
+# Subtest: native: edited prompt after durable authorization still prevents the click
+ok 12 - native: edited prompt after durable authorization still prevents the click
+  ---
+  duration_ms: 6.953579
+  type: 'test'
+  ...
+# Subtest: native: attachment after durable authorization still prevents the click
+ok 13 - native: attachment after durable authorization still prevents the click
+  ---
+  duration_ms: 7.559362
+  type: 'test'
+  ...
+# Subtest: native: lost focus after durable authorization still prevents the click
+ok 14 - native: lost focus after durable authorization still prevents the click
+  ---
+  duration_ms: 17.83679
+  type: 'test'
+  ...
+# Subtest: native: hidden tab after durable authorization still prevents the click
+ok 15 - native: hidden tab after durable authorization still prevents the click
+  ---
+  duration_ms: 5.199797
+  type: 'test'
+  ...
+# Subtest: native: second composer after durable authorization still prevents the click
+ok 16 - native: second composer after durable authorization still prevents the click
+  ---
+  duration_ms: 5.145274
+  type: 'test'
+  ...
+# Subtest: native: new generation after durable authorization still prevents the click
+ok 17 - native: new generation after durable authorization still prevents the click
+  ---
+  duration_ms: 4.906654
+  type: 'test'
+  ...
+# Subtest: native: warning after durable authorization still prevents the click
+ok 18 - native: warning after durable authorization still prevents the click
+  ---
+  duration_ms: 5.038393
+  type: 'test'
+  ...
+# Subtest: native: different route after durable authorization still prevents the click
+ok 19 - native: different route after durable authorization still prevents the click
+  ---
+  duration_ms: 4.441313
+  type: 'test'
+  ...
+# Subtest: native: Stop after durable authorization still prevents the click
+ok 20 - native: Stop after durable authorization still prevents the click
+  ---
+  duration_ms: 6.180755
+  type: 'test'
+  ...
+# Subtest: toolbar: edited prompt after durable authorization still prevents the click
+ok 21 - toolbar: edited prompt after durable authorization still prevents the click
+  ---
+  duration_ms: 19.436331
+  type: 'test'
+  ...
+# Subtest: toolbar: attachment after durable authorization still prevents the click
+ok 22 - toolbar: attachment after durable authorization still prevents the click
+  ---
+  duration_ms: 17.292209
+  type: 'test'
+  ...
+# Subtest: toolbar: lost focus after durable authorization still prevents the click
+ok 23 - toolbar: lost focus after durable authorization still prevents the click
+  ---
+  duration_ms: 18.462317
+  type: 'test'
+  ...
+# Subtest: toolbar: hidden tab after durable authorization still prevents the click
+ok 24 - toolbar: hidden tab after durable authorization still prevents the click
+  ---
+  duration_ms: 22.038812
+  type: 'test'
+  ...
+# Subtest: toolbar: second composer after durable authorization still prevents the click
+ok 25 - toolbar: second composer after durable authorization still prevents the click
+  ---
+  duration_ms: 21.785516
+  type: 'test'
+  ...
+# Subtest: toolbar: new generation after durable authorization still prevents the click
+ok 26 - toolbar: new generation after durable authorization still prevents the click
+  ---
+  duration_ms: 16.136457
+  type: 'test'
+  ...
+# Subtest: toolbar: warning after durable authorization still prevents the click
+ok 27 - toolbar: warning after durable authorization still prevents the click
+  ---
+  duration_ms: 21.495089
+  type: 'test'
+  ...
+# Subtest: toolbar: different route after durable authorization still prevents the click
+ok 28 - toolbar: different route after durable authorization still prevents the click
+  ---
+  duration_ms: 12.974864
+  type: 'test'
+  ...
+# Subtest: toolbar: Stop after durable authorization still prevents the click
+ok 29 - toolbar: Stop after durable authorization still prevents the click
+  ---
+  duration_ms: 23.819606
+  type: 'test'
+  ...
+# Subtest: an attempted send without observed generation stays paused and cannot retry
+ok 30 - an attempted send without observed generation stays paused and cannot retry
+  ---
+  duration_ms: 5.320537
+  type: 'test'
+  ...
+# Subtest: throwing Send preserves the uncertain attempt
+ok 31 - throwing Send preserves the uncertain attempt
+  ---
+  duration_ms: 4.091566
+  type: 'test'
+  ...
+# Subtest: no unique enabled Send button leaves the exact prepared prompt and makes no click
+ok 32 - no unique enabled Send button leaves the exact prepared prompt and makes no click
+  ---
+  duration_ms: 5.339146
+  type: 'test'
+  ...
+# Subtest: Stop monitor prevents future checks and submissions
+ok 33 - Stop monitor prevents future checks and submissions
+  ---
+  duration_ms: 3.604081
+  type: 'test'
+  ...
+# Subtest: manual draft mode never clicks Send
+ok 34 - manual draft mode never clicks Send
+  ---
+  duration_ms: 5.161738
+  type: 'test'
+  ...
+# Subtest: no reply identity or completed toolbar refuses automatic mode
+ok 35 - no reply identity or completed toolbar refuses automatic mode
+  ---
+  duration_ms: 4.284587
+  type: 'test'
+  ...
+# Subtest: contenteditable trusted insertion event does not block our automatic send
+ok 36 - contenteditable trusted insertion event does not block our automatic send
+  ---
+  duration_ms: 35.727823
+  type: 'test'
+  ...
+# Subtest: other trusted input during insertion still blocks automatic send
+ok 37 - other trusted input during insertion still blocks automatic send
+  ---
+  duration_ms: 13.465783
+  type: 'test'
+  ...
+# Subtest: receiptWarning prevents confirmation even with a generation control and cleared input
+ok 38 - receiptWarning prevents confirmation even with a generation control and cleared input
+  ---
+  duration_ms: 3.555057
+  type: 'test'
+  ...
+# Subtest: detachedReceipt prevents confirmation even with a generation control and cleared input
+ok 39 - detachedReceipt prevents confirmation even with a generation control and cleared input
+  ---
+  duration_ms: 3.90178
+  type: 'test'
+  ...
+# Subtest: ambiguousReceipt prevents confirmation even with a generation control and cleared input
+ok 40 - ambiguousReceipt prevents confirmation even with a generation control and cleared input
+  ---
+  duration_ms: 5.314188
+  type: 'test'
+  ...
+# Subtest: Read Aloud toggled before arming preserves the baseline and subsequent automatic cycle
+ok 41 - Read Aloud toggled before arming preserves the baseline and subsequent automatic cycle
+  ---
+  duration_ms: 20.866816
+  type: 'test'
+  ...
+# Subtest: Read Aloud toggled after arming preserves the baseline and subsequent automatic cycle
+ok 42 - Read Aloud toggled after arming preserves the baseline and subsequent automatic cycle
+  ---
+  duration_ms: 21.775605
+  type: 'test'
+  ...
+# Subtest: a middle playback icon drawn with rect retains the same six-action reply toolbar
+ok 43 - a middle playback icon drawn with rect retains the same six-action reply toolbar
+  ---
+  duration_ms: 20.910037
+  type: 'test'
+  ...
+# Subtest: clicking the reply toolbar Stop ends playback without stopping the automatic monitor
+ok 44 - clicking the reply toolbar Stop ends playback without stopping the automatic monitor
+  ---
+  duration_ms: 13.995492
+  type: 'test'
+  ...
+# Subtest: read-aloud playback and a cleared input are not a generation receipt
+ok 45 - read-aloud playback and a cleared input are not a generation receipt
+  ---
+  duration_ms: 15.863957
+  type: 'test'
+  ...
+# Subtest: passive focus on a recognised reply action permits continuation after the quiet period
+ok 46 - passive focus on a recognised reply action permits continuation after the quiet period
+  ---
+  duration_ms: 12.310812
+  type: 'test'
+  ...
+# Subtest: a competing focused control waits without consuming the reply reservation
+ok 47 - a competing focused control waits without consuming the reply reservation
+  ---
+  duration_ms: 10.228465
+  type: 'test'
+  ...
+# Subtest: an image-only manual click is followed by automatic continuation after the reply
+ok 48 - an image-only manual click is followed by automatic continuation after the reply
+  ---
+  duration_ms: 32.97653
+  type: 'test'
+  ...
+# Subtest: an image-only manual Enter is followed by automatic continuation after the reply
+ok 49 - an image-only manual Enter is followed by automatic continuation after the reply
+  ---
+  duration_ms: 35.417674
+  type: 'test'
+  ...
+# Subtest: specific composer Stop still blocks generation and stops the monitor when clicked
+ok 50 - specific composer Stop still blocks generation and stops the monitor when clicked
+  ---
+  duration_ms: 13.70511
+  type: 'test'
+  ...
+# Subtest: generic composer Stop still blocks generation and stops the monitor when clicked
+ok 51 - generic composer Stop still blocks generation and stops the monitor when clicked
+  ---
+  duration_ms: 6.237059
+  type: 'test'
+  ...
+# Subtest: changing a stable toolbar edge 0 still prevents automatic continuation
+ok 52 - changing a stable toolbar edge 0 still prevents automatic continuation
+  ---
+  duration_ms: 19.967326
+  type: 'test'
+  ...
+# Subtest: changing a stable toolbar edge 5 still prevents automatic continuation
+ok 53 - changing a stable toolbar edge 5 still prevents automatic continuation
+  ---
+  duration_ms: 8.465487
+  type: 'test'
+  ...
+# Subtest: five-action combined-votes toolbar preserves two automatic cycles across speaker-to-rect Stop changes
+ok 54 - five-action combined-votes toolbar preserves two automatic cycles across speaker-to-rect Stop changes
+  ---
+  duration_ms: 19.606578
+  type: 'test'
+  ...
+# Subtest: an enabled manual image Send with unrecognised preview markup still establishes a reply cycle
+ok 55 - an enabled manual image Send with unrecognised preview markup still establishes a reply cycle
+  ---
+  duration_ms: 16.950685
+  type: 'test'
+  ...
+# Subtest: a witnessed generation survives hide and show without a hidden send
+ok 56 - a witnessed generation survives hide and show without a hidden send
+  ---
+  duration_ms: 16.049156
+  type: 'test'
+  ...
+# Subtest: empty Enter preserves the original initial continuation key
+ok 57 - empty Enter preserves the original initial continuation key
+  ---
+  duration_ms: 11.929096
+  type: 'test'
+  ...
+# Subtest: composer remount before the first send retains the original continuation key
+ok 58 - composer remount before the first send retains the original continuation key
+  ---
+  duration_ms: 35.494294
+  type: 'test'
+  ...
+# Subtest: toolbar remount before the first send retains the original continuation key
+ok 59 - toolbar remount before the first send retains the original continuation key
+  ---
+  duration_ms: 21.975121
+  type: 'test'
+  ...
+# Subtest: a consumed initial key is not revived by an unchanged or remounted old toolbar
+ok 60 - a consumed initial key is not revived by an unchanged or remounted old toolbar
+  ---
+  duration_ms: 17.128683
+  type: 'test'
+  ...
+# Subtest: pending manual submission cannot reuse an old toolbar after the empty composer remounts
+ok 61 - pending manual submission cannot reuse an old toolbar after the empty composer remounts
+  ---
+  duration_ms: 17.354874
+  type: 'test'
+  ...
+# Subtest: persistent generation observation recovers a send missed by the click and Enter listeners
+ok 62 - persistent generation observation recovers a send missed by the click and Enter listeners
+  ---
+  duration_ms: 18.512949
+  type: 'test'
+  ...
+# Subtest: generation without a new completed toolbar cannot turn the old baseline into a continuation
+ok 63 - generation without a new completed toolbar cannot turn the old baseline into a continuation
+  ---
+  duration_ms: 10.007491
+  type: 'test'
+  ...
+# Subtest: initial continuation cannot fall back to an older toolbar behind a newer unmatched one
+ok 64 - initial continuation cannot fall back to an older toolbar behind a newer unmatched one
+  ---
+  duration_ms: 11.196093
+  type: 'test'
+  ...
+# Subtest: an observed reply cannot fall back to a matching toolbar behind a newer unmatched one
+ok 65 - an observed reply cannot fall back to a matching toolbar behind a newer unmatched one
+  ---
+  duration_ms: 12.560188
+  type: 'test'
+  ...
+# Subtest: distinct six-to-five-to-six replies continue when their four fixed edge artwork tokens are identical
+ok 66 - distinct six-to-five-to-six replies continue when their four fixed edge artwork tokens are identical
+  ---
+  duration_ms: 42.802663
+  type: 'test'
+  ...
+# Subtest: manual Send followed by immediate composer remount before generation preserves the new reply cycle
+ok 67 - manual Send followed by immediate composer remount before generation preserves the new reply cycle
+  ---
+  duration_ms: 22.119951
+  type: 'test'
+  ...
+# Subtest: toolbar remount after durable send authorization cannot rebind or replay the frozen initial candidate
+ok 68 - toolbar remount after durable send authorization cannot rebind or replay the frozen initial candidate
+  ---
+  duration_ms: 10.130176
+  type: 'test'
+  ...
+# Subtest: v0.6.5: an overdue focus return resumes after the quiet period without shortening send spacing
+ok 69 - v0.6.5: an overdue focus return resumes after the quiet period without shortening send spacing
+  ---
+  duration_ms: 28.672849
+  type: 'test'
+  ...
+# Subtest: v0.6.5: repeated typing extends an already scheduled wake until the latest quiet deadline
+ok 70 - v0.6.5: repeated typing extends an already scheduled wake until the latest quiet deadline
+  ---
+  duration_ms: 39.716679
+  type: 'test'
+  ...
+# Subtest: v0.6.5: twelve unfocused checks with one sent draft recover on a real window focus event
+ok 71 - v0.6.5: twelve unfocused checks with one sent draft recover on a real window focus event
+  ---
+  duration_ms: 48.346579
+  type: 'test'
+  ...
+# Subtest: v0.6.5: a reply finishing after an overdue running check wakes without another two-minute wait
+ok 72 - v0.6.5: a reply finishing after an overdue running check wakes without another two-minute wait
+  ---
+  duration_ms: 38.588918
+  type: 'test'
+  ...
+# Subtest: v0.6.5: returning from a hidden page wakes an overdue witnessed completion
+ok 73 - v0.6.5: returning from a hidden page wakes an overdue witnessed completion
+  ---
+  duration_ms: 20.401195
+  type: 'test'
+  ...
+# Subtest: v0.6.5: distinct observed generations before the next poll track the newest finished reply
+ok 74 - v0.6.5: distinct observed generations before the next poll track the newest finished reply
+  ---
+  duration_ms: 39.424913
+  type: 'test'
+  ...
+# Subtest: v0.6.5: a completed reply survives an empty editor remount within the same composer
+ok 75 - v0.6.5: a completed reply survives an empty editor remount within the same composer
+  ---
+  duration_ms: 21.205957
+  type: 'test'
+  ...
+# Subtest: v0.6.5: steering during uninterrupted generation cannot authorise two ambiguous new toolbars
+ok 76 - v0.6.5: steering during uninterrupted generation cannot authorise two ambiguous new toolbars
+  ---
+  duration_ms: 18.863828
+  type: 'test'
+  ...
+# Subtest: v0.6.5: multiple appended rows without another observed generation remain blocked
+ok 77 - v0.6.5: multiple appended rows without another observed generation remain blocked
+  ---
+  duration_ms: 19.370431
+  type: 'test'
+  ...
+# Subtest: v0.6.5: a remounted editor cannot reuse the consumed old reply without a new completion
+ok 78 - v0.6.5: a remounted editor cannot reuse the consumed old reply without a new completion
+  ---
+  duration_ms: 12.433698
+  type: 'test'
+  ...
+# Subtest: v0.6.5: replacing completed reply controls together with its editor cannot reuse the old completion evidence
+ok 79 - v0.6.5: replacing completed reply controls together with its editor cannot reuse the old completion evidence
+  ---
+  duration_ms: 21.515303
+  type: 'test'
+  ...
+# Subtest: v0.6.5: moving a completed reply editor into a different composer stays blocked
+ok 80 - v0.6.5: moving a completed reply editor into a different composer stays blocked
+  ---
+  duration_ms: 10.802539
+  type: 'test'
+  ...
+# Subtest: v0.6.5: an overdue focus wake preserves a user draft and does not reserve its reply
+ok 81 - v0.6.5: an overdue focus wake preserves a user draft and does not reserve its reply
+  ---
+  duration_ms: 11.10161
+  type: 'test'
+  ...
+# Subtest: v0.6.5: Stop before an overdue focus return prevents the scheduled wake
+ok 82 - v0.6.5: Stop before an overdue focus return prevents the scheduled wake
+  ---
+  duration_ms: 9.518254
+  type: 'test'
+  ...
+# Subtest: v0.6.5: focus lost after authorization on an overdue wake prevents the click and replay
+ok 83 - v0.6.5: focus lost after authorization on an overdue wake prevents the click and replay
+  ---
+  duration_ms: 15.760501
+  type: 'test'
+  ...
+# Subtest: replacement of only Send after durable authorization clicks the current unique enabled control once per completed reply
+ok 84 - replacement of only Send after durable authorization clicks the current unique enabled control once per completed reply
+  ---
+  duration_ms: 26.289007
+  type: 'test'
+  ...
+# Subtest: composer expansion after insertion keeps the exact frozen toolbar and supports a second automatic cycle
+ok 85 - composer expansion after insertion keeps the exact frozen toolbar and supports a second automatic cycle
+  ---
+  duration_ms: 18.618738
+  type: 'test'
+  ...
+# Subtest: toolbar above viewport after insertion keeps the exact frozen toolbar and supports a second automatic cycle
+ok 86 - toolbar above viewport after insertion keeps the exact frozen toolbar and supports a second automatic cycle
+  ---
+  duration_ms: 15.165334
+  type: 'test'
+  ...
+# Subtest: composer expansion after authorization keeps the exact frozen toolbar and supports a second automatic cycle
+ok 87 - composer expansion after authorization keeps the exact frozen toolbar and supports a second automatic cycle
+  ---
+  duration_ms: 18.265846
+  type: 'test'
+  ...
+# Subtest: toolbar above viewport after authorization keeps the exact frozen toolbar and supports a second automatic cycle
+ok 88 - toolbar above viewport after authorization keeps the exact frozen toolbar and supports a second automatic cycle
+  ---
+  duration_ms: 20.73631
+  type: 'test'
+  ...
+# Subtest: changed frozen toolbar edge after authorization remains blocked with no replay of the consumed key
+ok 89 - changed frozen toolbar edge after authorization remains blocked with no replay of the consumed key
+  ---
+  duration_ms: 8.84628
+  type: 'test'
+  ...
+# Subtest: replaced frozen middle toolbar control after authorization remains blocked with no replay of the consumed key
+ok 90 - replaced frozen middle toolbar control after authorization remains blocked with no replay of the consumed key
+  ---
+  duration_ms: 8.34755
+  type: 'test'
+  ...
+# Subtest: new later reply toolbar after authorization remains blocked with no replay of the consumed key
+ok 91 - new later reply toolbar after authorization remains blocked with no replay of the consumed key
+  ---
+  duration_ms: 8.740195
+  type: 'test'
+  ...
+# Subtest: changed editor after authorization remains blocked with no replay of the consumed key
+ok 92 - changed editor after authorization remains blocked with no replay of the consumed key
+  ---
+  duration_ms: 7.072628
+  type: 'test'
+  ...
+# Subtest: missing Send after authorization remains blocked with no replay of the consumed key
+ok 93 - missing Send after authorization remains blocked with no replay of the consumed key
+  ---
+  duration_ms: 6.679427
+  type: 'test'
+  ...
+# Subtest: disabled Send after authorization remains blocked with no replay of the consumed key
+ok 94 - disabled Send after authorization remains blocked with no replay of the consumed key
+  ---
+  duration_ms: 7.062563
+  type: 'test'
+  ...
+# Subtest: multiple Send controls after authorization remains blocked with no replay of the consumed key
+ok 95 - multiple Send controls after authorization remains blocked with no replay of the consumed key
+  ---
+  duration_ms: 8.162501
+  type: 'test'
+  ...
+# Subtest: v0.6.6: same-document loading preserves the running cycle and permits second and third continuations
+ok 96 - v0.6.6: same-document loading preserves the running cycle and permits second and third continuations
+  ---
+  duration_ms: 32.602502
+  type: 'test'
+  ...
+# Subtest: v0.6.6: sample-only loading recovers through a completed same-document sample without a fresh baseline
+ok 97 - v0.6.6: sample-only loading recovers through a completed same-document sample without a fresh baseline
+  ---
+  duration_ms: 25.115459
+  type: 'test'
+  ...
+# Subtest: v0.6.6: a delayed loading event after the tab is already complete verifies the original document
+ok 98 - v0.6.6: a delayed loading event after the tab is already complete verifies the original document
+  ---
+  duration_ms: 22.714391
+  type: 'test'
+  ...
+# Subtest: v0.6.6: a genuinely new content document cannot reuse an old toolbar or automatically re-arm
+ok 99 - v0.6.6: a genuinely new content document cannot reuse an old toolbar or automatically re-arm
+  ---
+  duration_ms: 14.273806
+  type: 'test'
+  ...
+# Subtest: v0.6.6: unavailable identity verification fails closed without consuming another reply
+ok 100 - v0.6.6: unavailable identity verification fails closed without consuming another reply
+  ---
+  duration_ms: 12.738296
+  type: 'test'
+  ...
+# Subtest: v0.6.6: stale version identity verification fails closed without consuming another reply
+ok 101 - v0.6.6: stale version identity verification fails closed without consuming another reply
+  ---
+  duration_ms: 12.416872
+  type: 'test'
+  ...
+# Subtest: v0.6.6: a locally disarmed monitor cannot be revived by a same-document completion event
+ok 102 - v0.6.6: a locally disarmed monitor cannot be revived by a same-document completion event
+  ---
+  duration_ms: 10.93947
+  type: 'test'
+  ...
+# Subtest: v0.6.6: Stop completes while identity is pending and a late reply cannot restore the monitor
+ok 103 - v0.6.6: Stop completes while identity is pending and a late reply cannot restore the monitor
+  ---
+  duration_ms: 12.04028
+  type: 'test'
+  ...
+# Subtest: v0.6.6: a route change during identity verification cannot resume the previous chat
+ok 104 - v0.6.6: a route change during identity verification cannot resume the previous chat
+  ---
+  duration_ms: 10.038758
+  type: 'test'
+  ...
+# Subtest: v0.6.6: a newer loading event invalidates the previous identity reply
+ok 105 - v0.6.6: a newer loading event invalidates the previous identity reply
+  ---
+  duration_ms: 23.116998
+  type: 'test'
+  ...
+# Subtest: v0.6.6: loading with a prepared unattempted draft preserves uncertainty and its consumed key
+ok 106 - v0.6.6: loading with a prepared unattempted draft preserves uncertainty and its consumed key
+  ---
+  duration_ms: 8.961525
+  type: 'test'
+  ...
+# Subtest: v0.6.6: loading after send authorization retains the uncertain attempt and never replays it
+ok 107 - v0.6.6: loading after send authorization retains the uncertain attempt and never replays it
+  ---
+  duration_ms: 9.259765
+  type: 'test'
+  ...
+# Subtest: v0.6.6: replacing the document between identity proof and resume-check remains held
+ok 108 - v0.6.6: replacing the document between identity proof and resume-check remains held
+  ---
+  duration_ms: 12.756744
+  type: 'test'
+  ...
+# Subtest: v0.6.6: same-document recovery preserves an unsent user draft
+ok 109 - v0.6.6: same-document recovery preserves an unsent user draft
+  ---
+  duration_ms: 9.663684
+  type: 'test'
+  ...
+# Subtest: v0.6.7: dialog during generation preserves the observed reply and permits second and third continuations
+ok 110 - v0.6.7: dialog during generation preserves the observed reply and permits second and third continuations
+  ---
+  duration_ms: 50.659929
+  type: 'test'
+  ...
+# Subtest: v0.6.7: dialog after completion preserves the observed reply and permits second and third continuations
+ok 111 - v0.6.7: dialog after completion preserves the observed reply and permits second and third continuations
+  ---
+  duration_ms: 44.435153
+  type: 'test'
+  ...
+# Subtest: v0.6.7: closing a dialog before the due time cannot advance the continuation
+ok 112 - v0.6.7: closing a dialog before the due time cannot advance the continuation
+  ---
+  duration_ms: 27.81043
+  type: 'test'
+  ...
+# Subtest: v0.6.7: dialog recovery with no newly completed toolbar cannot reuse the consumed reply
+ok 113 - v0.6.7: dialog recovery with no newly completed toolbar cannot reuse the consumed reply
+  ---
+  duration_ms: 12.098753
+  type: 'test'
+  ...
+# Subtest: v0.6.7: Stop during a dialog prevents recovery and future sends
+ok 114 - v0.6.7: Stop during a dialog prevents recovery and future sends
+  ---
+  duration_ms: 12.917322
+  type: 'test'
+  ...
+# Subtest: v0.6.7: closing a dialog cannot replay an uncertain send without observed generation
+ok 115 - v0.6.7: closing a dialog cannot replay an uncertain send without observed generation
+  ---
+  duration_ms: 8.276432
+  type: 'test'
+  ...
+# Subtest: v0.6.7: navigation during a dialog cannot resume in another conversation
+ok 116 - v0.6.7: navigation during a dialog cannot resume in another conversation
+  ---
+  duration_ms: 16.194561
+  type: 'test'
+  ...
+# Subtest: v0.6.7: dialog recovery rejects a replaced anchor
+ok 117 - v0.6.7: dialog recovery rejects a replaced anchor
+  ---
+  duration_ms: 25.508341
+  type: 'test'
+  ...
+# Subtest: v0.6.7: dialog recovery rejects a replaced editor and reply
+ok 118 - v0.6.7: dialog recovery rejects a replaced editor and reply
+  ---
+  duration_ms: 20.9256
+  type: 'test'
+  ...
+# Subtest: v0.6.7: closing a dialog preserves an unsent user draft until the user clears it
+ok 119 - v0.6.7: closing a dialog preserves an unsent user draft until the user clears it
+  ---
+  duration_ms: 12.588586
+  type: 'test'
+  ...
+# Subtest: v0.6.7: a dialog opened after send authorization blocks the click and never replays the reservation
+ok 120 - v0.6.7: a dialog opened after send authorization blocks the click and never replays the reservation
+  ---
+  duration_ms: 9.441468
+  type: 'test'
+  ...
+# Subtest: v0.6.7: a completed candidate survives dialog-time input-only remount with its exact reply controls
+ok 121 - v0.6.7: a completed candidate survives dialog-time input-only remount with its exact reply controls
+  ---
+  duration_ms: 22.440376
+  type: 'test'
+  ...
+# Subtest: v0.6.7: a second generation observed after a dialog belongs to a new reply cycle
+ok 122 - v0.6.7: a second generation observed after a dialog belongs to a new reply cycle
+  ---
+  duration_ms: 23.25139
+  type: 'test'
+  ...
+# Subtest: v0.6.7: an entire extra generation hidden by a dialog cannot choose among ambiguous appended replies
+ok 123 - v0.6.7: an entire extra generation hidden by a dialog cannot choose among ambiguous appended replies
+  ---
+  duration_ms: 17.541855
+  type: 'test'
+  ...
+# Subtest: v0.6.7: a nonempty alertdialog warning cannot resume after disappearing between scheduled checks
+ok 124 - v0.6.7: a nonempty alertdialog warning cannot resume after disappearing between scheduled checks
+  ---
+  duration_ms: 11.442053
+  type: 'test'
+  ...
+# Subtest: v0.6.8: ordinary unlabelled six-to-five-to-six replies continue without overriding edge artwork
+ok 125 - v0.6.8: ordinary unlabelled six-to-five-to-six replies continue without overriding edge artwork
+  ---
+  duration_ms: 35.084271
+  type: 'test'
+  ...
+# Subtest: v0.6.8: a Copy control with copied checkmark artwork belongs to the next completed reply
+ok 126 - v0.6.8: a Copy control with copied checkmark artwork belongs to the next completed reply
+  ---
+  duration_ms: 32.868794
+  type: 'test'
+  ...
+# Subtest: v0.6.8: selected Good response artwork and combined votes do not become reply identity
+ok 127 - v0.6.8: selected Good response artwork and combined votes do not become reply identity
+  ---
+  duration_ms: 40.308671
+  type: 'test'
+  ...
+# Subtest: v0.6.8: semantic Copy identity survives inline paths on the next reply
+ok 128 - v0.6.8: semantic Copy identity survives inline paths on the next reply
+  ---
+  duration_ms: 19.420677
+  type: 'test'
+  ...
+# Subtest: v0.6.8: semantic Copy identity survives a changed SVG resource ID on the next reply
+ok 129 - v0.6.8: semantic Copy identity survives a changed SVG resource ID on the next reply
+  ---
+  duration_ms: 22.607159
+  type: 'test'
+  ...
+# Subtest: v0.6.8: nested SVG wrappers with the same descendant fragments still match
+ok 130 - v0.6.8: nested SVG wrappers with the same descendant fragments still match
+  ---
+  duration_ms: 24.353731
+  type: 'test'
+  ...
+# Subtest: v0.6.8: aria-label metadata recognises changing copy, share and more artwork across three continuations
+ok 131 - v0.6.8: aria-label metadata recognises changing copy, share and more artwork across three continuations
+  ---
+  duration_ms: 39.355239
+  type: 'test'
+  ...
+# Subtest: v0.6.8: title metadata recognises changing copy, share and more artwork across three continuations
+ok 132 - v0.6.8: title metadata recognises changing copy, share and more artwork across three continuations
+  ---
+  duration_ms: 40.118525
+  type: 'test'
+  ...
+# Subtest: v0.6.8: mixed metadata recognises changing copy, share and more artwork across three continuations
+ok 133 - v0.6.8: mixed metadata recognises changing copy, share and more artwork across three continuations
+  ---
+  duration_ms: 31.048934
+  type: 'test'
+  ...
+# Subtest: v0.6.8: mixed labelled and unlabelled anchors require exact artwork for each unlabelled role
+ok 134 - v0.6.8: mixed labelled and unlabelled anchors require exact artwork for each unlabelled role
+  ---
+  duration_ms: 23.357079
+  type: 'test'
+  ...
+# Subtest: v0.6.8: unknown Copy label rejects the newer reply even when all SVG artwork matches
+ok 135 - v0.6.8: unknown Copy label rejects the newer reply even when all SVG artwork matches
+  ---
+  duration_ms: 14.699182
+  type: 'test'
+  ...
+# Subtest: v0.6.8: contradictory known labels rejects the newer reply even when all SVG artwork matches
+ok 136 - v0.6.8: contradictory known labels rejects the newer reply even when all SVG artwork matches
+  ---
+  duration_ms: 20.060111
+  type: 'test'
+  ...
+# Subtest: v0.6.8: known label with contradictory recognised testid rejects the newer reply even when all SVG artwork matches
+ok 137 - v0.6.8: known label with contradictory recognised testid rejects the newer reply even when all SVG artwork matches
+  ---
+  duration_ms: 22.167587
+  type: 'test'
+  ...
+# Subtest: v0.6.8: removing Copy metadata cannot authorise unfamiliar unlabelled artwork
+ok 138 - v0.6.8: removing Copy metadata cannot authorise unfamiliar unlabelled artwork
+  ---
+  duration_ms: 11.463275
+  type: 'test'
+  ...
+# Subtest: v0.6.8: a newer unknown labelled row blocks fallback to a matching completed row
+ok 139 - v0.6.8: a newer unknown labelled row blocks fallback to a matching completed row
+  ---
+  duration_ms: 34.998002
+  type: 'test'
+  ...
+# Subtest: v0.6.8: a changed semantic family cannot replay the consumed old reply without a new completed toolbar
+ok 140 - v0.6.8: a changed semantic family cannot replay the consumed old reply without a new completed toolbar
+  ---
+  duration_ms: 22.679287
+  type: 'test'
+  ...
+# Subtest: v0.6.8: changing frozen Copy artwork after authorization blocks Send and cannot retry the key
+ok 141 - v0.6.8: changing frozen Copy artwork after authorization blocks Send and cannot retry the key
+  ---
+  duration_ms: 10.208049
+  type: 'test'
+  ...
+# Subtest: v0.6.8: changing frozen Copy control identity with unchanged artwork after authorization blocks Send and cannot retry the key
+ok 142 - v0.6.8: changing frozen Copy control identity with unchanged artwork after authorization blocks Send and cannot retry the key
+  ---
+  duration_ms: 10.509958
+  type: 'test'
+  ...
+# Subtest: v0.6.8: four-action toolbars with unlabelled roles keep exact artwork matching
+ok 143 - v0.6.8: four-action toolbars with unlabelled roles keep exact artwork matching
+  ---
+  duration_ms: 77.632883
+  type: 'test'
+  ...
+# Subtest: v0.6.8: four-action grouped toolbars may change artwork when all four known roles still match
+ok 144 - v0.6.8: four-action grouped toolbars may change artwork when all four known roles still match
+  ---
+  duration_ms: 12.789243
+  type: 'test'
+  ...
+# Subtest: v0.6.8: four-action family rejects changed known interior role despite identical artwork
+ok 145 - v0.6.8: four-action family rejects changed known interior role despite identical artwork
+  ---
+  duration_ms: 15.417889
+  type: 'test'
+  ...
+# Subtest: v0.6.8: four-action family rejects changed action count despite identical edge artwork
+ok 146 - v0.6.8: four-action family rejects changed action count despite identical edge artwork
+  ---
+  duration_ms: 19.106824
+  type: 'test'
+  ...
+# Subtest: v0.6.8: an opaque structural testid does not contradict a recognised Copy label
+ok 147 - v0.6.8: an opaque structural testid does not contradict a recognised Copy label
+  ---
+  duration_ms: 19.846669
+  type: 'test'
+  ...
+# Subtest: v0.6.8: five automatic prompts survive changing reply families, playback, focus and a dialog without overlapping
+ok 148 - v0.6.8: five automatic prompts survive changing reply families, playback, focus and a dialog without overlapping
+  ---
+  duration_ms: 66.598133
+  type: 'test'
+  ...
+# Subtest: v0.6.8: ungrouped six-to-five actions retain strict original artwork matching
+ok 149 - v0.6.8: ungrouped six-to-five actions retain strict original artwork matching
+  ---
+  duration_ms: 9.106453
+  type: 'test'
+  ...
+# Subtest: v0.6.8: changing only a frozen toolbar group parent after authorization blocks Send
+ok 150 - v0.6.8: changing only a frozen toolbar group parent after authorization blocks Send
+  ---
+  duration_ms: 7.83039
+  type: 'test'
+  ...
+# Subtest: v0.6.8: an explicitly unknown interior action cannot hide between compatible anchors
+ok 151 - v0.6.8: an explicitly unknown interior action cannot hide between compatible anchors
+  ---
+  duration_ms: 11.073718
+  type: 'test'
+  ...
+# Subtest: v0.6.8: Check input describes matching six-to-five action families without changing send state
+ok 152 - v0.6.8: Check input describes matching six-to-five action families without changing send state
+  ---
+  duration_ms: 13.266453
+  type: 'test'
+  ...
+# Subtest: v0.6.8: toolbar diagnostics expose only categories and never raw labels, SVG, draft or markup
+ok 153 - v0.6.8: toolbar diagnostics expose only categories and never raw labels, SVG, draft or markup
+  ---
+  duration_ms: 13.180663
+  type: 'test'
+  ...
+# Subtest: v0.6.8: an explicitly invalid initial toolbar is rejected before the monitor arms
+ok 154 - v0.6.8: an explicitly invalid initial toolbar is rejected before the monitor arms
+  ---
+  duration_ms: 2.25593
+  type: 'test'
+  ...
+# Subtest: v0.6.9: the valid latest five-action row starts even when an older six-action row contains an opaque extra
+ok 155 - v0.6.9: the valid latest five-action row starts even when an older six-action row contains an opaque extra
+  ---
+  duration_ms: 22.338574
+  type: 'test'
+  ...
+# Subtest: v0.6.9: startup on a grouped six-action toolbar accepts an unlabelled extra only between known Share and More
+ok 156 - v0.6.9: startup on a grouped six-action toolbar accepts an unlabelled extra only between known Share and More
+  ---
+  duration_ms: 27.613584
+  type: 'test'
+  ...
+# Subtest: v0.6.9: startup on a grouped six-action toolbar accepts an opaque label extra only between known Share and More
+ok 157 - v0.6.9: startup on a grouped six-action toolbar accepts an opaque label extra only between known Share and More
+  ---
+  duration_ms: 29.077209
+  type: 'test'
+  ...
+# Subtest: v0.6.9: five-to-six-to-five automatic cycles find the actual Share anchor around an unlabelled extra
+ok 158 - v0.6.9: five-to-six-to-five automatic cycles find the actual Share anchor around an unlabelled extra
+  ---
+  duration_ms: 29.779868
+  type: 'test'
+  ...
+# Subtest: v0.6.9: five-to-six-to-five automatic cycles find the actual Share anchor around an opaque label extra
+ok 159 - v0.6.9: five-to-six-to-five automatic cycles find the actual Share anchor around an opaque label extra
+  ---
+  duration_ms: 35.485617
+  type: 'test'
+  ...
+# Subtest: v0.6.9: optional controls appear and disappear across four replies without becoming another continuation key
+ok 160 - v0.6.9: optional controls appear and disappear across four replies without becoming another continuation key
+  ---
+  duration_ms: 46.779386
+  type: 'test'
+  ...
+# Subtest: v0.6.9: semantic anchors in the wrong order cannot authorise the next reply
+ok 161 - v0.6.9: semantic anchors in the wrong order cannot authorise the next reply
+  ---
+  duration_ms: 10.606083
+  type: 'test'
+  ...
+# Subtest: v0.6.9: an optional position cannot hide a duplicate Copy anchor
+ok 162 - v0.6.9: an optional position cannot hide a duplicate Copy anchor
+  ---
+  duration_ms: 9.827952
+  type: 'test'
+  ...
+# Subtest: v0.6.9: an optional position cannot hide a duplicate Share anchor
+ok 163 - v0.6.9: an optional position cannot hide a duplicate Share anchor
+  ---
+  duration_ms: 10.856861
+  type: 'test'
+  ...
+# Subtest: v0.6.9: an optional position cannot hide a duplicate More actions anchor
+ok 164 - v0.6.9: an optional position cannot hide a duplicate More actions anchor
+  ---
+  duration_ms: 10.156075
+  type: 'test'
+  ...
+# Subtest: v0.6.9: conflicting known identities stay invalid inside the optional region
+ok 165 - v0.6.9: conflicting known identities stay invalid inside the optional region
+  ---
+  duration_ms: 10.692964
+  type: 'test'
+  ...
+# Subtest: v0.6.9: an opaque primary label cannot hide a known testid-title conflict inside the optional region
+ok 166 - v0.6.9: an opaque primary label cannot hide a known testid-title conflict inside the optional region
+  ---
+  duration_ms: 11.621934
+  type: 'test'
+  ...
+# Subtest: v0.6.9: an opaque primary label cannot hide a recognised duplicate Copy testid inside the optional region
+ok 167 - v0.6.9: an opaque primary label cannot hide a recognised duplicate Copy testid inside the optional region
+  ---
+  duration_ms: 12.480559
+  type: 'test'
+  ...
+# Subtest: v0.6.9: optional extras without a bounded common group retain strict fallback matching
+ok 168 - v0.6.9: optional extras without a bounded common group retain strict fallback matching
+  ---
+  duration_ms: 10.474965
+  type: 'test'
+  ...
+# Subtest: v0.6.9: unknown actions before Share cannot use the optional-extra allowance
+ok 169 - v0.6.9: unknown actions before Share cannot use the optional-extra allowance
+  ---
+  duration_ms: 10.587155
+  type: 'test'
+  ...
+# Subtest: v0.6.9: optional control remount after authorization blocks Send without retrying the reserved key
+ok 170 - v0.6.9: optional control remount after authorization blocks Send without retrying the reserved key
+  ---
+  duration_ms: 8.948256
+  type: 'test'
+  ...
+# Subtest: v0.6.9: actual Share artwork outside the old edge positions after authorization blocks Send without retrying the reserved key
+ok 171 - v0.6.9: actual Share artwork outside the old edge positions after authorization blocks Send without retrying the reserved key
+  ---
+  duration_ms: 8.489484
+  type: 'test'
+  ...
+# Subtest: v0.6.9: optional control artwork after authorization blocks Send without retrying the reserved key
+ok 172 - v0.6.9: optional control artwork after authorization blocks Send without retrying the reserved key
+  ---
+  duration_ms: 9.591996
+  type: 'test'
+  ...
+# Subtest: v0.6.9: recognised Copy aria-label takes precedence over an unclassified auxiliary title
+ok 173 - v0.6.9: recognised Copy aria-label takes precedence over an unclassified auxiliary title
+  ---
+  duration_ms: 18.274054
+  type: 'test'
+  ...
+# Subtest: v0.6.9: recognised Copy testid takes precedence over an unclassified auxiliary title
+ok 174 - v0.6.9: recognised Copy testid takes precedence over an unclassified auxiliary title
+  ---
+  duration_ms: 20.14575
+  type: 'test'
+  ...
+# Subtest: v0.6.9: an unknown primary aria-label remains invalid even with a recognised Copy testid
+ok 175 - v0.6.9: an unknown primary aria-label remains invalid even with a recognised Copy testid
+  ---
+  duration_ms: 15.28847
+  type: 'test'
+  ...
+# Subtest: v0.6.9: an unknown title without any recognised primary identity cannot be ignored
+ok 176 - v0.6.9: an unknown title without any recognised primary identity cannot be ignored
+  ---
+  duration_ms: 13.979227
+  type: 'test'
+  ...
+# Subtest: automatic mode requires an explicit boolean and preserves legacy preferences
+ok 177 - automatic mode requires an explicit boolean and preserves legacy preferences
+  ---
+  duration_ms: 10.25855
+  type: 'test'
+  ...
+# Subtest: automatic continuation is bounded to existing NEX authority
+ok 178 - automatic continuation is bounded to existing NEX authority
+  ---
+  duration_ms: 0.767406
+  type: 'test'
+  ...
+# Subtest: manifest, popup and page injection guard agree with the runtime version
+ok 179 - manifest, popup and page injection guard agree with the runtime version
+  ---
+  duration_ms: 3.851413
+  type: 'test'
+  ...
+# Subtest: stale page code missing gives refresh guidance and cannot arm
+ok 180 - stale page code missing gives refresh guidance and cannot arm
+  ---
+  duration_ms: 4.443396
+  type: 'test'
+  ...
+# Subtest: stale page code 0.6.0 gives refresh guidance and cannot arm
+ok 181 - stale page code 0.6.0 gives refresh guidance and cannot arm
+  ---
+  duration_ms: 3.449339
+  type: 'test'
+  ...
+# Subtest: stale page code 0.6.1 gives refresh guidance and cannot arm
+ok 182 - stale page code 0.6.1 gives refresh guidance and cannot arm
+  ---
+  duration_ms: 3.214664
+  type: 'test'
+  ...
+# Subtest: stale page code 0.6.2 gives refresh guidance and cannot arm
+ok 183 - stale page code 0.6.2 gives refresh guidance and cannot arm
+  ---
+  duration_ms: 3.327414
+  type: 'test'
+  ...
+# Subtest: stale page code 0.6.3 gives refresh guidance and cannot arm
+ok 184 - stale page code 0.6.3 gives refresh guidance and cannot arm
+  ---
+  duration_ms: 2.878988
+  type: 'test'
+  ...
+# Subtest: stale page code 0.6.4 gives refresh guidance and cannot arm
+ok 185 - stale page code 0.6.4 gives refresh guidance and cannot arm
+  ---
+  duration_ms: 6.395939
+  type: 'test'
+  ...
+# Subtest: stale page code 0.6.5 gives refresh guidance and cannot arm
+ok 186 - stale page code 0.6.5 gives refresh guidance and cannot arm
+  ---
+  duration_ms: 2.600659
+  type: 'test'
+  ...
+# Subtest: stale page code 0.6.6 gives refresh guidance and cannot arm
+ok 187 - stale page code 0.6.6 gives refresh guidance and cannot arm
+  ---
+  duration_ms: 2.50123
+  type: 'test'
+  ...
+# Subtest: stale page code 0.6.7 gives refresh guidance and cannot arm
+ok 188 - stale page code 0.6.7 gives refresh guidance and cannot arm
+  ---
+  duration_ms: 2.029378
+  type: 'test'
+  ...
+# Subtest: stale page code 0.6.8 gives refresh guidance and cannot arm
+ok 189 - stale page code 0.6.8 gives refresh guidance and cannot arm
+  ---
+  duration_ms: 2.020514
+  type: 'test'
+  ...
+# Subtest: stale page code 0.6.9 gives refresh guidance and cannot arm
+ok 190 - stale page code 0.6.9 gives refresh guidance and cannot arm
+  ---
+  duration_ms: 2.125874
+  type: 'test'
+  ...
+# Subtest: failed arming preserves toolbar-unmatched with specific guidance and no monitor
+ok 191 - failed arming preserves toolbar-unmatched with specific guidance and no monitor
+  ---
+  duration_ms: 2.098042
+  type: 'test'
+  ...
+# Subtest: failed arming preserves composer-missing with specific guidance and no monitor
+ok 192 - failed arming preserves composer-missing with specific guidance and no monitor
+  ---
+  duration_ms: 1.827494
+  type: 'test'
+  ...
+# Subtest: an unknown baseline failure exposes no arbitrary page reason or permission
+ok 193 - an unknown baseline failure exposes no arbitrary page reason or permission
+  ---
+  duration_ms: 2.253806
+  type: 'test'
+  ...
+# Subtest: first automatic continuation waits two minutes and uses the current finished baseline once
+ok 194 - first automatic continuation waits two minutes and uses the current finished baseline once
+  ---
+  duration_ms: 2.834211
+  type: 'test'
+  ...
+# Subtest: watch carries the sending deadline and early focus checks do not move it
+ok 195 - watch carries the sending deadline and early focus checks do not move it
+  ---
+  duration_ms: 2.582061
+  type: 'test'
+  ...
+# Subtest: a running reply postpones automatic continuation without interrupting it
+ok 196 - a running reply postpones automatic continuation without interrupting it
+  ---
+  duration_ms: 2.613498
+  type: 'test'
+  ...
+# Subtest: automatic mode cannot reserve a continuation while draft
+ok 197 - automatic mode cannot reserve a continuation while draft
+  ---
+  duration_ms: 2.874932
+  type: 'test'
+  ...
+# Subtest: automatic mode cannot reserve a continuation while hidden
+ok 198 - automatic mode cannot reserve a continuation while hidden
+  ---
+  duration_ms: 3.146281
+  type: 'test'
+  ...
+# Subtest: automatic mode cannot reserve a continuation while unfocused
+ok 199 - automatic mode cannot reserve a continuation while unfocused
+  ---
+  duration_ms: 2.825978
+  type: 'test'
+  ...
+# Subtest: automatic mode cannot reserve a continuation while control-focus
+ok 200 - automatic mode cannot reserve a continuation while control-focus
+  ---
+  duration_ms: 3.261215
+  type: 'test'
+  ...
+# Subtest: automatic mode cannot reserve a continuation while dialog
+ok 201 - automatic mode cannot reserve a continuation while dialog
+  ---
+  duration_ms: 3.250359
+  type: 'test'
+  ...
+# Subtest: automatic mode cannot reserve a continuation while multiple
+ok 202 - automatic mode cannot reserve a continuation while multiple
+  ---
+  duration_ms: 3.797162
+  type: 'test'
+  ...
+# Subtest: automatic mode cannot reserve a continuation while missing
+ok 203 - automatic mode cannot reserve a continuation while missing
+  ---
+  duration_ms: 3.541226
+  type: 'test'
+  ...
+# Subtest: automatic mode cannot reserve a continuation while identity
+ok 204 - automatic mode cannot reserve a continuation while identity
+  ---
+  duration_ms: 3.530791
+  type: 'test'
+  ...
+# Subtest: automatic mode cannot reserve a continuation while unknown
+ok 205 - automatic mode cannot reserve a continuation while unknown
+  ---
+  duration_ms: 3.611062
+  type: 'test'
+  ...
+# Subtest: automatic mode cannot reserve a continuation while reconnecting
+ok 206 - automatic mode cannot reserve a continuation while reconnecting
+  ---
+  duration_ms: 3.355737
+  type: 'test'
+  ...
+# Subtest: automatic mode cannot reserve a continuation while tracking
+ok 207 - automatic mode cannot reserve a continuation while tracking
+  ---
+  duration_ms: 3.37722
+  type: 'test'
+  ...
+# Subtest: twelve checks with one sent continuation recover immediately after a due focus hold without replay
+ok 208 - twelve checks with one sent continuation recover immediately after a due focus hold without replay
+  ---
+  duration_ms: 8.147388
+  type: 'test'
+  ...
+# Subtest: an overdue opportunity still requires both a finished reply and its valid identity
+ok 209 - an overdue opportunity still requires both a finished reply and its valid identity
+  ---
+  duration_ms: 2.848202
+  type: 'test'
+  ...
+# Subtest: an inactive tab keeps the overdue opportunity blocked until the selected chat is active
+ok 210 - an inactive tab keeps the overdue opportunity blocked until the selected chat is active
+  ---
+  duration_ms: 2.726369
+  type: 'test'
+  ...
+# Subtest: manual draft monitoring keeps its full cadence after a focus hold
+ok 211 - manual draft monitoring keeps its full cadence after a focus hold
+  ---
+  duration_ms: 3.237169
+  type: 'test'
+  ...
+# Subtest: a legacy session materialises its original deadline before recording a temporary hold
+ok 212 - a legacy session materialises its original deadline before recording a temporary hold
+  ---
+  duration_ms: 3.53715
+  type: 'test'
+  ...
+# Subtest: a stale wake cannot carry an old overdue deadline into a new arm
+ok 213 - a stale wake cannot carry an old overdue deadline into a new arm
+  ---
+  duration_ms: 4.345809
+  type: 'test'
+  ...
+# Subtest: clock rollback still pauses an overdue focus recovery
+ok 214 - clock rollback still pauses an overdue focus recovery
+  ---
+  duration_ms: 3.542328
+  type: 'test'
+  ...
+# Subtest: simultaneous overdue recovery samples cannot grant two reservations
+ok 215 - simultaneous overdue recovery samples cannot grant two reservations
+  ---
+  duration_ms: 3.810051
+  type: 'test'
+  ...
+# Subtest: automatic arming refuses reminder-only or unidentified baselines
+ok 216 - automatic arming refuses reminder-only or unidentified baselines
+  ---
+  duration_ms: 7.771241
+  type: 'test'
+  ...
+# Subtest: two concurrent authorizations grant exactly one durable send attempt
+ok 217 - two concurrent authorizations grant exactly one durable send attempt
+  ---
+  duration_ms: 3.741018
+  type: 'test'
+  ...
+# Subtest: wrong token and wrong content sender cannot obtain send permission
+ok 218 - wrong token and wrong content sender cannot obtain send permission
+  ---
+  duration_ms: 4.097435
+  type: 'test'
+  ...
+# Subtest: a sent claim without prior authorization pauses without credit
+ok 219 - a sent claim without prior authorization pauses without credit
+  ---
+  duration_ms: 3.660165
+  type: 'test'
+  ...
+# Subtest: confirmed send credits once, rejects duplicate receipt, and waits for a distinct reply
+ok 220 - confirmed send credits once, rejects duplicate receipt, and waits for a distinct reply
+  ---
+  duration_ms: 4.639882
+  type: 'test'
+  ...
+# Subtest: a delayed timer never creates a catch-up burst
+ok 221 - a delayed timer never creates a catch-up burst
+  ---
+  duration_ms: 6.939859
+  type: 'test'
+  ...
+# Subtest: unknown send outcome survives worker restart and blocks new work
+ok 222 - unknown send outcome survives worker restart and blocks new work
+  ---
+  duration_ms: 6.822982
+  type: 'test'
+  ...
+# Subtest: a blocked send does not replay the consumed reply after re-arming
+ok 223 - a blocked send does not replay the consumed reply after re-arming
+  ---
+  duration_ms: 3.272792
+  type: 'test'
+  ...
+# Subtest: a final send blocker records its allowlisted reason without claiming a send
+ok 224 - a final send blocker records its allowlisted reason without claiming a send
+  ---
+  duration_ms: 2.960552
+  type: 'test'
+  ...
+# Subtest: arbitrary send-error content is never retained in the local activity log
+ok 225 - arbitrary send-error content is never retained in the local activity log
+  ---
+  duration_ms: 2.805278
+  type: 'test'
+  ...
+# Subtest: storage failure cannot grant send permission
+ok 226 - storage failure cannot grant send permission
+  ---
+  duration_ms: 2.551115
+  type: 'test'
+  ...
+# Subtest: partial authorization persistence cannot grant a second attempt after recovery
+ok 227 - partial authorization persistence cannot grant a second attempt after recovery
+  ---
+  duration_ms: 2.392135
+  type: 'test'
+  ...
+# Subtest: manual Stop before authorization prevents sending and retains unresolved evidence
+ok 228 - manual Stop before authorization prevents sending and retains unresolved evidence
+  ---
+  duration_ms: 2.446337
+  type: 'test'
+  ...
+# Subtest: send authorization rejects inactive tab
+ok 229 - send authorization rejects inactive tab
+  ---
+  duration_ms: 2.463393
+  type: 'test'
+  ...
+# Subtest: send authorization rejects loading tab
+ok 230 - send authorization rejects loading tab
+  ---
+  duration_ms: 2.703013
+  type: 'test'
+  ...
+# Subtest: send authorization rejects different-route tab
+ok 231 - send authorization rejects different-route tab
+  ---
+  duration_ms: 2.655311
+  type: 'test'
+  ...
+# Subtest: draft-only monitor cannot escalate its reservation into an automatic send
+ok 232 - draft-only monitor cannot escalate its reservation into an automatic send
+  ---
+  duration_ms: 2.61486
+  type: 'test'
+  ...
+# Subtest: a complete-only event cannot manufacture a loading hold during a reserved send
+ok 233 - a complete-only event cannot manufacture a loading hold during a reserved send
+  ---
+  duration_ms: 36.604783
+  type: 'test'
+  ...
+# Subtest: changed during loading remains terminal with its exact reason
+ok 234 - changed during loading remains terminal with its exact reason
+  ---
+  duration_ms: 5.150006
+  type: 'test'
+  ...
+# Subtest: stopped during loading remains terminal with its exact reason
+ok 235 - stopped during loading remains terminal with its exact reason
+  ---
+  duration_ms: 4.912474
+  type: 'test'
+  ...
+# Subtest: a missing identity reply times out without reserving or clearing the saved checkpoint
+ok 236 - a missing identity reply times out without reserving or clearing the saved checkpoint
+  ---
+  duration_ms: 14.646047
+  type: 'test'
+  ...
+# Subtest: a worker restart recovers persisted loading through a new same-document proof, without baseline reset
+ok 237 - a worker restart recovers persisted loading through a new same-document proof, without baseline reset
+  ---
+  duration_ms: 9.973065
+  type: 'test'
+  ...
+# Subtest: 120 seconds and Phase 0 JSON
+ok 238 - 120 seconds and Phase 0 JSON
+  ---
+  duration_ms: 2.736344
+  type: 'test'
+  ...
+# Subtest: only established chat routes
+ok 239 - only established chat routes
+  ---
+  duration_ms: 0.710361
+  type: 'test'
+  ...
+# Subtest: popup IDs match code and manifest paths exist
+ok 240 - popup IDs match code and manifest paths exist
+  ---
+  duration_ms: 2.818067
+  type: 'test'
+  ...
+# Subtest: no draft on draft
+ok 241 - no draft on draft
+  ---
+  duration_ms: 0.489307
+  type: 'test'
+  ...
+# Subtest: no draft on running
+ok 242 - no draft on running
+  ---
+  duration_ms: 0.219411
+  type: 'test'
+  ...
+# Subtest: no draft on loading
+ok 243 - no draft on loading
+  ---
+  duration_ms: 0.191679
+  type: 'test'
+  ...
+# Subtest: no draft on hidden
+ok 244 - no draft on hidden
+  ---
+  duration_ms: 0.170697
+  type: 'test'
+  ...
+# Subtest: no draft on unknown
+ok 245 - no draft on unknown
+  ---
+  duration_ms: 0.132089
+  type: 'test'
+  ...
+# Subtest: no draft on modal
+ok 246 - no draft on modal
+  ---
+  duration_ms: 0.269977
+  type: 'test'
+  ...
+# Subtest: no draft on stop
+ok 247 - no draft on stop
+  ---
+  duration_ms: 0.334805
+  type: 'test'
+  ...
+# Subtest: no draft on limit
+ok 248 - no draft on limit
+  ---
+  duration_ms: 0.174423
+  type: 'test'
+  ...
+# Subtest: no draft on length
+ok 249 - no draft on length
+  ---
+  duration_ms: 0.137918
+  type: 'test'
+  ...
+# Subtest: no draft on error
+ok 250 - no draft on error
+  ---
+  duration_ms: 0.100211
+  type: 'test'
+  ...
+# Subtest: no draft on changed
+ok 251 - no draft on changed
+  ---
+  duration_ms: 0.07954
+  type: 'test'
+  ...
+# Subtest: no draft on emptyID
+ok 252 - no draft on emptyID
+  ---
+  duration_ms: 0.094303
+  type: 'test'
+  ...
+# Subtest: no draft on unfinished
+ok 253 - no draft on unfinished
+  ---
+  duration_ms: 0.102134
+  type: 'test'
+  ...
+# Subtest: no draft on baseline
+ok 254 - no draft on baseline
+  ---
+  duration_ms: 0.116095
+  type: 'test'
+  ...
+# Subtest: no draft on used
+ok 255 - no draft on used
+  ---
+  duration_ms: 0.05306
+  type: 'test'
+  ...
+# Subtest: no initial prompt, one fresh draft, skip cleared duplicate, accept next identity
+ok 256 - no initial prompt, one fresh draft, skip cleared duplicate, accept next identity
+  ---
+  duration_ms: 7.408395
+  type: 'test'
+  ...
+# Subtest: two concurrent checks reserve once, missing confirmation holds
+ok 257 - two concurrent checks reserve once, missing confirmation holds
+  ---
+  duration_ms: 5.947393
+  type: 'test'
+  ...
+# Subtest: lost acknowledgement across restart locks, manual review never replays
+ok 258 - lost acknowledgement across restart locks, manual review never replays
+  ---
+  duration_ms: 8.907363
+  type: 'test'
+  ...
+# Subtest: successful history survives restart
+ok 259 - successful history survives restart
+  ---
+  duration_ms: 12.902869
+  type: 'test'
+  ...
+# Subtest: non-popup cannot arm, second arm denied, stale identity and frame rejected
+ok 260 - non-popup cannot arm, second arm denied, stale identity and frame rejected
+  ---
+  duration_ms: 4.893905
+  type: 'test'
+  ...
+# Subtest: alert-only mode has no draft and no duplicate notifications
+ok 261 - alert-only mode has no draft and no duplicate notifications
+  ---
+  duration_ms: 2.150681
+  type: 'test'
+  ...
+# Subtest: late timer records real gap and no catch-up burst
+ok 262 - late timer records real gap and no catch-up burst
+  ---
+  duration_ms: 2.000335
+  type: 'test'
+  ...
+# Subtest: unknown draft result locks and stale token ignored
+ok 263 - unknown draft result locks and stale token ignored
+  ---
+  duration_ms: 2.411374
+  type: 'test'
+  ...
+# Subtest: no draft when storage fails
+ok 264 - no draft when storage fails
+  ---
+  duration_ms: 1.725701
+  type: 'test'
+  ...
+# Subtest: real document replacement holds, tab close disarms
+ok 265 - real document replacement holds, tab close disarms
+  ---
+  duration_ms: 16.684493
+  type: 'test'
+  ...
+# Subtest: manual stop prevents subsequent drafts
+ok 266 - manual stop prevents subsequent drafts
+  ---
+  duration_ms: 2.688612
+  type: 'test'
+  ...
+# Subtest: URL mismatch holds even after ready signal
+ok 267 - URL mismatch holds even after ready signal
+  ---
+  duration_ms: 2.646488
+  type: 'test'
+  ...
+# Subtest: loading wait never arms until a baseline is established
+ok 268 - loading wait never arms until a baseline is established
+  ---
+  duration_ms: 3.354815
+  type: 'test'
+  ...
+# Subtest: panel ambiguity has direct guidance without retries
+ok 269 - panel ambiguity has direct guidance without retries
+  ---
+  duration_ms: 4.439601
+  type: 'test'
+  ...
+# Subtest: missing ID arms observation, first stable completion anchors, only new reply permits draft
+ok 270 - missing ID arms observation, first stable completion anchors, only new reply permits draft
+  ---
+  duration_ms: 5.341329
+  type: 'test'
+  ...
+# Subtest: reminders cannot authorize a draft even with valid new IDs
+ok 271 - reminders cannot authorize a draft even with valid new IDs
+  ---
+  duration_ms: 5.082088
+  type: 'test'
+  ...
+# Subtest: generation blocks draft
+ok 272 - generation blocks draft
+  ---
+  duration_ms: 37.255755
+  type: 'test'
+  ...
+# Subtest: existing typed content blocks draft
+ok 273 - existing typed content blocks draft
+  ---
+  duration_ms: 4.133769
+  type: 'test'
+  ...
+# Subtest: whitespace blocks draft
+ok 274 - whitespace blocks draft
+  ---
+  duration_ms: 3.68276
+  type: 'test'
+  ...
+# Subtest: IME blocks draft
+ok 275 - IME blocks draft
+  ---
+  duration_ms: 3.481187
+  type: 'test'
+  ...
+# Subtest: attachment blocks draft
+ok 276 - attachment blocks draft
+  ---
+  duration_ms: 3.243859
+  type: 'test'
+  ...
+# Subtest: hidden blocks draft
+ok 277 - hidden blocks draft
+  ---
+  duration_ms: 2.776944
+  type: 'test'
+  ...
+# Subtest: limit blocks draft
+ok 278 - limit blocks draft
+  ---
+  duration_ms: 2.918278
+  type: 'test'
+  ...
+# Subtest: length blocks draft
+ok 279 - length blocks draft
+  ---
+  duration_ms: 3.306643
+  type: 'test'
+  ...
+# Subtest: unclassified warning blocks draft
+ok 280 - unclassified warning blocks draft
+  ---
+  duration_ms: 4.912985
+  type: 'test'
+  ...
+# Subtest: wrong route blocks draft
+ok 281 - wrong route blocks draft
+  ---
+  duration_ms: 4.383126
+  type: 'test'
+  ...
+# Subtest: stopped blocks draft
+ok 282 - stopped blocks draft
+  ---
+  duration_ms: 3.809651
+  type: 'test'
+  ...
+# Subtest: unfinished has no key
+ok 283 - unfinished has no key
+  ---
+  duration_ms: 5.503053
+  type: 'test'
+  ...
+# Subtest: user turn has no key
+ok 284 - user turn has no key
+  ---
+  duration_ms: 4.450693
+  type: 'test'
+  ...
+# Subtest: one compact JSON draft, no message content transmitted
+ok 285 - one compact JSON draft, no message content transmitted
+  ---
+  duration_ms: 3.64267
+  type: 'test'
+  ...
+# Subtest: final check protects against different turn
+ok 286 - final check protects against different turn
+  ---
+  duration_ms: 2.257892
+  type: 'test'
+  ...
+# Subtest: final check protects against focus handler
+ok 287 - final check protects against focus handler
+  ---
+  duration_ms: 2.643223
+  type: 'test'
+  ...
+# Subtest: final check protects against input cancellation
+ok 288 - final check protects against input cancellation
+  ---
+  duration_ms: 2.414939
+  type: 'test'
+  ...
+# Subtest: final check protects against user typing
+ok 289 - final check protects against user typing
+  ---
+  duration_ms: 2.584245
+  type: 'test'
+  ...
+# Subtest: final check protects against attachment
+ok 290 - final check protects against attachment
+  ---
+  duration_ms: 3.63647
+  type: 'test'
+  ...
+# Subtest: final check protects against new generation
+ok 291 - final check protects against new generation
+  ---
+  duration_ms: 4.007099
+  type: 'test'
+  ...
+# Subtest: final check protects against hidden
+ok 292 - final check protects against hidden
+  ---
+  duration_ms: 6.925728
+  type: 'test'
+  ...
+# Subtest: final check protects against warning
+ok 293 - final check protects against warning
+  ---
+  duration_ms: 4.618179
+  type: 'test'
+  ...
+# Subtest: final check protects against changed route
+ok 294 - final check protects against changed route
+  ---
+  duration_ms: 6.31113
+  type: 'test'
+  ...
+# Subtest: blank thread permits observation only
+ok 295 - blank thread permits observation only
+  ---
+  duration_ms: 2.983105
+  type: 'test'
+  ...
+# Subtest: two inputs and blank main panel report multiple inputs first
+ok 296 - two inputs and blank main panel report multiple inputs first
+  ---
+  duration_ms: 2.757535
+  type: 'test'
+  ...
+# Subtest: second panel after arming prevents preparation
+ok 297 - second panel after arming prevents preparation
+  ---
+  duration_ms: 2.392286
+  type: 'test'
+  ...
+# Subtest: missing input reports a specific reason
+ok 298 - missing input reports a specific reason
+  ---
+  duration_ms: 2.099659
+  type: 'test'
+  ...
+# Subtest: service warning does not get a loading retry
+ok 299 - service warning does not get a loading retry
+  ---
+  duration_ms: 3.951434
+  type: 'test'
+  ...
+# Subtest: stable turn container works when inner message ID absent
+ok 300 - stable turn container works when inner message ID absent
+  ---
+  duration_ms: 3.905575
+  type: 'test'
+  ...
+# Subtest: empty latest turn cannot reuse previous message ID
+ok 301 - empty latest turn cannot reuse previous message ID
+  ---
+  duration_ms: 2.218373
+  type: 'test'
+  ...
+# Subtest: positional conversation keys cannot establish identity
+ok 302 - positional conversation keys cannot establish identity
+  ---
+  duration_ms: 3.456189
+  type: 'test'
+  ...
+# Subtest: second composer arrives after authorization
+ok 303 - second composer arrives after authorization
+  ---
+  duration_ms: 2.931418
+  type: 'test'
+  ...
+# Subtest: one visible input during generation with no turn ID attaches in waiting mode
+ok 304 - one visible input during generation with no turn ID attaches in waiting mode
+  ---
+  duration_ms: 2.74367
+  type: 'test'
+  ...
+# Subtest: two visible inputs during generation still block attachment
+ok 305 - two visible inputs during generation still block attachment
+  ---
+  duration_ms: 5.622288
+  type: 'test'
+  ...
+# Subtest: Work with ChatGPT via placeholder
+ok 306 - Work with ChatGPT via placeholder
+  ---
+  duration_ms: 3.613365
+  type: 'test'
+  ...
+# Subtest: Work with ChatGPT via aria-label
+ok 307 - Work with ChatGPT via aria-label
+  ---
+  duration_ms: 3.23766
+  type: 'test'
+  ...
+# Subtest: Work with ChatGPT via data-placeholder
+ok 308 - Work with ChatGPT via data-placeholder
+  ---
+  duration_ms: 2.827301
+  type: 'test'
+  ...
+# Subtest: Work with ChatGPT via aria-placeholder
+ok 309 - Work with ChatGPT via aria-placeholder
+  ---
+  duration_ms: 4.438299
+  type: 'test'
+  ...
+# Subtest: Work with ChatGPT via data-lexical-placeholder
+ok 310 - Work with ChatGPT via data-lexical-placeholder
+  ---
+  duration_ms: 2.706168
+  type: 'test'
+  ...
+# Subtest: unknown field has no write access until user picks an eligible input
+ok 311 - unknown field has no write access until user picks an eligible input
+  ---
+  duration_ms: 5.762413
+  type: 'test'
+  ...
+# Subtest: manual selection never stores or reports a draft
+ok 312 - manual selection never stores or reports a draft
+  ---
+  duration_ms: 2.971257
+  type: 'test'
+  ...
+# Subtest: picking is denied when armed
+ok 313 - picking is denied when armed
+  ---
+  duration_ms: 3.69371
+  type: 'test'
+  ...
+# Subtest: lost selection cannot fall through to a new auto-matched field
+ok 314 - lost selection cannot fall through to a new auto-matched field
+  ---
+  duration_ms: 9.573978
+  type: 'test'
+  ...
+# Subtest: reject top field
+ok 315 - reject top field
+  ---
+  duration_ms: 2.225814
+  type: 'test'
+  ...
+# Subtest: reject search
+ok 316 - reject search
+  ---
+  duration_ms: 1.341892
+  type: 'test'
+  ...
+# Subtest: reject two inputs
+ok 317 - reject two inputs
+  ---
+  duration_ms: 2.062378
+  type: 'test'
+  ...
+# Subtest: ignore scripted clicks
+ok 318 - ignore scripted clicks
+  ---
+  duration_ms: 1.488303
+  type: 'test'
+  ...
+# Subtest: local cycle has a repeatable key and a single draft
+ok 319 - local cycle has a repeatable key and a single draft
+  ---
+  duration_ms: 4.48851
+  type: 'test'
+  ...
+# Subtest: local cycle rejects scripted
+ok 320 - local cycle rejects scripted
+  ---
+  duration_ms: 8.017326
+  type: 'test'
+  ...
+# Subtest: local cycle rejects unseen
+ok 321 - local cycle rejects unseen
+  ---
+  duration_ms: 7.794671
+  type: 'test'
+  ...
+# Subtest: local cycle rejects redraw
+ok 322 - local cycle rejects redraw
+  ---
+  duration_ms: 3.214735
+  type: 'test'
+  ...
+# Subtest: local cycle rejects missing
+ok 323 - local cycle rejects missing
+  ---
+  duration_ms: 6.31708
+  type: 'test'
+  ...
+# Subtest: local cycle rejects multiple
+ok 324 - local cycle rejects multiple
+  ---
+  duration_ms: 3.283779
+  type: 'test'
+  ...
+# Subtest: local cycle rejects hidden
+ok 325 - local cycle rejects hidden
+  ---
+  duration_ms: 3.089656
+  type: 'test'
+  ...
+# Subtest: local cycle rejects warning
+ok 326 - local cycle rejects warning
+  ---
+  duration_ms: 2.269049
+  type: 'test'
+  ...
+# Subtest: local cycle rejects late
+ok 327 - local cycle rejects late
+  ---
+  duration_ms: 3.425251
+  type: 'test'
+  ...
+# Subtest: local cycle rejects edited
+ok 328 - local cycle rejects edited
+  ---
+  duration_ms: 7.61128
+  type: 'test'
+  ...
+# Subtest: reply controls replaced after reservation block insertion
+ok 329 - reply controls replaced after reservation block insertion
+  ---
+  duration_ms: 5.731678
+  type: 'test'
+  ...
+# Subtest: an unmatched older button cannot suppress a valid pair
+ok 330 - an unmatched older button cannot suppress a valid pair
+  ---
+  duration_ms: 4.360091
+  type: 'test'
+  ...
+# Subtest: existing unpaired button gaining a partner is not a fresh reply
+ok 331 - existing unpaired button gaining a partner is not a fresh reply
+  ---
+  duration_ms: 4.015992
+  type: 'test'
+  ...
+# Subtest: reminder only normal
+ok 332 - reminder only normal
+  ---
+  duration_ms: 5.846191
+  type: 'test'
+  ...
+# Subtest: reminder only missing stop
+ok 333 - reminder only missing stop
+  ---
+  duration_ms: 6.935061
+  type: 'test'
+  ...
+# Subtest: reminder only no send
+ok 334 - reminder only no send
+  ---
+  duration_ms: 5.067136
+  type: 'test'
+  ...
+# Subtest: reminder only hidden
+ok 335 - reminder only hidden
+  ---
+  duration_ms: 2.693459
+  type: 'test'
+  ...
+# Subtest: Brave layout without turn IDs or feedback labels prepares one JSON draft
+ok 336 - Brave layout without turn IDs or feedback labels prepares one JSON draft
+  ---
+  duration_ms: 6.837775
+  type: 'test'
+  ...
+# Subtest: toolbar guard: existing
+ok 337 - toolbar guard: existing
+  ---
+  duration_ms: 2.557945
+  type: 'test'
+  ...
+# Subtest: toolbar guard: no send
+ok 338 - toolbar guard: no send
+  ---
+  duration_ms: 1.967384
+  type: 'test'
+  ...
+# Subtest: toolbar guard: missing busy
+ok 339 - toolbar guard: missing busy
+  ---
+  duration_ms: 3.759295
+  type: 'test'
+  ...
+# Subtest: toolbar guard: running
+ok 340 - toolbar guard: running
+  ---
+  duration_ms: 11.68235
+  type: 'test'
+  ...
+# Subtest: toolbar guard: settling
+ok 341 - toolbar guard: settling
+  ---
+  duration_ms: 9.059403
+  type: 'test'
+  ...
+# Subtest: toolbar guard: earlier row
+ok 342 - toolbar guard: earlier row
+  ---
+  duration_ms: 4.623237
+  type: 'test'
+  ...
+# Subtest: toolbar guard: lost anchor
+ok 343 - toolbar guard: lost anchor
+  ---
+  duration_ms: 1.934265
+  type: 'test'
+  ...
+# Subtest: toolbar guard: different icons
+ok 344 - toolbar guard: different icons
+  ---
+  duration_ms: 2.832529
+  type: 'test'
+  ...
+# Subtest: toolbar guard: duplicate rows
+ok 345 - toolbar guard: duplicate rows
+  ---
+  duration_ms: 3.339523
+  type: 'test'
+  ...
+# Subtest: toolbar guard: draft
+ok 346 - toolbar guard: draft
+  ---
+  duration_ms: 4.975292
+  type: 'test'
+  ...
+# Subtest: toolbar guard: hidden
+ok 347 - toolbar guard: hidden
+  ---
+  duration_ms: 6.895071
+  type: 'test'
+  ...
+# Subtest: toolbar guard: attachment
+ok 348 - toolbar guard: attachment
+  ---
+  duration_ms: 4.567263
+  type: 'test'
+  ...
+# Subtest: toolbar guard: warning
+ok 349 - toolbar guard: warning
+  ---
+  duration_ms: 3.80237
+  type: 'test'
+  ...
+# Subtest: toolbar guard: changed route
+ok 350 - toolbar guard: changed route
+  ---
+  duration_ms: 3.155275
+  type: 'test'
+  ...
+# Subtest: toolbar guard: stop
+ok 351 - toolbar guard: stop
+  ---
+  duration_ms: 3.28536
+  type: 'test'
+  ...
+# Subtest: toolbar guard: late change
+ok 352 - toolbar guard: late change
+  ---
+  duration_ms: 4.859112
+  type: 'test'
+  ...
+# Subtest: Work with ChatGPT contenteditable and trusted Enter, no IDs or labels on buttons
+ok 353 - Work with ChatGPT contenteditable and trusted Enter, no IDs or labels on buttons
+  ---
+  duration_ms: 9.927822
+  type: 'test'
+  ...
+# Subtest: visually empty rich-text line break can arm automatic toolbar detection
+ok 354 - visually empty rich-text line break can arm automatic toolbar detection
+  ---
+  duration_ms: 5.6737
+  type: 'test'
+  ...
+# Subtest: real rich-text space is preserved and diagnosed as a draft
+ok 355 - real rich-text space is preserved and diagnosed as a draft
+  ---
+  duration_ms: 5.246772
+  type: 'test'
+  ...
+# Subtest: real rich-text newline is preserved and diagnosed as a draft
+ok 356 - real rich-text newline is preserved and diagnosed as a draft
+  ---
+  duration_ms: 4.729888
+  type: 'test'
+  ...
+# Subtest: real rich-text tab is preserved and diagnosed as a draft
+ok 357 - real rich-text tab is preserved and diagnosed as a draft
+  ---
+  duration_ms: 3.26481
+  type: 'test'
+  ...
+# Subtest: a textarea containing only a user newline cannot be mistaken for empty rich text
+ok 358 - a textarea containing only a user newline cannot be mistaken for empty rich text
+  ---
+  duration_ms: 8.410318
+  type: 'test'
+  ...
+# Subtest: recent interaction reports typing, then the same toolbar arms after the quiet period
+ok 359 - recent interaction reports typing, then the same toolbar arms after the quiet period
+  ---
+  duration_ms: 10.332195
+  type: 'test'
+  ...
+# Subtest: an attachment with an empty composer reports a draft instead of a missing turn
+ok 360 - an attachment with an empty composer reports a draft instead of a missing turn
+  ---
+  duration_ms: 3.386974
+  type: 'test'
+  ...
+# Subtest: visible generation is reported directly even with a previous completed toolbar
+ok 361 - visible generation is reported directly even with a previous completed toolbar
+  ---
+  duration_ms: 4.883269
+  type: 'test'
+  ...
+# Subtest: a second input still blocks arming despite an identifiable reply toolbar
+ok 362 - a second input still blocks arming despite an identifiable reply toolbar
+  ---
+  duration_ms: 4.149563
+  type: 'test'
+  ...
+1..362
+# tests 362
+# suites 0
+# pass 362
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3394.015085

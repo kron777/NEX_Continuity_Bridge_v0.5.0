@@ -8,15 +8,19 @@ The audited messages agree on their field names, identities and state transition
 
 The earlier mismatch screenshot did not display the version. The subsequent 22:31 SAST screenshot establishes matching popup/page code **0.6.8**, a valid latest five-action toolbar, and no active monitor. An older visible row has an extra control after Share. That supports investigating placement; it does not establish the extra control's accessible name or the exact earlier failed baseline.
 
-## Current v0.6.10 prompt review
+## Current v0.6.11 standing-approval review
 
-The shared core, manifest, popup header and injection guard identify **0.6.10**. The sole behavioural change is the fixed automatic instruction returned by `core.prompt()`: it now uses current user steering, the verified checkpoint and changed evidence, retains an unchanged checkpoint, and requests a per-cycle assessment of prompt usefulness. Its exact text and intended receiving behaviour are documented in [PROMPT_POLICY.md](PROMPT_POLICY.md).
+The shared core, manifest, popup header and injection guard identify **0.6.11**. The changed automatic instruction carries Jon's explicit standing approval for NEX and extension implementation, tests, fixes, installation, integration, commits, pushes, merges, deployment and publication to existing destinations at their current visibility. It removes the old blanket denial of new approval and instructs the receiving conversation not to request routine approval again. The [prompt policy](PROMPT_POLICY.md) records the supersession of older generic no-write language, the exact prompt and the separate handling of specific holds, owner claims and evidence requirements.
 
-The prompt is **964 characters**, within the existing 1,000-character page limit. Preview, clipboard copying and the background fill instruction use that same shared function. No arbitrary reply text is parsed into a new executable prompt, and no additional extension state is introduced. A useful next focus is carried by the receiving conversation's verified checkpoint. Prompt refinement does not count as NEX scientific work or expand existing authority.
+The prompt is **994 characters**, within the existing 1,000-character page limit. Preview, clipboard copying and background filling use the same shared function. No reply-body parser or additional extension state is introduced. The checkpoint retains the next useful focus, while prompt refinement earns no NEX scientific credit.
 
-Background and popup JavaScript are byte-identical to v0.6.9. Content script changes only its injection guard; all other shared-core decision logic is unchanged. Permissions, load order, manual JSON prompts, the 120-second interval, exact-message binding, reservations, one-use authorization, receipts, Stop and recovery remain intact. The release gate additionally rejects old v0.6.9 page code.
+Background and popup JavaScript are byte-identical to v0.6.10. Content changes only its injection guard; shared-core decisions outside the prompt and version are unchanged. Browser permissions, load order, manual JSON, the 120-second interval, exact-message binding, reservations, one-use send authorization, receipts, Stop and recovery remain intact. Those transport checks do not interpret or grant project-development approval. The release gate also rejects stale v0.6.10 page code.
 
-The executed suite passes **362/362**, including **176/176 integrated content/background cases** and **61/61 state cases**, with the new prompt in place. This establishes offline transport compatibility, not improved model behaviour or installed-browser operation. See [the current report](verification/offline-tests.tap) and [verification record](VERIFICATION.md).
+The executed suite passes **363/363**, including **176/176 integrated content/background cases** and **62/62 state cases**, with the revised prompt in place. The existing prompt contract assertion now checks standing approval and its actual scope instead of enforcing the superseded denial. These are offline compatibility and contract results, not evidence of improved model behaviour or installed-browser operation. See [the current report](verification/offline-tests.tap) and [verification record](VERIFICATION.md).
+
+## Retained v0.6.10 prompt review
+
+Version 0.6.10 introduced checkpoint-relative continuation and per-cycle prompt assessment. Its **362/362** passing [test report](verification/v0.6.10-offline-tests.tap) is preserved. Its blanket no-new-permission wording is superseded by Jon's subsequent standing approval recorded in v0.6.11. The delta-based work and anti-duplication guidance are retained.
 
 ## Retained v0.6.9 review
 
@@ -59,7 +63,7 @@ That path explains why the composer remains empty even after the countdown expir
 - A newly completed reply still requires the applicable completion evidence, ordering and settling checks. A temporary visibility, focus, typing or dialog hold is not evidence of a completed reply.
 - Preparing a continuation and sending it remain separate operations. The prepared draft must match exactly, with the same composer and reserved reply, followed by current Send-control verification and one-use authorization.
 - A running response is allowed to finish. Stop, route changes, warnings and uncertain sends retain their existing handling. The interval remains 120 seconds; a ready overdue opportunity may recover without another full interval.
-- The extension reads interface controls and bounded interface warnings, not the assistant reply body, to make these decisions. Governance words in a reply do not cause an extension HOLD. Existing Phase 0 authority continues to be carried by the fixed continuation prompt and applied by the receiving conversation.
+- The extension reads interface controls and bounded interface warnings, not the assistant reply body, to make these decisions. Governance words in a reply do not cause an extension HOLD. The current standing Phase 0 development approval is carried by the fixed continuation prompt and applied by the receiving conversation; interface holds are not approval decisions.
 
 Local toolbar-mode baseline IDs include the arm UUID. A deliberate manual restart therefore creates a new first-continuation opportunity. The consumed-key guarantee must not be described as durable recognition of the same visual reply across a new arm; automatic recovery must preserve the existing arm.
 

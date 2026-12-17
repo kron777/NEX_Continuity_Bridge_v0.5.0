@@ -1,8 +1,37 @@
-# NEX Continuity Bridge v0.6.10 verification
+# NEX Continuity Bridge v0.6.11 verification
 
 Date: 17 December 2026 (South Africa).
 
-## Current change: useful continuation prompts and per-cycle review
+## Current change: standing development approval
+
+Jon explicitly requested complete development, change, approval and publication permissions in NEX continuations to avoid stoppages and circles. The previous 0.6.10 instruction still said that a continuation granted no new permission, approval, publication or live change. This new user amendment is the evidence for changing that wording; it is separate from the earlier reply-detection faults.
+
+Version 0.6.11 carries standing approval to implement, test, fix, install, integrate, commit, push, merge, deploy and publish NEX and extension changes to existing destinations at their current visibility. It directs the receiving conversation not to ask for the same approval again, to resolve routine blockers and to advance other eligible unowned work if one task cannot proceed. The policy explicitly reconciles older generic no-write restrictions with the later user instruction. Specific STOPs, protected reviews, owner assignments and truthful Gate 0 evidence remain separate. The extension conveys the user's authority; it does not invent access or completed evidence.
+
+The current prompt, scope, next action and review criteria are saved in [PROMPT_POLICY.md](PROMPT_POLICY.md). The instruction already applies to this conversation. The installed default requires the updated package and chat refresh. No NEX source, scientific checkpoint or Gate 0 result was changed by this extension maintenance.
+
+## v0.6.11 verification
+
+`node --test --test-reporter=tap tests/*.test.cjs`: **363 passed; 0 failed; 0 skipped**. The [complete executed report](verification/offline-tests.tap) includes **176/176 integrated content/background cases** and **62/62 background-state cases**. Existing simulated sends exercise the revised prompt through successive continuations, Stop, drafts, busy states, identities, warnings, loading, dialogs and uncertain sends. The existing prompt contract assertion now verifies the user's standing approval and scope instead of requiring superseded no-new-permission language. The release gate also rejects stale v0.6.10 page code.
+
+The prompt is **994 characters**, within the existing 1,000-character bound. Documentation matches the exact generated string. Before modification, all 30 files matched the v0.6.10 delivery manifest. The archived v0.6.10 TAP report is byte-identical to that release.
+
+The source comparison confirms that background and popup JavaScript, popup CSS and integrated/content tests remain byte-identical to v0.6.10. Content changes only its injection guard; the manifest and popup header change only version. Shared-core decision logic outside the prompt and version is unchanged. Browser permissions, load order, manual JSON, cadence, one-use send authorization and Stop/recovery retain their contracts. All four JavaScript syntax checks and the whitespace check passed.
+
+The prompt design and final prompt/policy review received independent read-only review with no blocking issue. Intended receiving behaviours are documented for later real-cycle assessment; neither permission wording nor offline transport tests proves improved NEX outcomes. No installed v0.6.11 test is claimed, and the previously locked browser connection was not retried for this wording change.
+
+Current runtime SHA-256 values:
+
+| File | SHA-256 |
+| --- | --- |
+| `background.js` | `464e1041b5e03f10cc9913a06ef6f5250a30d5cba1a770f495b166eea0d639b3` |
+| `content.js` | `6ec6f4f7f4d63921a2720316ad3c12ca4002102ddd9c1c3b066d29bfede1cb60` |
+| `core.js` | `78e65a8a0e91bdfae0bddc9e1caee350cb2eb22837dea6af68d4e7278d6ebb6f` |
+| `popup.js` | `64d77c52aa1481ce93e052ad791c95c443863801f842eb8721a0aa1a5e416a6a` |
+
+## Retained v0.6.10 change: useful continuation prompts and per-cycle review
+
+This historical record describes the previous release. Its generic authority restriction is superseded by the standing user approval recorded above.
 
 Jon requested that every automatic continuation assess how its prompts can become more pertinent and useful alongside the NEX work. The preceding conversation contains repeated turns reporting the same owned follow-through and unchanged blockers. That is the observed reason to refine the prompting instructions; it is not new scientific evidence or proof that the transport failed.
 
@@ -12,7 +41,7 @@ This is a shared-core wording change. The popup preview, clipboard action and ba
 
 ## v0.6.10 verification
 
-`node --test --test-reporter=tap tests/*.test.cjs`: **362 passed; 0 failed; 0 skipped**. The [complete executed report](verification/offline-tests.tap) includes **176/176 integrated content/background cases** and **61/61 background-state cases**. Existing simulated automatic sends use the new shared prompt, including repeated continuations and the existing Stop, draft, busy, identity, warning, loading, dialog and uncertain-send boundaries. The release gate now also rejects stale v0.6.9 page code.
+`node --test --test-reporter=tap tests/*.test.cjs`: **362 passed; 0 failed; 0 skipped**. The [preserved executed report](verification/v0.6.10-offline-tests.tap) includes **176/176 integrated content/background cases** and **61/61 background-state cases**. Existing simulated automatic sends use the new shared prompt, including repeated continuations and the existing Stop, draft, busy, identity, warning, loading, dialog and uncertain-send boundaries. The release gate now also rejects stale v0.6.9 page code.
 
 The prompt is **964 characters** and remains within the page's existing 1,000-character preparation limit. Its documentation matches the generated text exactly. All four runtime JavaScript syntax checks and Git whitespace checks pass. Before modification, all 28 source/package files matched the prior v0.6.9 delivery manifest. The retained v0.6.9 TAP report is byte-identical to that release.
 
@@ -22,7 +51,7 @@ Independent design review supported a checkpoint-relative fixed instruction and 
 
 No installed v0.6.10 test was performed. The last direct browser inspection was blocked by another session owning the target chat; this wording update did not retry that connection. The latest instruction takes effect in this conversation immediately, while the packaged default requires installation and refresh.
 
-Current runtime SHA-256 values:
+Retained v0.6.10 runtime SHA-256 values:
 
 | File | SHA-256 |
 | --- | --- |
@@ -373,17 +402,17 @@ The preserved `NEX_Continuity_Bridge_v0.6.8.zip` has SHA-256 `ff227bbceef7969f2c
 
 The preserved `NEX_Continuity_Bridge_v0.6.9.zip` has SHA-256 `b7c1522a3ab42b6bdf9c73c6ff19ad28a3cb934552350d599ae05cac893baf22`. Its 28 files were pushed at commit `bf2846284c2ebd1f3292c05ab4c79a79aa99fbb3`. Its full report is retained at `verification/v0.6.9-offline-tests.tap`.
 
-The v0.6.10 package contains the source, manifest, popup, prompt policy, tests, protocol audit, this verification record and current and historical test reports. Its manifest, core version, content injection guard and popup header agree on 0.6.10. Earlier ZIP files remain unchanged. The new package checksum is reported alongside the delivered file, so the package need not contain its own recursive checksum.
+The v0.6.11 package contains the source, manifest, popup, prompt policy, tests, protocol audit, this verification record and current and historical test reports. Its manifest, core version, content injection guard and popup header agree on 0.6.11. Earlier ZIP files remain unchanged. The new package checksum is reported alongside the delivered file, so the package need not contain its own recursive checksum.
 
 ## Remaining live check
 
-During an earlier investigation, the connected browser's URL security policy blocked the extensions-management page. The last direct inspection was blocked because another browser session owned the target NEX chat. The last supplied screenshot establishes installed popup/page code v0.6.8 and a valid five-action toolbar while not armed. Subsequent continuation messages do not independently establish their installed source version or the full send/Stop behaviour. No v0.6.10 installation or live send is claimed. The next installed check needs the following observations.
+During an earlier investigation, the connected browser's URL security policy blocked the extensions-management page. The last direct inspection was blocked because another browser session owned the target NEX chat. The last supplied screenshot establishes installed popup/page code v0.6.8 and a valid five-action toolbar while not armed. Subsequent continuation messages do not independently establish their installed source version or the full send/Stop behaviour. No v0.6.11 installation or live send is claimed. The next installed check needs the following observations.
 
-1. Stop an active old monitor, load this candidate and confirm v0.6.10 in the popup. Save unsent work, then refresh the target chat after updating the extension and after any active response finishes. Refreshing loads the updated page script; waiting with an older script does not apply the package.
-2. Review any old extension-created continuation left in the input and remove only that draft before re-arming. In the intended NEX conversation, leave a finished reply, its toolbar and the empty composer visible. Close extra chat panels after saving their contents, and wait 12 seconds after typing. Check input should show page code 0.6.10 and one input, plus action counts/categories. A supported extra after Share is shown as optional. Not tracking a toolbar yet is expected before starting. Confirm that the displayed prompt begins with "Continue one eligible NEX Phase 0 step already authorised" and includes the per-cycle usefulness review.
+1. Stop an active old monitor, load this candidate and confirm v0.6.11 in the popup. Save unsent work, then refresh the target chat after updating the extension and after any active response finishes. Refreshing loads the updated page script; waiting with an older script does not apply the package.
+2. Review any old extension-created continuation left in the input and remove only that draft before re-arming. In the intended NEX conversation, leave a finished reply, its toolbar and the empty composer visible. Close extra chat panels after saving their contents, and wait 12 seconds after typing. Check input should show page code 0.6.11 and one input, plus action counts/categories. A supported extra after Share is shown as optional. Not tracking a toolbar yet is expected before starting. Confirm that the displayed prompt begins with "Continue NEX Phase 0 from the verified checkpoint" and includes standing approval for implementation, Git, deployment and publication, plus the per-cycle usefulness review.
 3. Enable automatic sending and select Start automatic continuation. The popup closes automatically and the chat displays a brief confirmation. Keep that tab visible and focused.
 4. Observe one send at the first eligible two-minute check, its new response and a later single continuation. Confirm at least a second and third continuation after their respective replies finish. If an ordinary dialog appears, sending waits while it is open and resumes after closing when the same tracked reply and empty focused composer pass their normal checks. If a same-document loading signal occurs, Local activity should show its temporary loading state and verified recovery. Record actual times and increasing send counts; do not intentionally reload during this continuity check.
 5. Confirm a busy response is not interrupted, an existing draft is not replaced, and Stop monitor prevents another automatic send. Do not infer these results from the offline counts.
 6. Assess the receiving workflow separately: the next turn should use current instructions and checkpoint evidence, preserve ownership, complete an eligible step or give a proportionate blocker status, and refine the guidance only when an observed need warrants it. Keep this review distinct from transport checks and NEX scientific credit.
 
-Browser suspension, lost focus, navigation and service limits can interrupt the loop. The extension does not bypass approvals, change NEX permissions, wake Codex or grant Gate 0 approval. Popup Stop prevents future work; it cannot retract a click or message already issued.
+Browser suspension, lost focus, navigation and service limits can interrupt the loop. The extension carries the user's standing development approval. It does not bypass browser or account access controls, wake another owner or manufacture Gate 0 evidence or a recorded decision. Popup Stop prevents future work; it cannot retract a click or message already issued.
