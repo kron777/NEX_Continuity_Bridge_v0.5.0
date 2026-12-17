@@ -1,0 +1,313 @@
+TAP version 13
+# Subtest: v0.6.6: same-document loading preserves the running cycle and permits second and third continuations
+not ok 1 - v0.6.6: same-document loading preserves the running cycle and permits second and third continuations
+  ---
+  duration_ms: 50.715038
+  type: 'test'
+  location: '[eval]:17:103'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    true !== false
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: false
+  actual: true
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/0e7c73c30be2/nex-bridge/tests/automatic-content.test.cjs:778:5)
+    async Test.run (node:internal/test_runner/test:1439:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3)
+  ...
+# Subtest: v0.6.6: sample-only loading recovers through a completed same-document sample without a fresh baseline
+not ok 2 - v0.6.6: sample-only loading recovers through a completed same-document sample without a fresh baseline
+  ---
+  duration_ms: 24.143227
+  type: 'test'
+  location: '[eval]:17:103'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    true !== false
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: false
+  actual: true
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/0e7c73c30be2/nex-bridge/tests/automatic-content.test.cjs:803:30)
+    async Test.run (node:internal/test_runner/test:1439:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:1004:7)
+  ...
+# Subtest: v0.6.6: a delayed loading event after the tab is already complete verifies the original document
+not ok 3 - v0.6.6: a delayed loading event after the tab is already complete verifies the original document
+  ---
+  duration_ms: 14.83328
+  type: 'test'
+  location: '[eval]:17:103'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    true !== false
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: false
+  actual: true
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/0e7c73c30be2/nex-bridge/tests/automatic-content.test.cjs:816:31)
+    async Test.run (node:internal/test_runner/test:1439:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:1004:7)
+  ...
+# Subtest: v0.6.6: a genuinely new content document cannot reuse an old toolbar or automatically re-arm
+not ok 4 - v0.6.6: a genuinely new content document cannot reuse an old toolbar or automatically re-arm
+  ---
+  duration_ms: 13.496505
+  type: 'test'
+  location: '[eval]:17:103'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+    
+    + undefined
+    - false
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: false
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/0e7c73c30be2/nex-bridge/tests/automatic-content.test.cjs:826:67)
+    async Test.run (node:internal/test_runner/test:1439:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:1004:7)
+  ...
+# Subtest: v0.6.6: unavailable identity verification fails closed without consuming another reply
+not ok 5 - v0.6.6: unavailable identity verification fails closed without consuming another reply
+  ---
+  duration_ms: 10.89501
+  type: 'test'
+  location: '[eval]:17:103'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+    
+    + null
+    - 'page-unreachable'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'page-unreachable'
+  actual: ~
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/0e7c73c30be2/nex-bridge/tests/automatic-content.test.cjs:844:58)
+    async Test.run (node:internal/test_runner/test:1439:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:1004:7)
+  ...
+# Subtest: v0.6.6: stale version identity verification fails closed without consuming another reply
+not ok 6 - v0.6.6: stale version identity verification fails closed without consuming another reply
+  ---
+  duration_ms: 13.288442
+  type: 'test'
+  location: '[eval]:17:103'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+    
+    + null
+    - 'page-code-mismatch'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'page-code-mismatch'
+  actual: ~
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/0e7c73c30be2/nex-bridge/tests/automatic-content.test.cjs:844:58)
+    async Test.run (node:internal/test_runner/test:1439:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:1004:7)
+  ...
+# Subtest: v0.6.6: a locally disarmed monitor cannot be revived by a same-document completion event
+not ok 7 - v0.6.6: a locally disarmed monitor cannot be revived by a same-document completion event
+  ---
+  duration_ms: 10.189452
+  type: 'test'
+  location: '[eval]:17:103'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+    
+    + null
+    - 'monitor-disarmed'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'monitor-disarmed'
+  actual: ~
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/0e7c73c30be2/nex-bridge/tests/automatic-content.test.cjs:855:58)
+    async Test.run (node:internal/test_runner/test:1439:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:1004:7)
+  ...
+# Subtest: v0.6.6: Stop completes while identity is pending and a late reply cannot restore the monitor
+not ok 8 - v0.6.6: Stop completes while identity is pending and a late reply cannot restore the monitor
+  ---
+  duration_ms: 10.445348
+  type: 'test'
+  location: '[eval]:17:103'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    false !== true
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/0e7c73c30be2/nex-bridge/tests/automatic-content.test.cjs:867:70)
+    async Test.run (node:internal/test_runner/test:1439:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:1004:7)
+  ...
+# Subtest: v0.6.6: a route change during identity verification cannot resume the previous chat
+not ok 9 - v0.6.6: a route change during identity verification cannot resume the previous chat
+  ---
+  duration_ms: 10.46334
+  type: 'test'
+  location: '[eval]:17:103'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    false !== true
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/0e7c73c30be2/nex-bridge/tests/automatic-content.test.cjs:882:70)
+    async Test.run (node:internal/test_runner/test:1439:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:1004:7)
+  ...
+# Subtest: v0.6.6: a newer loading event invalidates the previous identity reply
+not ok 10 - v0.6.6: a newer loading event invalidates the previous identity reply
+  ---
+  duration_ms: 31.276825
+  type: 'test'
+  location: '[eval]:17:103'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    false !== true
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/0e7c73c30be2/nex-bridge/tests/automatic-content.test.cjs:897:70)
+    async Test.run (node:internal/test_runner/test:1439:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:1004:7)
+  ...
+# Subtest: v0.6.6: loading with a prepared unattempted draft preserves uncertainty and its consumed key
+not ok 11 - v0.6.6: loading with a prepared unattempted draft preserves uncertainty and its consumed key
+  ---
+  duration_ms: 8.195368
+  type: 'test'
+  location: '[eval]:17:103'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+    
+    + null
+    - 'loading-during-send'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'loading-during-send'
+  actual: ~
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/0e7c73c30be2/nex-bridge/tests/automatic-content.test.cjs:910:58)
+    async Test.run (node:internal/test_runner/test:1439:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:1004:7)
+  ...
+# Subtest: v0.6.6: loading after send authorization retains the uncertain attempt and never replays it
+not ok 12 - v0.6.6: loading after send authorization retains the uncertain attempt and never replays it
+  ---
+  duration_ms: 8.93379
+  type: 'test'
+  location: '[eval]:17:103'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+    
+    + null
+    - 'loading-during-send'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'loading-during-send'
+  actual: ~
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/0e7c73c30be2/nex-bridge/tests/automatic-content.test.cjs:922:33)
+    async Test.run (node:internal/test_runner/test:1439:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:1004:7)
+  ...
+# Subtest: v0.6.6: replacing the document between identity proof and resume-check remains held
+not ok 13 - v0.6.6: replacing the document between identity proof and resume-check remains held
+  ---
+  duration_ms: 9.848509
+  type: 'test'
+  location: '[eval]:17:103'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    false !== true
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/0e7c73c30be2/nex-bridge/tests/automatic-content.test.cjs:939:5)
+    async Test.run (node:internal/test_runner/test:1439:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:1004:7)
+  ...
+# Subtest: v0.6.6: same-document recovery preserves an unsent user draft
+ok 14 - v0.6.6: same-document recovery preserves an unsent user draft
+  ---
+  duration_ms: 8.470773
+  type: 'test'
+  ...
+1..14
+# tests 14
+# suites 0
+# pass 1
+# fail 13
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 234.536864

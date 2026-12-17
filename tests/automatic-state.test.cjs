@@ -13,8 +13,8 @@ const route='/c/automatic-state',url='https://chatgpt.com'+route;
 function harness(local={},session={}){
   const tab={id:7,active:true,url,status:'complete'};
   const popup={id:'extension',url:'chrome-extension://extension/popup.html'};
-  const hooks={},writes=[],messages=[];
-  let now=0,serial=0,arm,listener,failArea=null;
+  const hooks={},writes=[],messages=[],timeouts=new Map();
+  let now=0,serial=0,arm=session.nex060Tab?.arm,listener,failArea=null,timerSerial=0;
   function area(name,obj){
     return {
       get:async key=>structuredClone({[key]:obj[key]}),
@@ -41,6 +41,16 @@ function harness(local={},session={}){
           if(tab.invalidBaseline)return {ok:true,key:'invalid',doc:'document',version:C.VERSION};
           return {ok:true,key:A,doc:'document',version:C.VERSION};
         }
+        if(message.type==='watch')tab.pageArmed=true;
+        if(message.type==='disarm')tab.pageArmed=false;
+        if(message.type==='identity'){
+          if(tab.identityUnavailable)throw Error('No content listener');
+          const identity={ok:true,version:tab.identityVersion??C.VERSION,path:tab.identityPath??C.targetPath(tab.url),
+            arm:tab.identityArm??arm,doc:tab.identityDoc??'document',armed:tab.pageArmed!==false};
+          identity.ok=identity.armed&&identity.path===message.path&&identity.arm===message.arm&&identity.doc===message.doc;
+          return hooks.identity?hooks.identity(identity,message):identity;
+        }
+        if(message.type==='resume-check')return hooks.resume?hooks.resume(message):{ok:tab.pageArmed!==false&&message.arm===arm&&message.doc==='document'&&message.path===C.targetPath(tab.url)};
         return {ok:true};
       },
       onUpdated:{addListener(fn){hooks.updated=fn;}},
@@ -49,16 +59,21 @@ function harness(local={},session={}){
   };
   const ctx=vm.createContext({
     chrome,URL,Date:class extends Date{static now(){return now;}},
-    crypto:{randomUUID:()=>String(++serial)}
+    crypto:{randomUUID:()=>String(++serial)},
+    setTimeout:(fn,ms)=>{const id=++timerSerial;timeouts.set(id,{fn,due:now+ms});return id;},
+    clearTimeout:id=>timeouts.delete(id)
   });
   ctx.importScripts=file=>vm.runInContext(fs.readFileSync(path.join(__dirname,'..',file),'utf8'),ctx);
   ctx.importScripts('background.js');
   const call=(message,sender=popup)=>new Promise(resolve=>listener(message,sender,resolve));
   const content=(message,sender={})=>call({arm,doc:'document',path:route,...message},
     {id:'extension',tab:{id:7},frameId:0,url,...sender});
+  const settle=async()=>{await new Promise(setImmediate);await new Promise(setImmediate);};
   return {
-    local,session,tab,hooks,writes,messages,call,content,
+    local,session,tab,hooks,writes,messages,call,content,settle,
     time:at=>{now=at;},fail:areaName=>{failArea=areaName;},
+    update:async change=>{hooks.updated(7,change);await settle();},
+    at:async at=>{now=at;for(const [id,t] of [...timeouts])if(t.due<=now){timeouts.delete(id);t.fn();}await settle();},
     arm:(cfg={autoSend:true})=>call({type:'arm',tabId:7,path:route,cfg}),
     get:()=>call({type:'get'}),
     sample:(at,key=A,extra={})=>{now=at;return content({type:'sample',kind:'ready',done:true,key,...extra});},
@@ -381,6 +396,8 @@ for(const change of ['inactive','loading','different-route']){
     if(change==='different-route')h.tab.url=url+'-other';
     assert.notEqual((await h.authorize(f.token)).allowed,true);
     assert.equal((await h.get()).t.paused,true);
+    assert.equal((await h.get()).t.reason,{'inactive':'tab-inactive','loading':'loading-during-send','different-route':'route-changed'}[change]);
+    assert.equal((await h.get()).uncertain,true);
     assert.equal(h.local.nex040History.pending.attempted,false);
   });
 }
@@ -391,4 +408,69 @@ test('draft-only monitor cannot escalate its reservation into an automatic send'
   assert.equal(f.autoSend,false);assert.notEqual((await h.authorize(f.token)).allowed,true);
   await h.receipt(f.token,'sent');
   assert.equal((await h.get()).sentCount,0);assert.equal((await h.get()).uncertain,true);
+});
+
+test('a complete-only event cannot manufacture a loading hold during a reserved send',async()=>{
+  for(const attempted of [false,true]){
+    const h=harness(),f=await reserve(h);
+    if(attempted)await h.authorize(f.token);
+    const before=await h.get();await h.update({status:'complete',url});
+    const after=await h.get();
+    assert.equal(after.t.paused,false);assert.equal(after.t.kind,before.t.kind);
+    assert.equal(after.uncertain,true);assert.equal(h.local.nex040History.pending.attempted,attempted);
+    assert.equal(h.messages.some(message=>message.type==='identity'||message.type==='resume-check'),false);
+    if(!attempted)assert.equal((await h.authorize(f.token)).allowed,true);
+    assert.equal((await h.receipt(f.token)).armed,true);
+  }
+});
+
+for(const [kind,reason] of [['changed','page-unloaded'],['stopped','stop']])
+test(kind+' during loading remains terminal with its exact reason',async()=>{
+  const h=harness();await h.arm();h.tab.status='loading';await h.update({status:'loading'});
+  const result=await h.sample(120000,null,{kind,reason,done:false});
+  assert.equal(result.armed,false);
+  const state=await h.get();assert.equal(state.t.paused,true);assert.equal(state.t.kind,kind);assert.equal(state.t.reason,reason);
+  h.tab.status='complete';await h.update({status:'complete'});
+  assert.equal((await h.get()).t.paused,true);
+  assert.equal(h.messages.some(message=>message.type==='resume-check'),false);
+});
+
+test('a missing identity reply times out without reserving or clearing the saved checkpoint',async()=>{
+  const h=harness();await h.arm();const before=(await h.get()).t;
+  h.hooks.identity=()=>new Promise(()=>{});
+  h.time(120000);h.tab.status='loading';await h.update({status:'loading'});
+  h.tab.status='complete';await h.update({status:'complete'});
+  assert.equal((await h.get()).t.paused,false);
+  await h.at(121999);assert.equal((await h.get()).t.paused,false);
+  await h.at(122000);
+  const state=await h.get();
+  assert.equal(state.t.paused,true);assert.equal(state.t.reason,'page-unreachable');
+  assert.equal(state.t.arm,before.arm);assert.equal(state.t.doc,before.doc);assert.equal(state.t.nextDue,before.nextDue);
+  assert.deepEqual(h.local.nex040History.keys,[]);assert.equal(state.uncertain,false);
+  assert.equal(h.messages.some(message=>message.type==='resume-check'),false);
+});
+
+test('a worker restart recovers persisted loading through a new same-document proof, without baseline reset',async()=>{
+  const h=harness(),first=await reserve(h);await h.authorize(first.token);await h.receipt(first.token);
+  let release;
+  h.hooks.identity=reply=>new Promise(resolve=>{release=()=>resolve(reply);});
+  h.time(240000);h.tab.status='loading';await h.update({status:'loading'});
+  h.tab.status='complete';await h.update({status:'complete'});
+  const saved=(await h.get()).t;assert.equal(saved.loading,true);assert.equal(typeof release,'function');
+  // Only storage and the already-armed content document survive this worker.
+  const restarted=harness(h.local,h.session);
+  const held=await restarted.sample(240001,B);
+  assert.equal(held.armed,true);assert.equal(held.fill,undefined);assert.equal(held.nextDue,saved.nextDue);
+  await restarted.settle();
+  const recovered=(await restarted.get()).t;
+  assert.equal(recovered.loading,false);assert.equal(recovered.paused,false);
+  for(const key of ['arm','doc','baseline','nextDue','kickoff'])assert.equal(recovered[key],saved[key]);
+  assert.equal(restarted.messages.some(message=>message.type==='baseline'||message.type==='watch'),false);
+  assert.equal(restarted.messages.filter(message=>message.type==='identity').length,1);
+  assert.equal(restarted.messages.filter(message=>message.type==='resume-check').length,1);
+  const next=await restarted.sample(240002,B);assert.ok(next.fill);
+  await restarted.authorize(next.fill.token);await restarted.receipt(next.fill.token);
+  release();await h.settle();
+  assert.equal((await restarted.get()).sentCount,2);assert.deepEqual(h.local.nex040History.keys,[B,A]);
+  assert.equal(h.messages.some(message=>message.type==='resume-check'),false);
 });

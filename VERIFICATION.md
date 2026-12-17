@@ -1,14 +1,63 @@
-# NEX Continuity Bridge v0.6.5 verification
+# NEX Continuity Bridge v0.6.6 verification
 
 Date: 17 December 2026 (South Africa).
 
-## Latest installed report
+## Latest installed report: one send, then a permanent connection hold
+
+The installed popup identifies **v0.6.5**, **PAUSED**, **Tab changed or reloaded**, and **1 sent · 1 prepared**. Local activity on 17 December 2026 (South Africa time) records:
+
+| Time | Observed entry |
+| --- | --- |
+| 20:00:34 | Send authorised · final checks |
+| 20:00:34 | Continuation sent · response started |
+| 20:02:34 | +120.6 s · Reply in progress |
+| 20:04:35 | +121.0 s · Reply in progress |
+| 20:06:34 | Tab changed or reloaded |
+
+The first send and subsequent permanent pause are established. The old label combined several triggers: a loading tab event, a scheduled sample observing loading, a page unload, a changed route, and a changed tab during final send authorization. The screenshot does not prove a manual refresh or identify which trigger occurred on the installed browser.
+
+## Current correction: preserve a verified existing document through loading
+
+The exact v0.6.5 scripts reproduce the reported sequence in the browser simulation when a loading event is delivered while the original content document and conversation remain unchanged. They also pause permanently when an authenticated sample from that document observes the same-route tab temporarily loading. Later completion does not restore either case. Query or fragment URL changes without a loading signal are controls and do not reproduce the pause.
+
+Version 0.6.6 treats same-route loading as a temporary no-send state. It retains the original arm, document identity, reply cycle, consumed keys and due time. After loading completes, a read-only top-frame handshake must match the original still-armed page, conversation and code version. Only then may the same monitor resume normal guarded checks. It does not call the baseline or arm functions during recovery.
+
+Identity verification runs outside the serialized storage queue. Its result must still match the current saved monitor and loading attempt. A later Stop, navigation, page replacement or pending uncertain action cannot be undone by a delayed reply. Loading blocks new reservations; final send authorization remains conservative once a reply has already been reserved.
+
+A genuine page unload or replacement remains a hold with a specific reason. This is necessary in toolbar-only mode: its reply keys are tied to the original arm and observed cycle. A new arm could otherwise give an already consumed toolbar a new key. The correction does not infer a fresh reply from reloaded controls or silently replay an uncertain send.
+
+Chrome documents tab loading status separately from content-script messaging in the [Tabs API](https://developer.chrome.com/docs/extensions/reference/api/tabs/). The extension uses its existing document token to verify page continuity; no new permission or conversation-text collection is introduced.
+
+## v0.6.6 verification
+
+`node --test --test-reporter=tap tests/*.test.cjs`: **286 tests passed; 0 failed; 0 skipped**. The [full executed TAP report](verification/offline-tests.tap) is included. The combined browser simulation passes **109/109** and background state suite **52/52**. All four runtime JavaScript files pass syntax checks; all 24 popup references, version consistency, unchanged permissions and Git whitespace checks pass.
+
+The five added state cases cover complete-only events during both pending-send states, terminal unload and Stop reports during loading, a bounded identity timeout, and worker restart with persisted loading state. Existing authorization cases also assert distinct inactive/loading/route reasons and retained uncertainty.
+
+The 14 added combined background/content lifecycle cases pass with the current runtime. The main positive test preserves the original monitor, document, baseline, deadline and running cycle across loading, then confirms the second and third automatic continuations. The sample-only and delayed-event cases also resume without another baseline or watch action.
+
+Negative cases retain a genuine replacement-document hold, stale or absent page-code evidence, local disarm, Stop during a delayed identity reply, changed routes, superseded loading attempts, pending and attempted sends, a document replacement between verification and wake, and existing user draft text.
+
+The same 14 cases were run against the untouched v0.6.5 archive by substituting its exact core, background and content scripts in Node memory. The result is **1 pass and 13 expected failures**, preserved in the [comparison report](verification/v0.6.5-loading-regressions.tap). The first three failures show the lost continuation across loading. Other failures concern missing recovery protocol or new diagnostic assertions; they are not evidence of 13 separate installed defects. The archived version already blocked conservatively in several negative cases.
+
+Independent source review checked the document identity, Stop, pending-action, deadline and background-restart boundaries. All these checks use source-backed simulation or review. The installed-browser outcome remains unverified.
+
+The runtime bytes did not change during the final suite. The independent review and final execution used these SHA-256 values:
+
+| File | SHA-256 |
+| --- | --- |
+| `background.js` | `4d4193ccac9e7e3ab9b8b6acb53c6d45605b1ae9c18e66d21aade7ab525486a8` |
+| `content.js` | `cfba298865fd2928fe967fd2b6661b825c361932b3e7a8120f0dff5a94247cb7` |
+| `core.js` | `41002d2ef63e88820270aafbbde6bd18916f0a324fd31ccd07de53b6f920a8b3` |
+
+
+## Retained installed v0.6.4 report
 
 After v0.6.4 was installed, a continuation prompt reached the conversation and the user reported that it appeared to be working. The later screenshot shows **v0.6.4, AUTO · REPLY TOOLBAR, 12 checks, 1 sent, 1 drafts**, an empty composer, a completed response and **Chat has no focus · close this popup and click the conversation**. The user reports that the next continuation did not populate the empty input.
 
 The record supports one successful continuation and a subsequent stall. The old draft counter is cumulative and includes the sent prompt; it does not prove that an unsent draft remains. The screenshot does not establish that every earlier check was focus-blocked or identify any separate reply-tracking failure. Live consecutive sends and Stop with v0.6.5 remain unverified.
 
-## Current correction: an overdue continuation did not resume
+## Retained v0.6.5 correction: an overdue continuation did not resume
 
 The actual v0.6.4 scripts reproduce the screenshot's **12 checks / 1 sent / empty input** state when focus is absent at the scheduled checks. A blocked check updates `last`; both the content timer and background eligibility gate then wait another 120 seconds. Returning focus updates observation but does not request a sample. Even a forced verified-ready sample one millisecond later is refused for another 119,999 milliseconds. The reply itself can still be valid, so this timing defect is independent of reply detection.
 
@@ -25,7 +74,7 @@ The popup now distinguishes **Continuation due · resumes when ready** from a fu
 
 ## v0.6.5 verification
 
-`node --test --test-reporter=tap tests/*.test.cjs`: **266 tests passed; 0 failed; 0 skipped**. The [full executed TAP report](verification/offline-tests.tap) is included in the repository and v0.6.5 package. All four JavaScript files pass syntax checks; popup element references, release-version consistency and Git whitespace checks pass.
+`node --test --test-reporter=tap tests/*.test.cjs`: **266 tests passed; 0 failed; 0 skipped**. The [preserved full TAP report](verification/v0.6.5-offline-tests.tap) is included in the repository and unchanged v0.6.5 package. All four JavaScript files pass syntax checks; popup element references, release-version consistency and Git whitespace checks pass.
 
 The combined background/content suite passes **95/95**, including all 80 prior cases and 15 new cases. The new scenarios cover overdue focus recovery, the exact twelve-check history, completion after a running check, return from a hidden tab, repeatedly extended typing quiet periods, distinct intervening generations and a completed reply surviving an input redraw. Negative cases retain draft text and consumed keys, reject ambiguous or replaced reply controls and a different composer, prevent early sends, and stop a wake or final click when Stop or lost focus intervenes.
 
@@ -147,16 +196,18 @@ Independent source review checked the frozen binding, current Send acquisition, 
 
 The preserved `NEX_Continuity_Bridge_v0.6.4.zip` has SHA-256 `524915d12bea95154b89774deb1157f4abce39ac70b445d56401a0d627375464`. Its original source was pushed at commit `dcea5973f15cd4501c2b2e80ce33b1cac4de308e`. The subsequent documentation commit `9479b39a5ad8cd98266978aaa724cdb28a2a9ca2` recorded the initial user report and added that archive's unchanged TAP output while retaining all runtime bytes. The report is now preserved at `verification/v0.6.4-offline-tests.tap`.
 
-The v0.6.5 package contains the corrected source, manifest, popup, tests, this verification record and the current and historical test reports. Its manifest, core version, content injection guard and popup header agree on 0.6.5. The old v0.6.4 ZIP remains unchanged. The new package checksum is reported alongside the delivered file, so the package need not contain its own recursive checksum.
+The preserved `NEX_Continuity_Bridge_v0.6.5.zip` has SHA-256 `0fa37132c807c533e959a87eb0f7f62cf1b5f652ce24bb9a3a17dafbe12a9177`. Its 19 files were pushed at commit `fd0ab46ac4672bd3588fceb315ea784ecb92b9cb`. Its original full test report is now retained at `verification/v0.6.5-offline-tests.tap`.
+
+The v0.6.6 package contains the corrected source, manifest, popup, tests, this verification record and current and historical test reports. Its manifest, core version, content injection guard and popup header agree on 0.6.6. Both older ZIP files remain unchanged. The new package checksum is reported alongside the delivered file, so the package need not contain its own recursive checksum.
 
 ## Remaining live check
 
-During the earlier investigation, the connected browser's URL security policy blocked the extensions-management page. In this correction's live attempt, Brave was reachable but the target NEX chat was owned by another browser session, so the connection could not inspect or operate that tab. No v0.6.5 installation or live send is claimed. The next installed check needs the following observations.
+During the earlier investigation, the connected browser's URL security policy blocked the extensions-management page. In this correction's live attempt, Brave was reachable but the target NEX chat was owned by another browser session, so the connection could not inspect or operate that tab. No v0.6.6 installation or live send is claimed. The next installed check needs the following observations.
 
-1. Stop the old monitor, load this candidate and confirm v0.6.5 in the popup. Save unsent work, then refresh the target chat after updating the extension and after any active response finishes.
-2. Review any old extension-created continuation left in the input and remove only that draft before re-arming. In the intended NEX conversation, leave a finished reply, its toolbar and the empty composer visible. Close extra chat panels, including a diagnostic Question card after saving its contents, and wait 12 seconds after typing. Check input should show page code 0.6.5 and one input.
+1. Stop the old monitor, load this candidate and confirm v0.6.6 in the popup. Save unsent work, then refresh the target chat after updating the extension and after any active response finishes.
+2. Review any old extension-created continuation left in the input and remove only that draft before re-arming. In the intended NEX conversation, leave a finished reply, its toolbar and the empty composer visible. Close extra chat panels, including a diagnostic Question card after saving its contents, and wait 12 seconds after typing. Check input should show page code 0.6.6 and one input.
 3. Enable automatic sending and select Start automatic continuation. The popup closes automatically and the chat displays a brief confirmation. Keep that tab visible and focused.
-4. Observe one send at the first eligible two-minute check, its new response and a later single continuation. If a due check is held while the popup is open, close it and return focus to the ready chat. Confirm that the overdue continuation resumes after any remaining quiet and settling periods, then confirm actual times and increasing send counts in Local activity.
+4. Observe one send at the first eligible two-minute check, its new response and a later single continuation. Confirm at least a second and third continuation after their respective replies finish. If a same-document loading signal occurs, Local activity should show its temporary loading state and verified recovery rather than a permanent generic changed hold. Record actual times and increasing send counts; do not intentionally reload during this continuity check.
 5. Confirm a busy response is not interrupted, an existing draft is not replaced, and Stop monitor prevents another automatic send. Do not infer these results from the offline counts.
 
 Browser suspension, lost focus, navigation and service limits can interrupt the loop. The extension does not bypass approvals, change NEX permissions, wake Codex or grant Gate 0 approval. Popup Stop prevents future work; it cannot retract a click or message already issued.

@@ -9,9 +9,9 @@ const read=p=>fs.readFileSync(path.join(__dirname,'..',p),'utf8');
 // transport are simulated; no NEX source or live chat is accessed by these tests.
 async function browser(mode='native',actionCount=6,edgeShapes=null){
   const m={now:0,mode,busy:false,done:true,reply:'assistant-000',hidden:false,focus:true,
-    clicks:0,clickedControls:[],blockedSend:false,noReceipt:false,attachment:false,dual:false,warning:'',role:'assistant'};
+    clicks:0,clickedControls:[],tabMessages:[],blockedSend:false,noReceipt:false,attachment:false,dual:false,warning:'',role:'assistant'};
   const route='/c/automatic-test',url='https://chatgpt.com'+route;
-  const location={href:url},events={},windowEvents={},listeners=new Map(),windowListeners=new Map(),observers=new Set(),timers=new Map(),local={},session={};
+  const location={href:url},events={},windowEvents={},tabEvents={},listeners=new Map(),windowListeners=new Map(),observers=new Set(),timers=new Map(),local={},session={};
   let sequence=0,backgroundListener,contentListener;
   const base={isConnected:true,getClientRects:()=>[1],closest:()=>null,getAttribute:()=>null,
     matches:()=>false,querySelectorAll:()=>[],querySelector:()=>null};
@@ -136,7 +136,7 @@ async function browser(mode='native',actionCount=6,edgeShapes=null){
   const mutate=()=>{if(!batching)for(const ob of [...observers])if(ob.active)ob.fn();};
   const batch=fn=>{batching=true;try{fn();}finally{batching=false;mutate();}};
   class Observer{constructor(fn){this.fn=fn;}observe(){this.active=true;observers.add(this);}disconnect(){this.active=false;observers.delete(this);}}
-  const setTimer=(fn,delay)=>{const id=++sequence;timers.set(id,{fn,due:m.now+delay});return id;};
+  const setTimer=(fn,delay,owner='content')=>{const id=++sequence;timers.set(id,{fn,due:m.now+delay,owner});return id;};
   const clearTimer=id=>timers.delete(id);
   const area=obj=>({get:async key=>structuredClone({[key]:obj[key]}),set:async value=>Object.assign(obj,structuredClone(value))});
   const tab={id:7,active:true,status:'complete',url};
@@ -144,9 +144,12 @@ async function browser(mode='native',actionCount=6,edgeShapes=null){
   const bgChrome={storage:{local:area(local),session:area(session)},
     runtime:{id:'extension',getURL:p=>'chrome-extension://extension/'+p,onMessage:{addListener:fn=>backgroundListener=fn}},
     action:{async setBadgeText(){},async setBadgeBackgroundColor(){}},notifications:{async create(){}},
-    tabs:{get:async()=>({...tab,url:location.href}),sendMessage:async(id,message)=>contentCall(message),
-      onUpdated:{addListener(){}},onRemoved:{addListener(){}}}};
-  const bg=vm.createContext({chrome:bgChrome,URL,Date:class extends Date{static now(){return m.now;}},crypto:webcrypto});
+    tabs:{get:async()=>({...tab,url:location.href}),sendMessage:async(id,message)=>{
+      m.tabMessages.push(structuredClone(message));
+      return m.onTabMessage?m.onTabMessage(message,()=>contentCall(message)):contentCall(message);
+    },onUpdated:{addListener(fn){tabEvents.updated=fn;}},onRemoved:{addListener(fn){tabEvents.removed=fn;}}}};
+  const bg=vm.createContext({chrome:bgChrome,URL,Date:class extends Date{static now(){return m.now;}},crypto:webcrypto,
+    setTimeout:(fn,delay)=>setTimer(fn,delay,'background'),clearTimeout:clearTimer});
   bg.importScripts=file=>vm.runInContext(read(file),bg);bg.importScripts('background.js');
   const bgCall=(message,sender=ui)=>new Promise(resolve=>backgroundListener(message,sender,resolve));
   const contentCall=message=>new Promise(resolve=>contentListener(message,{id:'extension'},resolve));
@@ -159,16 +162,29 @@ async function browser(mode='native',actionCount=6,edgeShapes=null){
     a.equal(algorithm,'SHA-256');const b=createHash('sha256').update(bytes).digest();
     return b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength);
   }}};
-  const content=vm.createContext({document,location,chrome:contentChrome,URL,crypto,TextEncoder,
-    Date:{now:()=>m.now},MutationObserver:Observer,HTMLTextAreaElement:TextArea,
-    InputEvent:class{constructor(type){this.type=type;}},getComputedStyle:()=>({}),
-    window:{addEventListener:addWindowListener,innerHeight:1000,getSelection:()=>({removeAllRanges(){},addRange(){}})},setTimeout:setTimer,clearTimeout:clearTimer});
-  for(const file of ['core.js','content.js'])vm.runInContext(read(file),content);
+  const mountContent=()=>{
+    const content=vm.createContext({document,location,chrome:contentChrome,URL,crypto,TextEncoder,
+      Date:{now:()=>m.now},MutationObserver:Observer,HTMLTextAreaElement:TextArea,
+      InputEvent:class{constructor(type){this.type=type;}},getComputedStyle:()=>({}),
+      window:{addEventListener:addWindowListener,innerHeight:1000,getSelection:()=>({removeAllRanges(){},addRange(){}})},setTimeout:setTimer,clearTimeout:clearTimer});
+    for(const file of ['core.js','content.js'])vm.runInContext(read(file),content);
+  };
+  mountContent();
   const settle=async()=>{await new Promise(setImmediate);await new Promise(setImmediate);};
   const at=async time=>{
     m.now=time;
     for(const [id,t] of [...timers])if(t.due<=time){timers.delete(id);t.fn();}
     await settle();
+  };
+  const advance=async time=>{
+    let turns=0;
+    while(true){
+      const due=Math.min(...[...timers.values()].map(timer=>timer.due));
+      if(due>time)break;
+      if(++turns>500)throw Error('Unexpected repeated timer wake');
+      await at(Math.max(m.now,due));
+    }
+    await at(time);
   };
   const arm=async(autoSend=true)=>bgCall({type:'arm',tabId:7,path:route,cfg:{autoSend}});
   const finish=(count=actionCount)=>{m.busy=false;m.done=true;m.reply='assistant-'+(++sequence);if(mode==='local')addPair();if(mode==='toolbar')addRow(450+sequence,count);mutate();};
@@ -206,6 +222,20 @@ async function browser(mode='native',actionCount=6,edgeShapes=null){
     m.focus=focused;
     windowEvents[focused?'focus':'blur']?.({type:focused?'focus':'blur'});
   };
+  const tabUpdate=(change,{apply=true}={})=>{
+    if(apply){Object.assign(tab,change);if(change.url)location.href=change.url;}
+    tabEvents.updated?.(tab.id,change,{...tab,url:location.href});
+  };
+  const replaceDocument=()=>{
+    // A new content world has no old arm/cycle even if the server restores the
+    // same visible reply. Background state and durable consumed keys survive.
+    observers.clear();listeners.clear();windowListeners.clear();
+    for(const name of Object.keys(events))delete events[name];
+    for(const name of Object.keys(windowEvents))delete windowEvents[name];
+    for(const [id,timer] of timers)if(timer.owner==='content')timers.delete(id);
+    remountComposer();for(let i=0;i<toolbarRows.length;i++)remountToolbar(i);
+    document.activeElement=null;mountContent();
+  };
   const humanClick=async control=>{
     document.activeElement=control;
     events.pointerdown?.({type:'pointerdown',button:0,target:control,isTrusted:true});
@@ -223,8 +253,9 @@ async function browser(mode='native',actionCount=6,edgeShapes=null){
     else startGeneration();
     await settle();
   };
-  return {m,get editor(){return editor;},get send(){return send;},location,tab,events,at,arm,finish,settle,mutate,batch,local,document,toolbarRows,composerStop,
-    setPlayback,audioControl,humanClick,humanSend,startGeneration,appendToolbar,remountComposer,remountToolbar,remountToolbarButton,remountSend,setEditorBox,placeToolbar,visibility,focus,foreignControl:element('BUTTON',{'aria-label':'Search chats'}),
+  return {m,get editor(){return editor;},get send(){return send;},location,tab,events,at,advance,arm,finish,settle,mutate,batch,local,document,toolbarRows,composerStop,
+    setPlayback,audioControl,humanClick,humanSend,startGeneration,appendToolbar,remountComposer,remountToolbar,remountToolbarButton,remountSend,setEditorBox,placeToolbar,visibility,focus,tabUpdate,replaceDocument,
+    pagehide:()=>windowEvents.pagehide?.({type:'pagehide',persisted:false}),contentRequest:contentCall,foreignControl:element('BUTTON',{'aria-label':'Search chats'}),
     get:()=>bgCall({type:'get'}),stop:()=>bgCall({type:'stop'}),expire:async()=>at(m.now+15000)};
 }
 
@@ -736,4 +767,184 @@ for(const [name,change,reason] of [
   a.deepEqual([...h.local.nex040History.keys],[initial]);
   await h.at(360000);
   a.equal(h.m.clicks,0);a.deepEqual([...h.local.nex040History.keys],[initial]);
+});
+
+test('v0.6.6: same-document loading preserves the running cycle and permits second and third continuations',async()=>{
+  const h=await browser('toolbar');await h.arm();await h.at(120000);
+  await h.at(240000);await h.at(360000);
+  const saved=(await h.get()).t,keys=[...h.local.nex040History.keys];
+  h.m.now=480000;h.tabUpdate({status:'loading'});await h.settle();
+  const loading=await h.get();
+  a.equal(loading.t.paused,false);a.equal(loading.t.loading,true);
+  for(const field of ['arm','doc','baseline','nextDue','kickoff'])a.equal(loading.t[field],saved[field],field);
+  a.deepEqual([...h.local.nex040History.keys],keys);a.equal(loading.sentCount,1);
+  await h.at(480000);a.equal(h.m.clicks,1,'loading cannot permit another send');
+  h.m.now=490000;h.tabUpdate({status:'complete'});await h.settle();
+  const resumed=await h.get();
+  a.equal(resumed.t.paused,false);a.ok(!resumed.t.loading);
+  for(const field of ['arm','doc','baseline','nextDue','kickoff'])a.equal(resumed.t[field],saved[field],field);
+  a.equal(h.m.clicks,1,'identity verification cannot interrupt the running reply');
+  h.m.now=500000;h.finish();await h.advance(515000);a.equal(h.m.clicks,2);
+  const second=(await h.get()).t;
+  h.m.now=520000;h.finish();await h.advance(second.nextDue-1);a.equal(h.m.clicks,2);
+  await h.advance(second.nextDue);a.equal(h.m.clicks,3);a.equal((await h.get()).sentCount,3);
+  a.equal(new Set(h.local.nex040History.keys).size,3);
+  a.ok(h.local.nex040History.keys.includes(keys[0]));
+  a.equal(h.m.tabMessages.filter(message=>message.type==='baseline').length,1);
+  a.equal(h.m.tabMessages.filter(message=>message.type==='watch').length,1);
+  a.ok(h.m.tabMessages.some(message=>message.type==='identity'&&message.doc===saved.doc&&message.arm===saved.arm));
+  a.ok(h.m.tabMessages.some(message=>message.type==='resume-check'&&message.nextDue===saved.nextDue));
+});
+
+test('v0.6.6: sample-only loading recovers through a completed same-document sample without a fresh baseline',async()=>{
+  const h=await browser('toolbar');await h.arm();await h.at(120000);
+  h.m.now=130000;h.finish();const saved=(await h.get()).t;
+  h.tab.status='loading';await h.at(240000);
+  const held=await h.get();a.equal(held.t.paused,false);a.equal(held.t.loading,true);
+  a.equal(held.t.arm,saved.arm);a.equal(held.t.doc,saved.doc);a.equal(held.t.nextDue,saved.nextDue);
+  a.equal(h.m.clicks,1);
+  h.tab.status='complete';h.m.now=250000;h.focus(true);await h.advance(265000);
+  a.equal(h.m.clicks,2);a.equal((await h.get()).sentCount,2);
+  a.equal(h.m.tabMessages.filter(message=>message.type==='baseline').length,1);
+});
+
+test('v0.6.6: a delayed loading event after the tab is already complete verifies the original document',async()=>{
+  const h=await browser('toolbar');await h.arm();await h.at(120000);await h.at(240000);
+  const saved=(await h.get()).t;
+  h.m.now=250000;h.finish();h.tabUpdate({status:'loading'},{apply:false});await h.settle();
+  a.equal(h.tab.status,'complete');
+  const state=await h.get();a.equal(state.t.paused,false);a.equal(state.t.doc,saved.doc);a.equal(state.t.arm,saved.arm);
+  await h.advance(265000);a.equal(h.m.clicks,2);a.equal((await h.get()).sentCount,2);
+});
+
+test('v0.6.6: a genuinely new content document cannot reuse an old toolbar or automatically re-arm',async()=>{
+  const h=await browser('toolbar');await h.arm();await h.at(120000);
+  const saved=(await h.get()).t;
+  h.m.now=130000;h.tabUpdate({status:'loading'});await h.settle();
+  h.replaceDocument();h.m.busy=false;h.m.done=true;h.mutate();
+  const identity=await h.contentRequest({type:'identity',path:saved.path,arm:saved.arm,doc:saved.doc});
+  a.notEqual(identity.doc,saved.doc);a.equal(identity.ok,false);a.equal(identity.armed,false);
+  h.m.now=140000;h.tabUpdate({status:'complete'});await h.settle();
+  const held=await h.get();a.equal(held.t.paused,true);a.equal(held.t.reason,'document-replaced');
+  await h.advance(360000);a.equal(h.m.clicks,1);a.equal(h.local.nex040History.keys.length,1);
+  a.equal(h.m.tabMessages.filter(message=>message.type==='baseline').length,1);
+  a.equal(h.m.tabMessages.filter(message=>message.type==='watch').length,1);
+});
+
+for(const [fault,reason] of [['unavailable','page-unreachable'],['stale version','page-code-mismatch']])
+test('v0.6.6: '+fault+' identity verification fails closed without consuming another reply',async()=>{
+  const h=await browser('toolbar');await h.arm();await h.at(120000);
+  h.m.now=130000;h.tabUpdate({status:'loading'});await h.settle();
+  h.m.onTabMessage=async(message,forward)=>{
+    if(message.type!=='identity')return forward();
+    if(fault==='unavailable')throw Error('Content receiver unavailable');
+    return {...await forward(),version:'0.0.0'};
+  };
+  h.m.now=140000;h.tabUpdate({status:'complete'});await h.settle();
+  const held=await h.get();a.equal(held.t.paused,true);a.equal(held.t.reason,reason);
+  h.m.now=150000;h.finish();await h.advance(360000);
+  a.equal(h.m.clicks,1);a.equal(h.local.nex040History.keys.length,1);
+  a.equal(h.m.tabMessages.filter(message=>message.type==='baseline').length,1);
+});
+
+test('v0.6.6: a locally disarmed monitor cannot be revived by a same-document completion event',async()=>{
+  const h=await browser('toolbar');await h.arm();await h.at(120000);const saved=(await h.get()).t;
+  h.m.now=130000;h.tabUpdate({status:'loading'});await h.settle();
+  await h.contentRequest({type:'disarm',arm:saved.arm});
+  h.m.now=140000;h.tabUpdate({status:'complete'});await h.settle();
+  const held=await h.get();a.equal(held.t.paused,true);a.equal(held.t.reason,'monitor-disarmed');
+  h.m.now=150000;h.finish();await h.advance(360000);a.equal(h.m.clicks,1);
+});
+
+test('v0.6.6: Stop completes while identity is pending and a late reply cannot restore the monitor',{timeout:2000},async()=>{
+  const h=await browser('toolbar');await h.arm();await h.at(120000);
+  h.m.now=130000;h.tabUpdate({status:'loading'});await h.settle();
+  let release,entered=false;const waiting=new Promise(resolve=>{release=resolve;});
+  h.m.onTabMessage=async(message,forward)=>{
+    if(message.type==='identity'){entered=true;await waiting;}
+    return forward();
+  };
+  h.m.now=140000;h.tabUpdate({status:'complete'});await h.settle();a.equal(entered,true);
+  a.equal((await h.get()).t.loading,true,'status reads remain available during the identity request');
+  a.equal((await h.stop()).ok,true);a.equal((await h.get()).t,null);
+  release();await h.settle();h.m.now=150000;h.finish();await h.advance(360000);
+  a.equal((await h.get()).t,null);a.equal(h.m.clicks,1);a.equal(h.local.nex040History.keys.length,1);
+});
+
+test('v0.6.6: a route change during identity verification cannot resume the previous chat',{timeout:2000},async()=>{
+  const h=await browser('toolbar');await h.arm();await h.at(120000);
+  h.m.now=130000;h.tabUpdate({status:'loading'});await h.settle();
+  let release,entered=false;const waiting=new Promise(resolve=>{release=resolve;});
+  h.m.onTabMessage=async(message,forward)=>{
+    if(message.type==='identity'){entered=true;await waiting;}
+    return forward();
+  };
+  h.m.now=140000;h.tabUpdate({status:'complete'});await h.settle();a.equal(entered,true);
+  h.tabUpdate({url:'https://chatgpt.com/c/different-conversation'});await h.settle();
+  a.equal((await h.get()).t.reason,'route-changed');
+  release();await h.settle();await h.advance(360000);
+  a.equal((await h.get()).t.paused,true);a.equal(h.m.clicks,1);a.equal(h.local.nex040History.keys.length,1);
+});
+
+test('v0.6.6: a newer loading event invalidates the previous identity reply',{timeout:2000},async()=>{
+  const h=await browser('toolbar');await h.arm();await h.at(120000);
+  h.m.now=130000;h.tabUpdate({status:'loading'});await h.settle();
+  let release,entered=false;const waiting=new Promise(resolve=>{release=resolve;});
+  h.m.onTabMessage=async(message,forward)=>{
+    if(message.type==='identity'&&!entered){entered=true;const old=await forward();await waiting;return old;}
+    return forward();
+  };
+  h.m.now=140000;h.tabUpdate({status:'complete'});await h.settle();a.equal(entered,true);
+  h.m.now=140001;h.tabUpdate({status:'loading'});await h.settle();release();await h.settle();
+  const held=await h.get();a.equal(held.t.paused,false);a.equal(held.t.loading,true);
+  a.equal(h.m.tabMessages.filter(message=>message.type==='resume-check').length,0);
+  h.m.now=150000;h.tabUpdate({status:'complete'});await h.settle();
+  h.m.now=160000;h.finish();await h.advance(255000);
+  a.equal(h.m.clicks,2);a.equal((await h.get()).sentCount,2);
+});
+
+test('v0.6.6: loading with a prepared unattempted draft preserves uncertainty and its consumed key',async()=>{
+  const h=await browser('toolbar');await h.arm();
+  h.m.onInput=event=>{if(event.type==='input')h.tabUpdate({status:'loading'});};
+  await h.at(120000);await h.advance(135000);
+  const held=await h.get();a.equal(held.t.paused,true);a.equal(held.t.reason,'loading-during-send');
+  a.equal(held.uncertain,true);a.equal(h.local.nex040History.pending.attempted,false);
+  a.equal(h.m.clicks,0);a.equal(h.local.nex040History.keys.length,1);a.ok(h.editor.value);
+  const draft=h.editor.value;h.m.onInput=null;h.tabUpdate({status:'complete'});await h.settle();await h.advance(360000);
+  a.equal(h.m.clicks,0);a.equal(h.editor.value,draft);a.equal((await h.get()).uncertain,true);
+});
+
+test('v0.6.6: loading after send authorization retains the uncertain attempt and never replays it',async()=>{
+  const h=await browser('toolbar');await h.arm();
+  h.m.afterAuthorization=()=>h.tabUpdate({status:'loading'});
+  await h.at(120000);await h.advance(135000);
+  const held=await h.get(),clicks=h.m.clicks;
+  a.equal(held.t.paused,true);a.equal(held.t.reason,'loading-during-send');a.equal(held.uncertain,true);
+  a.equal(h.local.nex040History.pending.attempted,true);a.equal(h.local.nex040History.keys.length,1);
+  a.ok(clicks<=1,'a click already authorised may complete, but cannot be repeated');
+  h.m.afterAuthorization=null;h.tabUpdate({status:'complete'});await h.settle();
+  h.m.now=150000;if(h.m.busy)h.finish();await h.advance(360000);
+  a.equal(h.m.clicks,clicks);a.equal((await h.get()).uncertain,true);a.equal(h.local.nex040History.keys.length,1);
+});
+
+test('v0.6.6: replacing the document between identity proof and resume-check remains held',async()=>{
+  const h=await browser('toolbar');await h.arm();await h.at(120000);
+  h.m.now=130000;h.tabUpdate({status:'loading'});await h.settle();
+  let replaced=false;
+  h.m.onTabMessage=async(message,forward)=>{
+    if(message.type==='resume-check'){replaced=true;h.replaceDocument();}
+    return forward();
+  };
+  h.m.now=140000;h.tabUpdate({status:'complete'});await h.settle();
+  a.equal(replaced,true);a.equal((await h.get()).t.paused,true);
+  await h.advance(360000);a.equal(h.m.clicks,1);a.equal(h.local.nex040History.keys.length,1);
+});
+
+test('v0.6.6: same-document recovery preserves an unsent user draft',async()=>{
+  const h=await browser('toolbar');await h.arm();await h.at(120000);
+  h.m.now=130000;h.tabUpdate({status:'loading'});await h.settle();
+  h.m.now=140000;h.finish();h.editor.value='Keep my unsent work';h.editor.textContent=h.editor.value;
+  h.tabUpdate({status:'complete'});await h.settle();await h.advance(255000);
+  a.equal(h.m.clicks,1);a.equal(h.editor.value,'Keep my unsent work');
+  a.equal(h.local.nex040History.keys.length,1);a.equal((await h.get()).uncertain,false);
 });

@@ -1,7 +1,7 @@
 (() => {
   'use strict';
-  if (globalThis.__nexBridgeV065) return;
-  globalThis.__nexBridgeV065 = true;
+  if (globalThis.__nexBridgeV066) return;
+  globalThis.__nexBridgeV066 = true;
   const core = globalThis.NexBridgeCore;
   let armed = false;
   let armedPath = null;
@@ -652,12 +652,12 @@
     clearTimeout(timer);clearTimeout(recoveryTimer);recoveryTimer=null;recoveryAt=0;
     nextDue=0;recoveryRequested=false;armed=false;arm=null;staged=null;
   }
-  function interrupt(kind){
+  function interrupt(kind,reason=null){
     if(!armed)return;
-    const msg={type:'sample',arm,doc,path:route(),kind};
+    const msg={type:'sample',arm,doc,path:route(),kind,reason:core.reasonCode(reason)};
     disarm();chrome.runtime.sendMessage(msg).catch(()=>{});
   }
-  window.addEventListener('pagehide',()=>interrupt('changed'));
+  window.addEventListener('pagehide',()=>interrupt('changed','page-unloaded'));
   function schedule(ms=core.POLL_MS){
     clearTimeout(timer);timer=setTimeout(probe,ms);
   }
@@ -700,7 +700,7 @@
     let delay=core.POLL_MS;
     try{
       const path=route();
-      if(path!==armedPath)return interrupt('changed');
+      if(path!==armedPath)return interrupt('changed','route-changed');
       let {kind,reason}=sampleState();
       if(autoMode&&local&&kind==='ready'){
         observeBusy();
@@ -714,7 +714,7 @@
           if(remaining>0)await new Promise(resolve=>setTimeout(resolve,Math.min(SETTLE_MS,remaining)));
         }
         if(!armed||ticket!==arm)return;
-        if(route()!==path)return interrupt('changed');
+        if(route()!==path)return interrupt('changed','route-changed');
         ({kind,reason}=sampleState());
         if(kind==='ready'){observeBusy();bindInitialCandidate();}
       }
@@ -763,6 +763,18 @@
   }
   chrome.runtime.onMessage.addListener((m,s,reply)=>{
     if(s.id!==chrome.runtime.id||s.tab)return;
+    if(m.type==='identity'||m.type==='resume-check'){
+      // A loading signal does not create a new arm or reply identity. Only the
+      // original, still-armed document may resume its existing observation.
+      const path=route(),live=armed&&!stopped;
+      const ok=live&&m.path===path&&m.path===armedPath&&m.arm===arm&&m.doc===doc;
+      reply({ok,version:core.VERSION,path,arm,doc,armed:live});
+      if(m.type==='resume-check'&&ok&&Number.isFinite(m.nextDue)){
+        nextDue=m.nextDue;
+        requestRecovery();
+      }
+      return;
+    }
     if(m.type==='inspect'||m.type==='pick'){
       if(!m.path||m.path!==route()||document.visibilityState!=='visible'){reply({ok:false});return;}
       if(m.type==='pick'){

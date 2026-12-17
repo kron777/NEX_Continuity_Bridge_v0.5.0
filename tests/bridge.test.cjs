@@ -19,9 +19,9 @@ test('only established chat routes',()=>{
 test('popup IDs match code and manifest paths exist',()=>{
  const html=read('popup.html');for(const x of read('popup.js').matchAll(/\$\('([^']+)'\)/g))a.ok(html.includes('id="'+x[1]+'"'),x[1]);
  const m=JSON.parse(read('manifest.json'));for(const p of [m.background.service_worker,m.action.default_popup,m.action.default_icon,...m.content_scripts[0].js])a.ok(read(p).length);
- a.deepEqual(m.permissions,['storage','activeTab','notifications']);a.equal(m.version,'0.6.5');a.equal(m.version,C.VERSION);
+ a.deepEqual(m.permissions,['storage','activeTab','notifications']);a.equal(m.version,'0.6.6');a.equal(m.version,C.VERSION);
 });
-for (const [label,msg] of Object.entries({draft:{kind:'draft'},running:{kind:'running'},hidden:{kind:'hidden'},unknown:{kind:'xyz'},modal:{kind:'dialog'},stop:{kind:'stopped'},limit:{kind:'limit'},length:{kind:'length'},error:{kind:'error'},changed:{kind:'changed'},emptyID:{key:null},unfinished:{done:false},baseline:{key:A},used:{key:D}})){
+for (const [label,msg] of Object.entries({draft:{kind:'draft'},running:{kind:'running'},loading:{kind:'loading'},hidden:{kind:'hidden'},unknown:{kind:'xyz'},modal:{kind:'dialog'},stop:{kind:'stopped'},limit:{kind:'limit'},length:{kind:'length'},error:{kind:'error'},changed:{kind:'changed'},emptyID:{key:null},unfinished:{done:false},baseline:{key:A},used:{key:D}})){
  test('no draft on '+label,()=>a.ok(!C.judge({last:0,baseline:A,cfg:C.config()},{key:B,done:true,kind:'ready',...msg},{keys:[D]},120000).reserve));
 }
 function harness(local={}){
@@ -30,9 +30,11 @@ function harness(local={}){
  function area(obj){return {get:async k=>structuredClone({[k]:obj[k]}),set:async kv=>{if(badWrite)throw Error('storage unavailable');Object.assign(obj,structuredClone(kv));}};}
  const chrome={runtime:{id:'x',getURL:s=>'chrome-extension://x/'+s,onMessage:{addListener(fn){listener=fn;}}},
  storage:{local:area(local),session:area(session)},notifications:{async create(){}},action:{async setBadgeText(){},async setBadgeBackgroundColor(){}},
- tabs:{async get(){return {...tab};},async sendMessage(id,m){if(m.type==="baseline"){arm=m.arm;if(tab.reminders)return {ok:true,waiting:true,reminders:true,key:null,doc:'doc',version:C.VERSION};if(tab.wait)return {ok:true,waiting:true,key:null,doc:'doc',version:C.VERSION};if(tab.reason)return {ok:false,reason:tab.reason,version:C.VERSION};}return {ok:true,key:A,doc:'doc',version:C.VERSION};},
+ tabs:{async get(){return {...tab};},async sendMessage(id,m){
+ if(m.type==='identity'||m.type==='resume-check')return {ok:m.doc===(tab.doc||'doc'),path:localRoute,arm,doc:tab.doc||'doc',armed:true,version:C.VERSION};
+ if(m.type==="baseline"){arm=m.arm;if(tab.reminders)return {ok:true,waiting:true,reminders:true,key:null,doc:'doc',version:C.VERSION};if(tab.wait)return {ok:true,waiting:true,key:null,doc:'doc',version:C.VERSION};if(tab.reason)return {ok:false,reason:tab.reason,version:C.VERSION};}return {ok:true,key:A,doc:'doc',version:C.VERSION};},
  onUpdated:{addListener(fn){events.updated=fn;}},onRemoved:{addListener(fn){events.removed=fn;}}}};
- const ctx=vm.createContext({chrome,URL,Date:class extends Date{static now(){return now;}},crypto:{randomUUID:()=>String(++serial)}});
+ const ctx=vm.createContext({chrome,URL,setTimeout,clearTimeout,Date:class extends Date{static now(){return now;}},crypto:{randomUUID:()=>String(++serial)}});
  ctx.importScripts=f=>vm.runInContext(read(f),ctx);ctx.importScripts('background.js');
  const call=(m,s=ui)=>new Promise(resolve=>listener(m,s,resolve));
  const send=(m,override={})=>call({arm,doc:'doc',path:localRoute,...m},{id:'x',tab:{id:7},frameId:0,url,...override});
@@ -78,7 +80,14 @@ test('unknown draft result locks and stale token ignored',async()=>{
  await h.ack(f,'failed');a.ok((await h.get()).uncertain);a.ok((await h.get()).t.paused);
 });
 test('no draft when storage fails',async()=>{const h=harness();await h.arm();h.fail();a.ok(!(await h.sample(120000)).fill);});
-test('reload holds, tab close disarms',async()=>{const h=harness();await h.arm();h.events.updated(7,{status:'loading'});a.ok((await h.get()).t.paused);h.events.removed(7);a.equal((await h.get()).t,null);});
+test('real document replacement holds, tab close disarms',async()=>{
+ const h=harness();await h.arm();h.tab.status='loading';h.events.updated(7,{status:'loading'});
+ a.equal((await h.get()).t.paused,false);
+ h.tab.doc='replacement-document';h.tab.status='complete';h.events.updated(7,{status:'complete'});
+ await new Promise(resolve=>setImmediate(resolve));
+ a.equal((await h.get()).t.paused,true);
+ h.events.removed(7);a.equal((await h.get()).t,null);
+});
 test('manual stop prevents subsequent drafts',async()=>{const h=harness();await h.arm();await h.call({type:'stop'});a.ok(!(await h.sample(120000)).fill);});
 test('URL mismatch holds even after ready signal',async()=>{const h=harness();await h.arm();h.tab.url=url+'-changed';a.ok(!(await h.sample(120000)).fill);a.ok((await h.get()).t.paused);});
 test('loading wait never arms until a baseline is established',async()=>{

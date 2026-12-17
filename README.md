@@ -1,16 +1,24 @@
 ![NEX Continuity Bridge](assets/bridge.svg)
 
-# NEX Continuity Bridge · v0.6.5
+# NEX Continuity Bridge · v0.6.6
 
 A Brave extension that keeps one selected **NEX Phase 0** conversation moving. It checks roughly every **120 seconds** and can automatically prepare and send the next continuation after a reply finishes. The original draft and reminder modes remain available.
 
-**Status · 17 December 2026:** v0.6.5 repairs repeat continuation after a temporary focus or reply-completion hold. The installed v0.6.4 screenshot showed **12 checks, 1 sent and an empty input**. The timer was running, but restoring focus did not wake the overdue continuation. See [verification](VERIFICATION.md) for the reproduced failures, corrected tests and remaining installed-browser check.
+**Status · 17 December 2026:** v0.6.6 addresses a permanent pause caused by a loading signal from the same still-running chat. The installed v0.6.5 log shows **one successful send, two running-reply checks, then “Tab changed or reloaded.”** That label did not distinguish a real reload from a transient loading signal. The correction verifies the original page before continuing its existing cycle. See [verification](VERIFICATION.md) for the evidence and remaining installed-browser check.
 
 **[Download the extension](https://github.com/kron777/NEX_Continuity_Bridge_v0.5.0/archive/refs/heads/auto-continuation-120s-v0.6.0.zip)** · [Install](#install-in-brave) · [Automatic continuation](#automatic-continuation) · [Manual modes](#manual-draft-and-reminder-modes) · [Troubleshooting](#troubleshooting) · [Tests](#tests-and-verification)
 
 > **Choose how this chat continues.** Enable **Automatically send the next continuation** to send the displayed prompt automatically. Leave it off to review and send each draft yourself. Automatic mode waits while a reply is running and does not start overlapping requests.
 
-## What v0.6.5 fixes
+## What v0.6.6 fixes
+
+A browser loading signal used to stop the monitor permanently, even when the same conversation and page were still active. A scheduled check that happened during loading did the same. Returning to a completed page did not restore the continuation cycle.
+
+The monitor now waits through loading without filling or sending. Once loading finishes, it verifies that the original page is still connected and armed for the same conversation. It then continues tracking that reply with its existing two-minute deadline and duplicate-prevention history. An overdue continuation can resume when the reply and composer are ready.
+
+A real page replacement, navigation to another conversation, Stop, or an uncertain send still requires review. Automatic recovery never starts a new monitor or assigns an old reply a fresh identity. Local activity distinguishes loading, a verified return to the same page, an actual page unload, a replaced page and a lost connection.
+
+## Retained v0.6.5 corrections
 
 A check blocked by the open popup previously started another full two-minute wait. Returning to the conversation did not trigger a retry. Repeated focus holds could therefore leave the input empty even after an earlier automatic send had worked.
 
@@ -52,7 +60,7 @@ An empty rich-text input can render as a line break. Version 0.6.0 could mistake
 2. Open `brave://extensions`. If you are upgrading, stop the previous monitor and disable the old copy first.
 3. Enable **Developer mode**, choose **Load unpacked**, and select the folder containing [manifest.json](manifest.json). If you replaced files in an existing unpacked installation, use its **Reload** button.
 4. Pin the **N** icon. Save any unsent work, then refresh the ChatGPT tab once so it loads the updated extension code.
-5. Open the extension and confirm that its header says **v0.6.5** before starting it again. If the old version left its continuation in the input, review it and remove only that extension-created draft before re-arming; keep any other unsent work.
+5. Open the extension and confirm that its header says **v0.6.6** before starting it again. If the old version left its continuation in the input, review it and remove only that extension-created draft before re-arming; keep any other unsent work.
 
 No build step, API key, desktop helper or external server is required. Keep the computer and browser running and the selected ChatGPT tab visible and focused. Browser sleep, suspension and timer throttling can delay a check.
 
@@ -103,7 +111,8 @@ Automatic mode requires a usable completed-reply detector and rejects a reminder
 ## Troubleshooting
 
 - **A second reply box is open?** Close any diagnostic Question card or extra chat panel after saving its contents. The extension requires one input and waits for active generation to finish.
-- **Countdown expires with no send?** Read the last check's reason. An open popup can take keyboard focus from the chat. Choose **Close popup · keep running**, then return focus to the conversation. In v0.6.5, an overdue continuation resumes once the chat is ready and its quiet and settling periods finish. The popup shows **Continuation due · resumes when ready** during the hold. Closing the popup keeps the monitor armed.
+- **Countdown expires with no send?** Read the last check's reason. An open popup can take keyboard focus from the chat. Choose **Close popup · keep running**, then return focus to the conversation. An overdue continuation resumes once the chat is ready and its quiet and settling periods finish. The popup shows **Continuation due · resumes when ready** during the hold. Closing the popup keeps the monitor armed.
+- **Loading or a connection hold?** Same-page loading is temporary in v0.6.6. Local activity records **Same document verified · monitoring continues** when the original page reconnects. A real page unload, replacement or lost connection has a separate reason. Review any unsent work and restart monitoring only after the intended chat is stable; automatic recovery never silently creates a new monitor.
 - **Reply tracking was lost?** The first unused continuation can reconnect when the current reply and composer are stable. Later observed replies can also survive an input redraw if the same composer and exact finished reply controls remain. A submitted message must finish before it can proceed. Local activity records the specific missing evidence; no send is counted merely because the timer ran or a reply was rebound.
 - **Listening to a reply?** Read-aloud playback is separate from response generation. A changing playback icon or focus left on a recognised reply-toolbar button does not discard a finished reply. Genuine generation and Stop monitor retain their controls.
 - **No continuation yet?** Open **Local activity** to see the actual check times and the current reason for waiting. Choose **Check input** for the editor count, toolbar count and turn ID status.
@@ -125,7 +134,7 @@ The active tab and conversation path stay in session storage. Local storage hold
 
 ## Tests and verification
 
-This branch contains v0.6.5. See [VERIFICATION.md](VERIFICATION.md) for the tested scope, package identity and live status.
+This branch contains v0.6.6. See [VERIFICATION.md](VERIFICATION.md) for the tested scope, package identity and live status.
 
 With a recent Node.js version, run from the repository root:
 
@@ -133,9 +142,11 @@ With a recent Node.js version, run from the repository root:
 node --test tests/*.test.cjs
 ```
 
-**266/266 offline checks passed for v0.6.5.** The [current full TAP report](verification/offline-tests.tap) and [verification record](VERIFICATION.md) preserve the executed results. The actual-script browser simulation covers overdue focus recovery, long replies, repeated typing, return from a hidden tab, later observed generations and a completed reply surviving an input redraw. Negative cases cover early sends, duplicate reservations, retained drafts, changed reply controls, a different composer, lost focus during authorization and Stop. The [original v0.6.4 TAP report](verification/v0.6.4-offline-tests.tap) preserves its 241 passing checks. Offline results do not replace the installed-browser check.
+**286/286 offline checks passed for v0.6.6**, including **109/109 combined background/content cases**. The [current full TAP report](verification/offline-tests.tap) and [verification record](VERIFICATION.md) preserve the executed results. The loading regression continues through the second and third automatic sends with the original monitor and deadline. Other cases cover sample-only loading, delayed events, worker restart, Stop during verification, stale identity, real document replacement, uncertain sends and retained drafts.
 
-**Installed v0.6.4 sent once, then stalled.** The supplied screenshot shows one confirmed send and twelve checks with the next continuation held for lost focus. That is the repeat-cycle failure addressed here. Live sending with v0.6.5 remains unverified.
+The same 14 new lifecycle cases against the exact archived v0.6.5 runtime produced 1 pass and 13 expected failures. The first three demonstrate the lost continuation; several others assert new protocol or diagnostic behavior and do not represent separate defects. The [comparison report](verification/v0.6.5-loading-regressions.tap) and original [v0.6.5 266-test report](verification/v0.6.5-offline-tests.tap) are preserved. Offline results do not replace the installed-browser check.
+
+**Installed v0.6.5 sent once, then paused.** The supplied log shows a confirmed send at 20:00:34, two later running-reply checks, and **Tab changed or reloaded** at 20:06:34. It does not identify which connection trigger fired. Live repeated sending with v0.6.6 remains unverified.
 
 A complete live check must observe the installed version, one automatic continuation from a finished reply, a new reply followed by the next continuation, no repeat submission for the same reply, and a working stop. Actual check and send times should be visible in **Local activity**.
 

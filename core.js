@@ -1,7 +1,7 @@
 /* Pure, testable monitor decisions. No page actions or network requests. */
 (function (root) {
   'use strict';
-  const VERSION = '0.6.5';
+  const VERSION = '0.6.6';
   const POLL_MS = 120000;
   const labels = {
     reminder:'Generation control cleared · review manually. No draft',
@@ -10,7 +10,8 @@
     baseline: "Waiting for a new reply", running: "Reply in progress", draft: "Draft, attachment or typing detected",
     dialog: "Dialog open", unknown: "Cannot verify this page", limit: "Usage limit · wait for access",
     length: "Conversation full · save a checkpoint", error: "Service warning · check this chat",
-    changed: "Tab changed or reloaded", hidden: "Chat tab is hidden · return to this tab", stopped: "Stop requested",
+    changed: "Conversation connection changed", loading: "Tab loading · verifying the same conversation",
+    hidden: "Chat tab is hidden · return to this tab", stopped: "Stop requested",
     unfocused: "Chat has no focus · close this popup and click the conversation",
     'control-focus': "Another control has focus · click a blank area of the conversation",
     reconnecting: "Reconnecting to the finished reply",
@@ -41,6 +42,14 @@
     'draft-present':'Draft, attachment or active send control',
     'interface-warning':'Explicit interface warning',
     'route-changed':'Conversation changed',
+    'tab-loading':'Waiting for loading to finish; the current cycle is retained',
+    'document-replaced':'Page was replaced; restart monitoring after the reply finishes',
+    'page-unreachable':'The existing page connection could not be verified',
+    'monitor-disarmed':'The original page monitor is no longer armed',
+    'page-code-mismatch':'Page code changed; refresh the chat after updating',
+    'page-unloaded':'The page reported unloading; restart monitoring in the intended chat',
+    'tab-inactive':'The selected chat was not active at the send check',
+    'loading-during-send':'Loading interrupted a reserved send; review the chat and composer',
     'hidden':'Chat tab hidden', 'unfocused':'Chat has no keyboard focus',
     'control-focus':'Another control has focus', 'typing':'Recent input', 'alert':'Warning visible',
     'initial-binding':'Rechecking the first completed reply',
@@ -64,7 +73,7 @@
   function reasonCode(value) { return typeof value === 'string' && Object.prototype.hasOwnProperty.call(reasons,value) ? value : null; }
   function statusLabel(kind,reason){
     const code=reasonCode(reason);
-    return labels[kind]+(['send-blocked','send-unconfirmed'].includes(kind)&&code?' · '+reasons[code]:'');
+    return labels[kind]+(['changed','loading','missed','send-blocked','send-unconfirmed'].includes(kind)&&code?' · '+reasons[code]:'');
   }
   function targetPath(url) {
     try {
@@ -106,7 +115,7 @@
     if(t.pending)return hold('missed');
     if(now<t.last)return hold('error');
     if(now<dueAt(t))return {skip:true};
-    if(m.kind!=='ready')return {kind:['draft','running','hidden','unfocused','control-focus','dialog','multiple','missing','identity','waiting','reminder','sendFirst','awaitBusy','awaitRow','reconnecting','tracking'].includes(m.kind)?m.kind:'unknown',temporary:true};
+    if(m.kind!=='ready')return {kind:['draft','running','loading','hidden','unfocused','control-focus','dialog','multiple','missing','identity','waiting','reminder','sendFirst','awaitBusy','awaitRow','reconnecting','tracking'].includes(m.kind)?m.kind:'unknown',temporary:true};
     if(!validKey(m.key)||m.done!==true)return {kind:'waiting',temporary:true};
     if(!validKey(t.baseline))return {kind:'baseline',anchor:true};
     if(ledger.keys.includes(m.key)||(m.key===t.baseline&&!(t.cfg.autoSend&&t.kickoff)))return {kind:'repeat'};
