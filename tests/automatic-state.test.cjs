@@ -37,6 +37,7 @@ function harness(local={},session={}){
         if(message.type==='baseline'){
           arm=message.arm;
           if(tab.staleCode)return {ok:true,key:A,doc:'document',...(tab.staleCode==='missing'?{}:{version:tab.staleCode})};
+          if(tab.baselineReason)return {ok:false,reason:tab.baselineReason,version:C.VERSION};
           if(tab.waiting)return {ok:true,waiting:true,reminders:!!tab.reminders,key:null,doc:'document',version:C.VERSION};
           if(tab.invalidBaseline)return {ok:true,key:'invalid',doc:'document',version:C.VERSION};
           return {ok:true,key:A,doc:'document',version:C.VERSION};
@@ -122,11 +123,36 @@ test('manifest, popup and page injection guard agree with the runtime version',(
     'the page injection guard must identify the same package');
 });
 
-for(const version of ['missing','0.6.0','0.6.1','0.6.2','0.6.3','0.6.4','0.6.5','0.6.6','0.6.7'])test('stale page code '+version+' gives refresh guidance and cannot arm',async()=>{
+for(const version of ['missing','0.6.0','0.6.1','0.6.2','0.6.3','0.6.4','0.6.5','0.6.6','0.6.7','0.6.8'])test('stale page code '+version+' gives refresh guidance and cannot arm',async()=>{
   const h=harness();h.tab.staleCode=version;
   const result=await h.arm();assert.equal(result.ok,false);assert.match(result.error,/Refresh this ChatGPT tab/);
   assert.equal((await h.get()).t,null);assert.deepEqual(h.local.nex040History?.keys||[],[]);
   delete h.tab.staleCode;assert.equal((await h.arm()).ok,true);
+});
+
+for(const [reason,detail] of [['toolbar-unmatched',/latest reply controls/],['composer-missing',/composer container/]]){
+  test('failed arming preserves '+reason+' with specific guidance and no monitor',async()=>{
+    const h=harness();h.tab.baselineReason=reason;
+    const result=await h.arm();
+    assert.equal(result.ok,false);assert.equal(result.reason,reason);assert.equal(result.retry,false);
+    assert.match(result.error,detail);assert.match(result.error,/Check input/);
+    assert.doesNotMatch(result.error,/Chat controls unavailable/);
+    const state=await h.get();
+    assert.equal(state.t,null);assert.equal(state.sentCount,0);assert.equal(state.count,0);assert.equal(state.uncertain,false);
+    assert.deepEqual(h.local.nex040History?.keys||[],[]);
+    assert.equal(h.messages.some(message=>message.type==='watch'),false);
+  });
+}
+
+test('an unknown baseline failure exposes no arbitrary page reason or permission',async()=>{
+  const h=harness(),privateReason='PRIVATE_BASELINE_REASON_46591';h.tab.baselineReason=privateReason;
+  const result=await h.arm();
+  assert.equal(result.ok,false);assert.equal(result.reason,null);assert.equal(result.retry,false);
+  assert.match(result.error,/Chat controls unavailable/);assert.equal(JSON.stringify(result).includes(privateReason),false);
+  const state=await h.get();
+  assert.equal(state.t,null);assert.equal(state.sentCount,0);assert.equal(state.uncertain,false);
+  assert.equal(JSON.stringify(state.history).includes(privateReason),false);
+  assert.equal(h.messages.some(message=>message.type==='watch'),false);
 });
 
 test('first automatic continuation waits two minutes and uses the current finished baseline once',async()=>{

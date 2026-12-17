@@ -1,16 +1,24 @@
 ![NEX Continuity Bridge](assets/bridge.svg)
 
-# NEX Continuity Bridge · v0.6.8
+# NEX Continuity Bridge · v0.6.9
 
 A Brave extension that keeps one selected **NEX Phase 0** conversation moving. It checks roughly every **120 seconds** and can automatically prepare and send the next continuation after a reply finishes. The original draft and reminder modes remain available.
 
-**Status · 17 December 2026:** v0.6.8 fixes reproduced **Latest reply controls do not match** stalls. The previous detector treated a change to Copy or feedback artwork as a different kind of reply. The correction recognises compatible reply actions while keeping the exact prepared reply bound to its Send attempt. **336/336 offline checks pass**, including five successive automatic prompts through changing toolbar layouts, playback, focus and a dialog. The popup/page/send contracts were checked together. Installed v0.6.8 operation still needs verification; see [the evidence record](VERIFICATION.md) and [protocol audit](PROTOCOL.md).
+**Status · 17 December 2026:** v0.6.9 corrects reply toolbars that add an optional control between Share and More. The latest installed v0.6.8 diagnostic recognises its current five-action reply but remains **NOT ARMED**; an older visible reply has the extra control. The previous fixed-position rule rejects that extra-control arrangement in the actual-script tests. **361/361 offline checks pass**, including five-to-six-to-five transitions and four successive continuations with optional controls appearing and disappearing. Installed v0.6.9 operation still needs verification; see [the evidence record](VERIFICATION.md) and [protocol audit](PROTOCOL.md).
 
 **[Download the extension](https://github.com/kron777/NEX_Continuity_Bridge_v0.5.0/archive/refs/heads/auto-continuation-120s-v0.6.0.zip)** · [Install](#install-in-brave) · [Automatic continuation](#automatic-continuation) · [Manual modes](#manual-draft-and-reminder-modes) · [Troubleshooting](#troubleshooting) · [Tests](#tests-and-verification)
 
 > **Choose how this chat continues.** Enable **Automatically send the next continuation** to send the displayed prompt automatically. Leave it off to review and send each draft yourself. Automatic mode waits while a reply is running and does not start overlapping requests.
 
-## What v0.6.8 fixes
+## What v0.6.9 fixes
+
+Reply toolbars can contain an extra control between Share and More. Version 0.6.8 assumed Share was always second-last, so it could reject this layout during startup or after a successful continuation. The new detector finds positively identified Copy, Share and More by their actions. It requires unique anchors in the expected order within one coherent group and allows unclassified optional controls only between Share and More. It does not guess those controls' meanings or click them.
+
+The exact prepared reply remains bound to its full button order, count, parents, group and composer. Its frozen artwork signature now includes the actual Share button and the optional controls, so a post-authorization change blocks sending. Unknown actions in the main Copy-to-Share region, duplicate anchors, contradictory metadata and ungrouped unsupported layouts still wait.
+
+A recognised primary action is also no longer rejected merely because its tooltip adds an unfamiliar description or shortcut. Known contradictions and ambiguous primary names remain blocked. Startup errors now retain a safe reason and provide specific toolbar/composer guidance. Check input labels the supported extra slot as **optional** without exposing its raw label.
+
+## Retained v0.6.8 correction
 
 The latest supplied log reports **Waiting for verified reply completion · Latest reply controls do not match** after the countdown. That condition occurs before a draft is prepared or Send is authorised. The shared prompt and message protocol are consistent; the page detector rejects the new toolbar.
 
@@ -76,7 +84,7 @@ An empty rich-text input can render as a line break. Version 0.6.0 could mistake
 2. Open `brave://extensions`. If you are upgrading, stop the previous monitor and disable the old copy first.
 3. Enable **Developer mode**, choose **Load unpacked**, and select the folder containing [manifest.json](manifest.json). If you replaced files in an existing unpacked installation, use its **Reload** button.
 4. Pin the **N** icon. Save any unsent work, then refresh the ChatGPT tab once so it loads the updated extension code.
-5. Open the extension and confirm that its header says **v0.6.8** and **Check input** reports page code **0.6.8** before starting it again. If the old version left its continuation in the input, review it and remove only that extension-created draft before re-arming; keep any other unsent work.
+5. Open the extension and confirm that its header says **v0.6.9** and **Check input** reports page code **0.6.9** before starting it again. If the old version left its continuation in the input, review it and remove only that extension-created draft before re-arming; keep any other unsent work.
 
 No build step, API key, desktop helper or external server is required. Keep the computer and browser running and the selected ChatGPT tab visible and focused. Browser sleep, suspension and timer throttling can delay a check.
 
@@ -119,15 +127,17 @@ Choose **Arm this chat**, close the popup and send your next message yourself. T
 | --- | --- |
 | Watching this chat | A message or turn ID with completion controls. |
 | Local mode | A tracked send, generation starting and finishing, and a new pair of feedback buttons. |
-| Reply toolbar | The same generation sequence followed by one newly appended compatible action row. Grouped rows with five or more controls match Copy/Share/More through known action identities or exact unlabelled artwork, allowing the feedback arrangement to differ. Ungrouped rows retain strict raw matching; four-control rows require compatible counts and roles. The candidate must settle before its exact controls and group are frozen for Send. |
+| Reply toolbar | The same generation sequence followed by one newly appended compatible action row. Known unique Copy/Share/More actions locate their own anchors in a coherent group; optional controls may follow Share. Unlabelled/insufficient-semantic layouts retain their established strict artwork fallback. Four-control rows require compatible counts and roles. The candidate must settle before its exact controls, actual anchors, optional artwork and group are frozen for Send. |
 | Reminders only | The generation control disappearing can prompt manual review. Drafting and automatic sending remain unavailable when stronger reply evidence is missing. |
 
 Automatic mode requires a usable completed-reply detector and rejects a reminders-only start. A matching toolbar establishes an interface transition, not whether an answer is correct. Review the work itself when assessing progress or completion.
 
-Known semantic labels currently use an exact English allowlist. A fully unlabelled grouped row is matched through structure and exact outer artwork, not inferred feedback meaning. Unrecognised or contradictory labels remain a diagnostic hold. The [protocol audit](PROTOCOL.md) details the separate message identities, reservations and receipts.
+Known semantic labels currently use an exact English allowlist. A fully unlabelled grouped row is matched through structure and exact outer artwork, not inferred feedback meaning. The optional slot after a positively identified Share can retain unclassified metadata; main-action ambiguities, duplicates and known contradictions remain a diagnostic hold. The [protocol audit](PROTOCOL.md) details the separate message identities, reservations and receipts.
 
 ## Troubleshooting
 
+- **NOT ARMED, but Check input lists valid actions?** Check input only inspects the page. **Not tracking a toolbar yet** means no baseline has been armed. After the current reply finishes, choose **Start automatic continuation**. The open popup's focus note is expected while inspecting; it closes after a successful start so the chat can regain focus.
+- **An extra book-shaped or other button follows Share?** v0.6.9 supports an opaque optional slot in this position when the main actions are positively identified in a coherent group. The button's purpose is not inferred. Version 0.6.8's fixed-position rule can reject this arrangement even with a recognised Share.
 - **Latest reply controls do not match?** v0.6.8 corrects reproduced Copy/feedback artwork and six-to-five arrangement failures. After updating, confirm both popup and page code versions. **Check input** now shows the baseline/latest action counts and whether the action family matches, an action is unknown, the group is missing, or an outer action could not be matched. These diagnostics describe controls only. A new or unsupported layout can still require inspection.
 - **Dialog open, then reply tracking unavailable?** This sequence is corrected in v0.6.7. Update the extension, refresh the finished chat once, and start its monitor again. The old v0.6.6 monitor has already lost its tracking record; simply waiting does not rebuild it. In v0.6.7, an ordinary dialog temporarily blocks sending and closing it rechecks the same tracked reply. Actual warnings still require review.
 - **A second reply box is open?** Close any diagnostic Question card or extra chat panel after saving its contents. The extension requires one input and waits for active generation to finish.
@@ -154,7 +164,7 @@ The active tab and conversation path stay in session storage. Local storage hold
 
 ## Tests and verification
 
-This branch contains v0.6.8. See [VERIFICATION.md](VERIFICATION.md) for the tested scope, package identity and live status, and [PROTOCOL.md](PROTOCOL.md) for the component contract audit.
+This branch contains v0.6.9. See [VERIFICATION.md](VERIFICATION.md) for the tested scope, package identity and live status, and [PROTOCOL.md](PROTOCOL.md) for the component contract audit.
 
 With a recent Node.js version, run from the repository root:
 
@@ -162,11 +172,11 @@ With a recent Node.js version, run from the repository root:
 node --test --test-reporter=tap tests/*.test.cjs
 ```
 
-**336/336 offline checks passed for v0.6.8**, including **155/155 combined background/content cases** and **56/56 background state cases**. The [current full TAP report](verification/offline-tests.tap) and [verification record](VERIFICATION.md) preserve the executed results. Thirty-one new detector cases cover the natural layout transition, semantic artwork variants, multiple cycles, final-send binding, unknown controls, grouping and private diagnostics. Two additional release checks cover version parity and stale v0.6.7 page rejection. Earlier Stop, warning, uncertain-send, draft, navigation, loading and dialog checks remain passing.
+**361/361 offline checks passed for v0.6.9**, including **176/176 combined background/content cases** and **60/60 background state cases**. The [current full TAP report](verification/offline-tests.tap) and [verification record](VERIFICATION.md) preserve the executed results. Twenty-two new detector cases cover the optional-control layout, repeated transitions, exact final-send bindings, tooltip precedence and concealed known-action conflicts. Four new state cases cover two explicit startup reasons, unknown-reason redaction and stale v0.6.8 rejection. One earlier test was corrected because an unclassified auxiliary tooltip is not a contradiction of a recognised primary action. Earlier Stop, warning, uncertain-send, draft, navigation, loading and dialog checks remain passing.
 
-The same 31 new cases against the untouched v0.6.7 runtime produced **6 passes and 25 failures**. These include reproduced stalls, new rejection requirements and diagnostic assertions; they are not 25 independently observed live incidents. The [comparison report](verification/v0.6.7-toolbar-regressions.tap), [original v0.6.7 full report](verification/v0.6.7-offline-tests.tap) and earlier evidence are retained.
+The same 22 new cases against the untouched v0.6.8 runtime produced **10 passes and 12 failures**. These include reproduced startup/continuation failures and new diagnostic/protection requirements; they are not 12 independently observed live incidents. The [comparison report](verification/v0.6.8-optional-regressions.tap), [original v0.6.8 full report](verification/v0.6.8-offline-tests.tap) and earlier evidence are retained.
 
-**The latest installed report is an action-signature mismatch.** The supplied log shows that reason twice at 21:51:52 SAST on 17 December. The screenshot does not show the installed version or exact changed icon. Brave was reachable, but another browser session controlled the target chat, so its controls could not be inspected and installed v0.6.8 repeated sending remains unverified.
+**The latest installed diagnostic confirms popup and page code v0.6.8**, one recognised composer, two toolbar rows and the valid latest sequence **copy/feedback/audio/share/more**, with no active monitor. The earlier screenshot reported a generic startup refusal. The visible older row contains an extra control after Share, but its actual metadata and the earlier failed baseline were not captured. The correction addresses a reproduced positional defect; no installed v0.6.9 successful send is claimed. Another browser session still owns the live chat.
 
 A complete live check must observe the installed version, one automatic continuation from a finished reply, a new reply followed by the next continuation, no repeat submission for the same reply, and a working stop. Actual check and send times should be visible in **Local activity**.
 

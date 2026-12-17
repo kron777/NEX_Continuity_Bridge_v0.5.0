@@ -95,7 +95,7 @@ action('inspect',async()=>{
     ungrouped:'Reply controls lack a matching group','anchor-changed':'Copy, Share or More could not be matched'};
   const toolbar=r.toolbar,latest=toolbar?.latest;
   const toolbarNote=!latest?'':' · Actions '+(toolbar.baseline?.count??'?')+' → '+latest.count+
-    ' ('+latest.actions.filter(action=>['copy','positive','negative','feedback','audio','share','more','unlabelled','unknown','conflict'].includes(action)).join('/')+')'+
+    ' ('+latest.actions.filter(action=>['copy','positive','negative','feedback','audio','share','more','optional','unlabelled','unknown','conflict','ambiguous'].includes(action)).join('/')+')'+
     ' · '+(toolbarNotes[toolbar.comparison]||'Check reply controls');
   const versionNote=r.version===C.VERSION?'':' · Popup '+C.VERSION+'; refresh this chat to match page code';
   say('Page code '+(r.version||'older version; refresh this tab')+versionNote+' · Inputs '+(r.inputs===2?'2+':r.inputs)+' · '+(C.reasons[r.reason]||'Check the page')+' · '+focusNote+' · Toolbars '+r.rows+' · Turn ID '+(r.turn?'found':'unavailable')+' · Feedback pairs '+r.pairs+localNote+trackingNote+toolbarNote);

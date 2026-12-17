@@ -146,15 +146,19 @@ async function handle(m,s){
         'editor-ambiguous':'Multiple chat inputs. Close the right-hand panel, then arm again.',
         'editor-missing':'Input not recognised. Use Pick input and click inside the main typing area.',
         'editor-lost':'Selected input changed. Use Pick input again.',
+        'composer-missing':'The main chat input has no recognised composer container. Use Check input to inspect the page controls.',
         'composer-busy':'The composer or a tool is busy. Wait until it finishes.',
         'editor-disabled':'The input is locked. Check access before arming.',
+        'toolbar-unmatched':'Could not match the latest reply controls. Use Check input to inspect the detected actions.',
         'dialog':'Close the dialog before arming.',
         'changed':'Return to the selected conversation.',
         'length':'Conversation full. Save your checkpoint.',
         'limit':'Usage limit. Wait for access.',
         'error':'Check the warning in ChatGPT before arming.'
       };
-      return {ok:false,retry:['no-turn','editor-missing','typing'].includes(reason),error:hints[reason]||'Chat controls unavailable. Check the main conversation.'};
+      const knownReason=typeof reason==='string'&&Object.hasOwn(hints,reason)?reason:C.reasonCode(reason);
+      return {ok:false,reason:knownReason,retry:['no-turn','editor-missing','typing'].includes(knownReason),
+        error:knownReason&&Object.hasOwn(hints,knownReason)?hints[knownReason]:'Chat controls unavailable. Check the main conversation.'};
     }
     if(cfg.autoSend&&(waiting||base.reminders))return {ok:false,error:'Automatic continuation needs a recognised finished reply. Wait for completion, bring its toolbar into view, leave the input empty for 12 seconds, then start again. Reminders-only cannot send.'};
     const check=await chrome.tabs.get(tab.id);

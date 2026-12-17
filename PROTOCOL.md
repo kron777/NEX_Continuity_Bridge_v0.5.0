@@ -1,12 +1,25 @@
 # Continuation protocol audit
 
-**Audit date:** 17 December 2026. **Scope:** popup, shared core, background worker, page script, and their continuation messages. The v0.6.7 source was audited before the v0.6.8 detector correction; the completed v0.6.8 patch was then compared directly with the preserved v0.6.7 package. This audit records interface contracts and structural evidence; it contains no conversation bodies.
+**Audit date:** 17 December 2026. **Scope:** popup, shared core, background worker, page script, and their continuation messages. The v0.6.7 source was audited before the v0.6.8 detector correction; the v0.6.8 patch was compared with that preserved package. The subsequent v0.6.9 changes add bounded optional-control recognition and explicit startup failure reasons, as recorded below. This audit contains no conversation bodies.
 
 ## Finding
 
 The audited messages agree on their field names, identities and state transitions. No popup-to-page command mismatch was found. The reported **Latest reply controls do not match** condition is produced by the page's reply-toolbar classifier before a draft or send reservation. It is distinct from an unavailable Send control or an uncertain submission.
 
-The latest supplied screenshot does not display the extension header or page-code version. It establishes the diagnostic, not the installed version or the particular icon that failed the comparison.
+The earlier mismatch screenshot did not display the version. The subsequent 22:31 SAST screenshot establishes matching popup/page code **0.6.8**, a valid latest five-action toolbar, and no active monitor. An older visible row has an extra control after Share. That supports investigating placement; it does not establish the extra control's accessible name or the exact earlier failed baseline.
+
+## Current v0.6.9 review
+
+- The shared core, manifest, popup header and injection guard all identify **0.6.9**. Permissions, loading order, continuation prompt and 120-second interval are unchanged.
+- The valid latest five-action row already passes v0.6.8. Check input observes controls; it does not arm the monitor. An open popup can take page focus without preventing baseline creation; actual automatic sending still requires the selected chat's focus.
+- v0.6.8 assumed Share was penultimate in both layout validation and matching. v0.6.9 finds unique positive Copy/Share/More identities within one coherent group and permits opaque optional controls only between Share and More. It does not assign a meaning to those controls or click them.
+- Matching positions change only how a completed reply is recognised. The worker still receives the original arm/document/route and cycle fingerprint, then uses the existing durable reservation and one-use authorization. No new baseline, arm, reply key or retry is manufactured to escape a mismatch.
+- Frozen sending binds the actual displaced Share and optional artwork as well as the exact nodes, parents, order/count, group and composer. Post-authorization changes reject the send and retain the consumed key.
+- Unknown primary metadata cannot hide recognised duplicate/conflicting action evidence inside an optional slot. Known conflicts are evaluated first; unresolved primary-plus-known-action evidence remains ambiguous and blocked. An unclassified auxiliary title alone does not overrule an identified primary action.
+- Failed-baseline worker replies now include a safe, allowlisted `reason`. `toolbar-unmatched` and `composer-missing` have explicit guidance; arbitrary unknown reason strings are not reflected into the error or activity history. This diagnostic return occurs before creating a monitor. Reservation, authorization, receipt, Stop and recovery code is unchanged.
+- Check input's additive summary includes an optional-control count and identified/legacy anchor mode. It exports only categorical actions, counts and flags. Opaque slots are shown as optional; raw labels, SVG data, reply bodies and drafts remain absent.
+
+The final full suite passes **361/361**, including **60/60 state cases** and **176/176 integrated content/background cases**. Tests verify both current valid-five startup and optional-control transitions, unknown-reason redaction, stale-v0.6.8 refusal and all existing token/Stop/uncertainty boundaries. See [VERIFICATION.md](VERIFICATION.md) and the [executed report](verification/offline-tests.tap). Installed v0.6.9 repeated sending is still unverified.
 
 ## Contracts checked
 

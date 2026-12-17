@@ -1,7 +1,7 @@
 (() => {
   'use strict';
-  if (globalThis.__nexBridgeV068) return;
-  globalThis.__nexBridgeV068 = true;
+  if (globalThis.__nexBridgeV069) return;
+  globalThis.__nexBridgeV069 = true;
   const core = globalThis.NexBridgeCore;
   let armed = false;
   let armedPath = null;
@@ -367,18 +367,23 @@
     return 'unknown';
   }
   function actionIdentity(button){
-    const roles=['aria-label','title'].map(name=>actionName(button.getAttribute(name))).filter(Boolean);
+    const label=actionName(button.getAttribute('aria-label'));
+    const title=actionName(button.getAttribute('title'));
     const testid=button.getAttribute('data-testid');
     const testRoles={
       'copy-turn-action-button':'copy','good-response-turn-action-button':'positive',
       'bad-response-turn-action-button':'negative'
     };
-    // An opaque structural test id says nothing about the action. Explicit
-    // unknown or contradictory accessible labels cannot fall back to artwork.
-    if(Object.hasOwn(testRoles,testid))roles.push(testRoles[testid]);
-    if(roles.includes('unknown'))return 'unknown';
-    if(new Set(roles).size>1)return 'conflict';
-    return roles[0]||'unlabelled';
+    const primary=[label,Object.hasOwn(testRoles,testid)?testRoles[testid]:null].filter(Boolean);
+    // An unknown primary accessible name still needs inspection. A descriptive
+    // tooltip, however, does not contradict an already identified action.
+    // Every conflicting known action remains a conflict, including title roles.
+    const known=[...primary,title].filter(role=>role&&role!=='unknown');
+    if(new Set(known).size>1)return 'conflict';
+    // Unclassified optional metadata cannot conceal recognised evidence for a
+    // second main action. Keep that ambiguity out of the opaque-slot allowance.
+    if(primary.includes('unknown'))return known.length?'ambiguous':'unknown';
+    return primary[0]||title||'unlabelled';
   }
   function toolbarGroup(buttons,eligible){
     let root=buttons[0]?.parentElement;
@@ -390,11 +395,30 @@
     }
     return null;
   }
-  function actionLayout(roles){
-    if(roles.some(role=>role==='unknown'||role==='conflict'))return false;
+  function toolbarLayout(roles,group){
+    const positions=role=>roles.map((item,i)=>item===role?i:-1).filter(i=>i>=0);
+    const anchors=['copy','share','more'].map(positions);
+    const coreRoles=['positive','negative','feedback','audio','unlabelled'];
+    // An extra reply control can follow Share. Only a coherent group with
+    // unique positive identities may use this layout; no meaning or action is
+    // inferred for the optional slot, and these buttons are never clicked.
+    if(group&&anchors.every(list=>list.length===1)){
+      const [copy,share,more]=anchors.map(list=>list[0]);
+      const ordered=copy===0&&more===roles.length-1&&share>copy&&share<more;
+      const optional=ordered?roles.map((_,i)=>i>share&&i<more?i:-1).filter(i=>i>=0):[];
+      const valid=ordered&&!roles.includes('conflict')&&
+        roles.slice(copy+1,share).every(role=>coreRoles.includes(role))&&
+        roles.slice(copy+1,share).some(role=>role!=='unlabelled')&&
+        optional.every(i=>['unknown','unlabelled'].includes(roles[i]));
+      if(valid)return {valid:true,anchors:[copy,share,more],optional};
+    }
+    // Preserve the established fallback where semantic anchors or grouping
+    // are unavailable. A known Share displaced from this layout must not be
+    // mistaken for some other button's artwork.
+    if(roles.some(role=>['unknown','conflict','ambiguous'].includes(role)))return {valid:false,anchors:null,optional:[]};
     const expected=new Map([[0,'copy'],[roles.length-2,'share'],[roles.length-1,'more']]);
-    return roles.every((role,i)=>role==='unlabelled'||(expected.has(i)?role===expected.get(i):
-      ['positive','negative','feedback','audio'].includes(role)));
+    return {valid:roles.every((role,i)=>role==='unlabelled'||(expected.has(i)?role===expected.get(i):
+      coreRoles.includes(role))),anchors:null,optional:[]};
   }
   function sameToolbarFamily(row,baseline){
     if(!row||!baseline||!row.actionLayout||!baseline.actionLayout)return false;
@@ -411,7 +435,7 @@
     // Feedback may be two separate buttons or one combined control. Audio is
     // also mutable. Copy, Share and More are the invariant outer actions; a
     // missing semantic label still requires its original exact artwork.
-    const anchors=item=>[0,item.buttons.length-2,item.buttons.length-1].map(i=>({
+    const anchors=item=>(item.anchorIndices||[0,item.buttons.length-2,item.buttons.length-1]).map(i=>({
       action:item.actions[i],shape:item.shapes[i]
     }));
     const before=anchors(baseline);
@@ -452,15 +476,27 @@
       if(shapes.some(shape=>!shape)||new Set(shapes).size<3)continue;
       const buttons=g.map(x=>x.b),actions=g.map(x=>x.action);
       const group=toolbarGroup(buttons,eligible);
+      const layout=toolbarLayout(actions,group);
+      const exactIndices=[...new Set([
+        ...(g.length>=5?[0,1,g.length-2,g.length-1]:g.map((_,i)=>i)),
+        ...(layout.anchors||[]),...layout.optional
+      ])].sort((a,b)=>a-b);
+      // Share may now be inside the row. Freeze its real artwork and every
+      // optional control as well as the existing edge/count/action signature.
+      // The known middle audio control retains its play/stop tolerance.
+      const exactShapes=exactIndices.map(i=>[i,g[i].shape]);
       result.push({node:g[0].b,buttons,actions,shapes:g.map(x=>x.shape),group,
-        actionLayout:actionLayout(actions),edgeSignature:JSON.stringify(shapes),
-        signature:JSON.stringify([g.length,shapes,actions]),y:g[0].r.bottom});
+        actionLayout:layout.valid,anchorIndices:layout.anchors,optionalIndices:layout.optional,
+        edgeSignature:JSON.stringify(shapes),signature:JSON.stringify([g.length,exactShapes,actions]),y:g[0].r.bottom});
     }
     return result.sort((a,b)=>a.y-b.y);
   }
   function toolbarDiagnostic(editor){
     const latest=rows(editor).at(-1);
-    const summary=row=>row?{count:row.buttons.length,actions:row.actions,grouped:!!row.group,valid:row.actionLayout}:null;
+    const summary=row=>row?{count:row.buttons.length,
+      actions:row.actions.map((role,i)=>row.optionalIndices.includes(i)?'optional':role),
+      optional:row.optionalIndices.length,anchors:row.anchorIndices?'identified':'legacy',
+      grouped:!!row.group,valid:row.actionLayout}:null;
     let comparison=latest&&!latest.actionLayout?'unknown-action':'no-baseline';
     if(template){
       comparison=!latest?'missing':!latest.actionLayout?'unknown-action':
@@ -573,7 +609,7 @@
     // Mutations only wake control inspection; their message text is never read.
     // Visibility can change through CSS or aria-hidden without adding a node.
     observer.observe(document.body,{childList:true,subtree:true,attributes:true,characterData:true,
-      attributeFilter:['aria-label','data-testid','hidden','aria-hidden','class','style','aria-busy','data-is-streaming']});
+      attributeFilter:['aria-label','title','data-testid','hidden','aria-hidden','class','style','aria-busy','data-is-streaming']});
   }
   function hideCycle(){
     initialCandidate=null;

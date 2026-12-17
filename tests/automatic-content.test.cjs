@@ -92,7 +92,7 @@ async function browser(mode='native',actionCount=6,edgeShapes=null){
     // These controls intentionally have no message/turn ancestor, as in the
     // fallback layout which requires toolbar detection in the first place.
     const row=element('DIV',{'role':'group'});
-    const actions=count===4?['copy','up','share','more']:count===5?['copy','votes','speaker','share','more']:['copy','up','down','speaker','share','more'];
+    const actions=Array.isArray(count)?[...count]:count===4?['copy','up','share','more']:count===5?['copy','votes','speaker','share','more']:['copy','up','down','speaker','share','more'];
     if(edges)[actions[0],actions[1],actions[actions.length-2],actions[actions.length-1]]=edges;
     // Default rows exercise the unlabelled fallback. Do not make synthetic SVG
     // shape names into authoritative accessible labels; semantic fixtures below
@@ -1199,7 +1199,6 @@ test('v0.6.8: mixed labelled and unlabelled anchors require exact artwork for ea
 for(const [description,metadata] of [
   ['unknown Copy label',{'aria-label':'Buy now'}],
   ['contradictory known labels',{'aria-label':'Copy','title':'Share'}],
-  ['known label with unknown title',{'aria-label':'Copy','title':'Buy now'}],
   ['known label with contradictory recognised testid',{'aria-label':'Copy','data-testid':'good-response-turn-action-button'}],
 ])test('v0.6.8: '+description+' rejects the newer reply even when all SVG artwork matches',async()=>{
   const h=await browser('toolbar');await firstToolbarSend(h);
@@ -1328,8 +1327,8 @@ test('v0.6.8: Check input describes matching six-to-five action families without
   const inspected=await h.contentRequest({type:'inspect',path:'/c/automatic-test'});
   a.equal(inspected.ok,true);a.equal(inspected.version,C.VERSION);a.equal(inspected.rowMode,true);
   a.deepEqual(JSON.parse(JSON.stringify(inspected.toolbar)),{
-    baseline:{count:6,actions:['copy','positive','negative','audio','share','more'],grouped:true,valid:true},
-    latest:{count:5,actions:['copy','feedback','audio','share','more'],grouped:true,valid:true},
+    baseline:{count:6,actions:['copy','positive','negative','audio','share','more'],optional:0,anchors:'identified',grouped:true,valid:true},
+    latest:{count:5,actions:['copy','feedback','audio','share','more'],optional:0,anchors:'identified',grouped:true,valid:true},
     comparison:'match'
   });
   a.equal(h.m.clicks,1);a.equal((await h.get()).sentCount,1);a.equal(h.local.nex040History.keys.length,1);
@@ -1348,8 +1347,9 @@ test('v0.6.8: toolbar diagnostics expose only categories and never raw labels, S
   a.equal(diagnostic.latest.actions[0],'unknown');
   a.deepEqual(Object.keys(diagnostic).sort(),['baseline','comparison','latest']);
   for(const summary of [diagnostic.baseline,diagnostic.latest]){
-    a.deepEqual(Object.keys(summary).sort(),['actions','count','grouped','valid']);
-    a.ok(summary.actions.every(action=>['copy','positive','negative','feedback','audio','share','more','unlabelled','unknown','conflict'].includes(action)));
+    a.deepEqual(Object.keys(summary).sort(),['actions','anchors','count','grouped','optional','valid']);
+    a.ok(['identified','legacy'].includes(summary.anchors));a.ok(Number.isInteger(summary.optional)&&summary.optional>=0&&summary.optional<=8);
+    a.ok(summary.actions.every(action=>['copy','positive','negative','feedback','audio','share','more','optional','unlabelled','unknown','conflict','ambiguous'].includes(action)));
   }
   const message=JSON.stringify(inspected);
   for(const secret of [privateLabel,privateShape,privateDraft])a.equal(message.includes(secret),false);
@@ -1361,4 +1361,149 @@ test('v0.6.8: an explicitly invalid initial toolbar is rejected before the monit
   const result=await h.arm();a.equal(result.ok,false);
   a.equal((await h.get()).t,null);a.equal(h.m.tabMessages.some(message=>message.type==='watch'),false);
   await h.at(240000);a.equal(h.m.clicks,0);a.equal((await h.get()).sentCount,0);
+});
+
+// The visible book-like control's accessible label has not been captured. These
+// optional fixtures deliberately keep its meaning opaque: only its position,
+// containing group and surrounding positively identified anchors are known.
+const optionalActions=['copy','votes','speaker','share','optional','more'];
+function optionalMetadata(row,kind='opaque label'){
+  for(const button of row.filter(button=>button.action.startsWith('optional'))){
+    if(kind==='opaque label')button.attrs['aria-label']='Auxiliary response control '+button.action;
+  }
+}
+
+test('v0.6.9: the valid latest five-action row starts even when an older six-action row contains an opaque extra',async()=>{
+  const h=await browser('toolbar',optionalActions);toolbarMetadata(h.toolbarRows[0]);optionalMetadata(h.toolbarRows[0]);
+  h.batch(()=>{const latest=h.appendToolbar(5);toolbarMetadata(latest);});
+  const inspected=await h.contentRequest({type:'inspect',path:'/c/automatic-test'});
+  a.equal(inspected.toolbar.latest.count,5);a.equal(inspected.toolbar.latest.valid,true);
+  a.deepEqual([...inspected.toolbar.latest.actions],['copy','feedback','audio','share','more']);
+  await firstToolbarSend(h,null);
+  h.m.now=130000;finishToolbar(h,5);await toolbarSent(h,240000,2);
+});
+
+for(const kind of ['unlabelled','opaque label'])test('v0.6.9: startup on a grouped six-action toolbar accepts an '+kind+' extra only between known Share and More',async()=>{
+  const h=await browser('toolbar',optionalActions);toolbarMetadata(h.toolbarRows[0]);optionalMetadata(h.toolbarRows[0],kind);
+  const inspected=await h.contentRequest({type:'inspect',path:'/c/automatic-test'});
+  a.deepEqual([...inspected.toolbar.latest.actions],['copy','feedback','audio','share','optional','more']);
+  a.equal(inspected.toolbar.latest.optional,1);a.equal(inspected.toolbar.latest.anchors,'identified');
+  a.equal(JSON.stringify(inspected).includes('Auxiliary response control'),false,'opaque labels are never exported');
+  await firstToolbarSend(h,null);
+  h.m.now=130000;finishToolbar(h,5);await toolbarSent(h,240000,2);
+  h.m.now=250000;finishToolbar(h,optionalActions,'aria-label',row=>optionalMetadata(row,kind));
+  await toolbarSent(h,360000,3);
+});
+
+for(const kind of ['unlabelled','opaque label'])test('v0.6.9: five-to-six-to-five automatic cycles find the actual Share anchor around an '+kind+' extra',async()=>{
+  const h=await browser('toolbar',5);await firstToolbarSend(h);
+  h.m.now=130000;finishToolbar(h,optionalActions,'aria-label',row=>optionalMetadata(row,kind));
+  a.equal(h.toolbarRows.at(-1)[3].action,'share');a.equal(h.toolbarRows.at(-1)[4].action,'optional');
+  await toolbarSent(h,240000,2);
+  h.m.now=250000;finishToolbar(h,5);await toolbarSent(h,360000,3);
+  await toolbarSent(h,480000,3);
+});
+
+test('v0.6.9: optional controls appear and disappear across four replies without becoming another continuation key',async()=>{
+  const h=await browser('toolbar',5);await firstToolbarSend(h);
+  h.m.now=130000;finishToolbar(h,['copy','votes','speaker','share','optional-one','optional-two','more'],'aria-label',row=>optionalMetadata(row));
+  await toolbarSent(h,240000,2);
+  h.m.now=250000;finishToolbar(h,optionalActions,'aria-label',row=>optionalMetadata(row,'unlabelled'));
+  await toolbarSent(h,360000,3);
+  h.m.now=370000;finishToolbar(h,5);await toolbarSent(h,480000,4);
+  a.equal(h.m.tabMessages.filter(message=>message.type==='baseline').length,1);
+});
+
+test('v0.6.9: semantic anchors in the wrong order cannot authorise the next reply',async()=>{
+  const h=await browser('toolbar',5);await firstToolbarSend(h);
+  h.m.now=130000;finishToolbar(h,['copy','votes','speaker','more','optional','share'],'aria-label',row=>optionalMetadata(row));
+  await h.at(240000);a.equal(h.m.clicks,1);a.equal((await h.get()).t.reason,'toolbar-unmatched');
+  a.equal(h.local.nex040History.keys.length,1);
+});
+
+for(const duplicate of ['Copy','Share','More actions'])test('v0.6.9: an optional position cannot hide a duplicate '+duplicate+' anchor',async()=>{
+  const h=await browser('toolbar',5);await firstToolbarSend(h);
+  h.m.now=130000;finishToolbar(h,optionalActions,'aria-label',row=>{row[4].attrs['aria-label']=duplicate;});
+  await h.at(240000);a.equal(h.m.clicks,1);a.equal((await h.get()).t.reason,'toolbar-unmatched');
+  a.equal(h.local.nex040History.keys.length,1);
+});
+
+test('v0.6.9: conflicting known identities stay invalid inside the optional region',async()=>{
+  const h=await browser('toolbar',5);await firstToolbarSend(h);
+  h.m.now=130000;finishToolbar(h,optionalActions,'aria-label',row=>{row[4].attrs['aria-label']='Share';row[4].attrs.title='More actions';});
+  await h.at(240000);a.equal(h.m.clicks,1);a.equal((await h.get()).t.reason,'toolbar-unmatched');
+  a.equal(h.local.nex040History.keys.length,1);
+});
+
+for(const [description,attrs,category] of [
+  ['a known testid-title conflict',{'aria-label':'Context action','data-testid':'copy-turn-action-button',title:'Share'},'conflict'],
+  ['a recognised duplicate Copy testid',{'aria-label':'Context action','data-testid':'copy-turn-action-button'},'ambiguous'],
+])test('v0.6.9: an opaque primary label cannot hide '+description+' inside the optional region',async()=>{
+  const h=await browser('toolbar',5);await firstToolbarSend(h);
+  h.m.now=130000;finishToolbar(h,optionalActions,'aria-label',row=>{
+    Object.assign(row[4].attrs,attrs);
+  });
+  await h.at(240000);a.equal(h.m.clicks,1);a.equal((await h.get()).t.reason,'toolbar-unmatched');
+  const inspected=await h.contentRequest({type:'inspect',path:'/c/automatic-test'});
+  a.equal(inspected.toolbar.latest.actions[4],category);a.equal(inspected.toolbar.latest.valid,false);
+  a.equal(h.local.nex040History.keys.length,1);
+});
+
+test('v0.6.9: optional extras without a bounded common group retain strict fallback matching',async()=>{
+  const h=await browser('toolbar',5);await firstToolbarSend(h);
+  h.m.now=130000;finishToolbar(h,optionalActions,'aria-label',row=>{
+    optionalMetadata(row);for(const button of row)button.parentElement=null;
+  });
+  await h.at(240000);a.equal(h.m.clicks,1);a.equal((await h.get()).t.reason,'toolbar-unmatched');
+  a.equal(h.local.nex040History.keys.length,1);
+});
+
+test('v0.6.9: unknown actions before Share cannot use the optional-extra allowance',async()=>{
+  const h=await browser('toolbar',5);await firstToolbarSend(h);
+  h.m.now=130000;finishToolbar(h,['copy','votes','speaker','optional','share','more'],'aria-label',row=>optionalMetadata(row));
+  await h.at(240000);a.equal(h.m.clicks,1);a.equal((await h.get()).t.reason,'toolbar-unmatched');
+  a.equal(h.local.nex040History.keys.length,1);
+});
+
+for(const [description,change] of [
+  ['optional control remount',h=>h.remountToolbarButton(4)],
+  ['actual Share artwork outside the old edge positions',h=>{h.toolbarRows[0][3].shape='changed-actual-share';}],
+  ['optional control artwork',h=>{h.toolbarRows[0][4].shape='changed-optional-control';}],
+])test('v0.6.9: '+description+' after authorization blocks Send without retrying the reserved key',async()=>{
+  const h=await browser('toolbar',optionalActions);toolbarMetadata(h.toolbarRows[0]);optionalMetadata(h.toolbarRows[0]);
+  a.equal((await h.arm()).ok,true);
+  h.m.afterAuthorization=()=>{change(h);h.mutate();};
+  await h.at(120000);const held=await h.get();
+  a.equal(h.m.clicks,0);a.equal(held.sentCount,0);a.equal(held.t.paused,true);a.equal(held.t.reason,'reply-binding-changed');
+  a.equal(h.local.nex040History.keys.length,1);
+  h.m.afterAuthorization=null;await h.at(360000);a.equal(h.m.clicks,0);a.equal(h.local.nex040History.keys.length,1);
+});
+
+function copyWithAuxiliaryTitle(row,primary){
+  const copy=row[0];
+  if(primary==='testid'){
+    delete copy.attrs['aria-label'];copy.attrs['data-testid']='copy-turn-action-button';
+  }
+  copy.attrs.title='Copy response (Ctrl+C)';
+}
+
+for(const primary of ['aria-label','testid'])test('v0.6.9: recognised Copy '+primary+' takes precedence over an unclassified auxiliary title',async()=>{
+  const h=await browser('toolbar',5);toolbarMetadata(h.toolbarRows[0]);copyWithAuxiliaryTitle(h.toolbarRows[0],primary);
+  await firstToolbarSend(h,null);
+  h.m.now=130000;finishToolbar(h,5,'aria-label',row=>{copyWithAuxiliaryTitle(row,primary);row[0].shape='copied-checkmark';});
+  await toolbarSent(h,240000,2);
+});
+
+test('v0.6.9: an unknown primary aria-label remains invalid even with a recognised Copy testid',async()=>{
+  const h=await browser('toolbar',5);await firstToolbarSend(h);
+  h.m.now=130000;finishToolbar(h,5,'aria-label',row=>{row[0].attrs['aria-label']='Purchase account';row[0].attrs['data-testid']='copy-turn-action-button';});
+  await h.at(240000);a.equal(h.m.clicks,1);a.equal((await h.get()).t.reason,'toolbar-unmatched');
+  a.equal(h.local.nex040History.keys.length,1);
+});
+
+test('v0.6.9: an unknown title without any recognised primary identity cannot be ignored',async()=>{
+  const h=await browser('toolbar',5);await firstToolbarSend(h);
+  h.m.now=130000;finishToolbar(h,5,'aria-label',row=>{delete row[0].attrs['aria-label'];row[0].attrs.title='Unclassified response action';});
+  await h.at(240000);a.equal(h.m.clicks,1);a.equal((await h.get()).t.reason,'toolbar-unmatched');
+  a.equal(h.local.nex040History.keys.length,1);
 });
