@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>NEX Continuity Bridge</title><link rel="stylesheet" href="popup.css"></head>
+<body><main>
+<header><div class="mark">N</div><div><h1>NEX Continuity Bridge</h1><p class="sub">v0.5.0 &nbsp; / &nbsp; Phase 0 &nbsp; / &nbsp; Gate 0 pending</p></div><span class="clock">120 s</span></header>
+<section class="status-box">
+<div id="mode">CONNECTING</div><p id="status">Checking this tab…</p>
+<progress id="progress" max="120" value="0" aria-label="Time to next check"></progress>
+<div class="row small"><span id="detail">One conversation only</span><span id="count"></span></div>
+</section>
+<div class="settings">
+<label>Task ID<input id="task" type="text" maxlength="40" value="G-0" autocomplete="off" spellcheck="false"></label>
+<label>Direction<select id="intent"><option value="🔍">Review</option><option value="▶">Continue</option></select></label>
+<label>Result<select id="delta"><option value="?">? Open</option><option value="✓">✓ Pass</option><option value="✗">✗ Fail</option></select></label>
+</div>
+<label class="toggle"><input type="checkbox" id="autoFill" checked> Prepare a draft after a fresh reply</label>
+<div class="buttons"><button id="arm" class="primary" disabled>Arm this chat</button><button id="stop" disabled>Stop monitor</button></div>
+<div class="buttons"><button id="pick">Pick input</button><button id="inspect">Check input</button></div>
+<button id="resolve" class="secondary" hidden>Review uncertain draft</button>
+<p id="feedback" role="status"></p>
+<div class="row"><h2>Phase 0 prompt</h2><button id="copy" class="copy">Copy JSON</button></div>
+<textarea id="prompt" rows="3" readonly aria-label="Prompt preview" spellcheck="false"></textarea>
+<button id="newChat" class="secondary" hidden>Copy G-0 and open a new chat</button>
+<p class="note">Keep this chat visible. Check the work before you press Send. Stop if progress stalls or a hold applies.</p>
+<details><summary>Local activity</summary><ol id="log"></ol></details>
+</main><script src="core.js"></script><script src="popup.js"></script></body></html>

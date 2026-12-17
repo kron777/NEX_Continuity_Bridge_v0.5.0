@@ -1,0 +1,38 @@
+{
+  "manifest_version": 3,
+  "name": "NEX Continuity Bridge",
+  "version": "0.5.0",
+  "description": "Prepare one NEX Phase 0 draft per new reply in the selected ChatGPT tab. Check every two minutes. You review and send.",
+  "permissions": [
+    "storage",
+    "activeTab",
+    "notifications"
+  ],
+  "host_permissions": [
+    "https://chatgpt.com/*"
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "NEX Continuity Bridge",
+    "default_icon": "icon.png"
+  },
+  "icons": {
+    "128": "icon.png"
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://chatgpt.com/*"
+      ],
+      "js": [
+        "core.js",
+        "content.js"
+      ],
+      "run_at": "document_idle",
+      "all_frames": false
+    }
+  ]
+}

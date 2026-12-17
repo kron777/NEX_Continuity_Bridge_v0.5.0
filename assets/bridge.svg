@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="440" viewBox="0 0 1440 440" role="img" aria-labelledby="title">
+<title id="title">NEX Continuity Bridge — from reply to draft</title>
+<defs>
+<radialGradient id="bg" cx=".74" cy=".49" r=".74"><stop stop-color="#123e4a"/><stop offset=".56" stop-color="#0b1c2a"/><stop offset="1" stop-color="#080f19"/></radialGradient>
+<linearGradient id="line"><stop stop-color="#7ab8ff" stop-opacity="0"/><stop offset=".29" stop-color="#7feaff"/><stop offset=".65" stop-color="#70ffca"/><stop offset="1" stop-color="#b2fbd3" stop-opacity="0"/></linearGradient>
+<pattern id="dots" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="12" cy="12" r="1" fill="#9af6ee" opacity=".16"/></pattern>
+<radialGradient id="halo"><stop stop-color="#aeffe8" stop-opacity=".7"/><stop offset="1" stop-color="#53f2ef" stop-opacity="0"/></radialGradient>
+</defs>
+<rect width="1440" height="440" rx="24" fill="url(#bg)"/>
+<rect x="672" width="768" height="440" fill="url(#dots)"/>
+<g font-family="DejaVu Sans, sans-serif">
+<rect x="70" y="63" width="48" height="48" rx="13" fill="#122f39" stroke="#68e1c4"/>
+<path d="M82 101V74l24 26V73" fill="none" stroke="#96ffdf" stroke-width="5"/>
+<text x="138" y="96" fill="#92f5d5" font-weight="bold" font-size="24" letter-spacing="6">NEX</text>
+<text x="66" y="205" fill="#f1f7fc" font-size="68" font-weight="bold" letter-spacing="-3">Continuity Bridge</text>
+<text x="71" y="263" fill="#b4cbdd" font-size="27">A fresh reply. One draft. You decide.</text>
+<g font-family="DejaVu Sans Mono, monospace" font-size="17" letter-spacing="2">
+<circle cx="81" cy="355" r="6" fill="#7bffd2"/><text x="101" y="361" fill="#98f7da">V0.5.0</text>
+<text x="211" y="361" fill="#8da8bc">/   BRAVE   /   120 S</text>
+</g></g>
+<g fill="none" stroke="url(#line)" stroke-width="1.6">
+<path opacity="0.28" d="M650 200.0 C800 610.0 900 -80.0 1060 220 S1310 575.0 1490 30.0"/>
+<path opacity="0.30" d="M650 205.2 C800 596.5 900 -73.2 1060 220 S1310 560.5 1490 35.5"/>
+<path opacity="0.31" d="M650 210.5 C800 583.0 900 -66.5 1060 220 S1310 546.0 1490 41.0"/>
+<path opacity="0.33" d="M650 215.8 C800 569.5 900 -59.8 1060 220 S1310 531.5 1490 46.5"/>
+<path opacity="0.34" d="M650 221.0 C800 556.0 900 -53.0 1060 220 S1310 517.0 1490 52.0"/>
+<path opacity="0.36" d="M650 226.2 C800 542.5 900 -46.2 1060 220 S1310 502.5 1490 57.5"/>
+<path opacity="0.37" d="M650 231.5 C800 529.0 900 -39.5 1060 220 S1310 488.0 1490 63.0"/>
+<path opacity="0.39" d="M650 236.8 C800 515.5 900 -32.8 1060 220 S1310 473.5 1490 68.5"/>
+<path opacity="0.40" d="M650 242.0 C800 502.0 900 -26.0 1060 220 S1310 459.0 1490 74.0"/>
+<path opacity="0.42" d="M650 247.2 C800 488.5 900 -19.2 1060 220 S1310 444.5 1490 79.5"/>
+<path opacity="0.43" d="M650 252.5 C800 475.0 900 -12.5 1060 220 S1310 430.0 1490 85.0"/>
+<path opacity="0.45" d="M650 257.8 C800 461.5 900 -5.8 1060 220 S1310 415.5 1490 90.5"/>
+<path opacity="0.46" d="M650 263.0 C800 448.0 900 1.0 1060 220 S1310 401.0 1490 96.0"/>
+<path opacity="0.48" d="M650 268.2 C800 434.5 900 7.8 1060 220 S1310 386.5 1490 101.5"/>
+<path opacity="0.49" d="M650 273.5 C800 421.0 900 14.5 1060 220 S1310 372.0 1490 107.0"/>
+<path opacity="0.51" d="M650 278.8 C800 407.5 900 21.2 1060 220 S1310 357.5 1490 112.5"/>
+<path opacity="0.52" d="M650 284.0 C800 394.0 900 28.0 1060 220 S1310 343.0 1490 118.0"/>
+<path opacity="0.54" d="M650 289.2 C800 380.5 900 34.8 1060 220 S1310 328.5 1490 123.5"/>
+<path opacity="0.55" d="M650 294.5 C800 367.0 900 41.5 1060 220 S1310 314.0 1490 129.0"/>
+<path opacity="0.56" d="M650 299.8 C800 353.5 900 48.2 1060 220 S1310 299.5 1490 134.5"/>
+<path opacity="0.58" d="M650 305.0 C800 340.0 900 55.0 1060 220 S1310 285.0 1490 140.0"/>
+<path opacity="0.59" d="M650 310.2 C800 326.5 900 61.8 1060 220 S1310 270.5 1490 145.5"/>
+<path opacity="0.61" d="M650 315.5 C800 313.0 900 68.5 1060 220 S1310 256.0 1490 151.0"/>
+<path opacity="0.62" d="M650 320.8 C800 299.5 900 75.2 1060 220 S1310 241.5 1490 156.5"/>
+<path opacity="0.64" d="M650 326.0 C800 286.0 900 82.0 1060 220 S1310 227.0 1490 162.0"/>
+<path opacity="0.66" d="M650 331.2 C800 272.5 900 88.8 1060 220 S1310 212.5 1490 167.5"/>
+<path opacity="0.67" d="M650 336.5 C800 259.0 900 95.5 1060 220 S1310 198.0 1490 173.0"/>
+<path opacity="0.69" d="M650 341.8 C800 245.5 900 102.2 1060 220 S1310 183.5 1490 178.5"/>
+<path opacity="0.70" d="M650 347.0 C800 232.0 900 109.0 1060 220 S1310 169.0 1490 184.0"/>
+<path opacity="0.72" d="M650 352.2 C800 218.5 900 115.8 1060 220 S1310 154.5 1490 189.5"/>
+<path opacity="0.73" d="M650 357.5 C800 205.0 900 122.5 1060 220 S1310 140.0 1490 195.0"/>
+<path opacity="0.74" d="M650 362.8 C800 191.5 900 129.2 1060 220 S1310 125.5 1490 200.5"/>
+<path opacity="0.76" d="M650 368.0 C800 178.0 900 136.0 1060 220 S1310 111.0 1490 206.0"/>
+<path opacity="0.77" d="M650 373.2 C800 164.5 900 142.8 1060 220 S1310 96.5 1490 211.5"/>
+<path opacity="0.79" d="M650 378.5 C800 151.0 900 149.5 1060 220 S1310 82.0 1490 217.0"/>
+<path opacity="0.81" d="M650 383.8 C800 137.5 900 156.2 1060 220 S1310 67.5 1490 222.5"/>
+<path opacity="0.82" d="M650 389.0 C800 124.0 900 163.0 1060 220 S1310 53.0 1490 228.0"/>
+<path opacity="0.84" d="M650 394.2 C800 110.5 900 169.8 1060 220 S1310 38.5 1490 233.5"/>
+<path opacity="0.85" d="M650 399.5 C800 97.0 900 176.5 1060 220 S1310 24.0 1490 239.0"/>
+<path opacity="0.86" d="M650 404.8 C800 83.5 900 183.2 1060 220 S1310 9.5 1490 244.5"/>
+<path opacity="0.88" d="M650 410.0 C800 70.0 900 190.0 1060 220 S1310 -5.0 1490 250.0"/>
+</g>
+<g transform="translate(867 220)"><ellipse rx="62" ry="153" stroke="#89f6e5" stroke-width="2" opacity=".58" fill="none"/><ellipse rx="77" ry="175" stroke="#a4ffec" stroke-dasharray="2 8" opacity=".4" fill="none"/>
+<circle cy="-153" r="22" fill="url(#halo)"/><circle cy="-153" r="4" fill="#defff9"/>
+<circle cy="153" r="22" fill="url(#halo)"/><circle cy="153" r="4" fill="#defff9"/>
+</g>
+<g transform="translate(1253 220)"><ellipse rx="62" ry="153" stroke="#89f6e5" stroke-width="2" opacity=".58" fill="none"/><ellipse rx="77" ry="175" stroke="#a4ffec" stroke-dasharray="2 8" opacity=".4" fill="none"/>
+<circle cy="-153" r="22" fill="url(#halo)"/><circle cy="-153" r="4" fill="#defff9"/>
+<circle cy="153" r="22" fill="url(#halo)"/><circle cy="153" r="4" fill="#defff9"/>
+</g>
+<circle cx="1060" cy="220" r="55" fill="url(#halo)"/><circle cx="1060" cy="220" r="7" fill="white"/></svg>
