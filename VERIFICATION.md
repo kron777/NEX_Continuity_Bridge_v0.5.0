@@ -24,7 +24,7 @@ These are offline extension checks. They are not live Brave or ChatGPT results a
 
 ## Remaining live check
 
-The attempted connected-browser inspection timed out. The candidate has not been installed or armed on the user's machine by this session.
+The first connected-browser attempt timed out. A retry connected successfully to Brave. Its URL security policy blocked access to the extensions-management page, and the target NEX chat was already controlled by another browser session. No alternate route was used to bypass those limits. The candidate has not been installed or armed on the user's machine by this session.
 
 1. Load this candidate and confirm v0.6.0 in the popup. Refresh the target chat after updating the extension.
 2. In the intended NEX conversation, leave a finished reply, its toolbar and the empty composer visible. Close extra chat panels and wait 12 seconds after typing.

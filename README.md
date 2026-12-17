@@ -89,7 +89,7 @@ With a recent Node.js version, run from the repository root:
 node --test tests/*.test.cjs
 ```
 
-**172/172 offline checks passed for v0.6.0**, including consecutive automatic cycles using native IDs, feedback buttons and unlabelled reply toolbars. The test suite runs the real extension scripts with simulated browser controls. **Live Brave verification of v0.6.0 has not completed:** the attempted browser connection timed out. Source changes and offline checks do not prove that an installed copy is running.
+**172/172 offline checks passed for v0.6.0**, including consecutive automatic cycles using native IDs, feedback buttons and unlabelled reply toolbars. The test suite runs the real extension scripts with simulated browser controls. **Live Brave verification of v0.6.0 has not completed:** the first connection timed out; a retry connected to Brave, but browser security policy blocked its extensions-management page and the target chat was already owned by another browser session. Source changes and offline checks do not prove that an installed copy is running.
 
 A complete live check must observe the installed version, one automatic continuation from a finished reply, a new reply followed by the next continuation, no repeat submission for the same reply, and a working stop. Actual check and send times should be visible in **Local activity**.
 
