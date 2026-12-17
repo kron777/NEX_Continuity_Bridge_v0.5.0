@@ -2,6 +2,12 @@
 
 Date: 17 December 2026 (South Africa).
 
+## Latest installed report
+
+After the supplied screenshot showed v0.6.4 installed, a continuation prompt reached the conversation. The user then reported that the extension appeared to be working. This is an initial user-reported live success, superseding the earlier status that no successful send had been reported.
+
+The report does not include an independent capture of the Send click, consecutive-cycle activity counters or a live Stop check. Those observations remain outstanding. The source and offline evidence below retain their original scope; no claim of universal browser compatibility or a completed autonomous NEX development cycle follows from this report.
+
 ## Current correction after the prepared prompt was not sent
 
 The supplied screenshot records 17 December 2026, South Africa time, at 18:39:13: **Waiting for draft confirmation**, **Sending continuation · waiting for response to start**, then **Send blocked · inspect the composer**. The complete continuation remains in an expanded input with an enabled Send control. In the v0.6.3 source, that middle log entry occurs when durable authorization succeeds, before the final page check and click. The evidence narrows the failure to those final checks or next-cycle setup; it does not establish which condition changed.
@@ -100,7 +106,7 @@ Those tests established the correction in a simulated browser. The subsequent in
 
 ## v0.6.4 verification
 
-`node --test --test-reporter=tap tests/*.test.cjs`: **241 tests passed; 0 failed; 0 skipped**. The v0.6.4 archive contains the full report at `verification/offline-tests.tap`. All four JavaScript files passed syntax checks; popup element references, version consistency and Git whitespace checks passed.
+`node --test --test-reporter=tap tests/*.test.cjs`: **241 tests passed; 0 failed; 0 skipped**. The [original full TAP report](verification/offline-tests.tap) is retained both in this repository and in the v0.6.4 archive. All four JavaScript files passed syntax checks; popup element references, version consistency and Git whitespace checks passed.
 
 The combined background/content suite has 80 cases. Its new realistic layout and remount scenarios cover the current Send replacing its predecessor; the same toolbar moving above an expanded composer or above the viewport, both after insertion and after authorization; and exactly one further continuation after another completed reply. Negative cases reject replaced or changed frozen controls, a newer row, a replaced input, missing/disabled/multiple Send controls, edited drafts, attachments, hidden or unfocused pages, generation, warnings, changed routes and Stop. Diagnostic assertions check the specific final reason. Structural blockers retain the consumed key, pause with zero clicks and cannot replay at a later check.
 
@@ -110,9 +116,15 @@ Three additional background checks cover stale page code v0.6.3, retention of an
 
 Independent source review checked the frozen binding, current Send acquisition, next-cycle setup, receipt conditions and unchanged one-use reservation. The tests use simulated browser controls; no live send is inferred from them.
 
+## Source and package identity
+
+The preserved `NEX_Continuity_Bridge_v0.6.4.zip` has SHA-256 `524915d12bea95154b89774deb1157f4abce39ac70b445d56401a0d627375464`. Its original source was pushed at commit `dcea5973f15cd4501c2b2e80ce33b1cac4de308e`. Before this documentation update, all 16 local source, asset, documentation and test files matched that package byte for byte. The TAP report added to the repository is copied unchanged from that same archive.
+
+This update records the subsequent installed-user report and retains the original test output. Runtime code, manifest version, assets and test cases remain the tested v0.6.4 bytes. The original ZIP remains unchanged; its documentation predates the live-success report above.
+
 ## Remaining live check
 
-The first connected-browser attempt timed out. Later attempts connected successfully to Brave. Its URL security policy blocked access to the extensions-management page, and the target NEX chat was controlled by another browser session. No alternate route was used to bypass those limits. The latest supplied report shows the v0.6.3 continuation inserted but unsent. This session has not installed or run v0.6.4 on that machine.
+During the earlier investigation, the first connected-browser attempt timed out. Later attempts connected successfully to Brave, but its URL security policy blocked access to the extensions-management page and another browser session controlled the target NEX chat. Installation was performed by the user. The initial v0.6.4 success report is recorded above; a complete independently recorded live check still needs the following observations.
 
 1. Stop the old monitor, load this candidate and confirm v0.6.4 in the popup. Save unsent work, then refresh the target chat after updating the extension and after any active response finishes.
 2. Review any old extension-created continuation left in the input and remove only that draft before re-arming. In the intended NEX conversation, leave a finished reply, its toolbar and the empty composer visible. Close extra chat panels, including a diagnostic Question card after saving its contents, and wait 12 seconds after typing. Check input should show page code 0.6.4 and one input.

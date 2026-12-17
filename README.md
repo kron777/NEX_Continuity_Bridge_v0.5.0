@@ -4,17 +4,19 @@
 
 A Brave extension that keeps one selected **NEX Phase 0** conversation moving. It checks roughly every **120 seconds** and can automatically prepare and send the next continuation after a reply finishes. The original draft and reminder modes remain available.
 
+**Status · 17 December 2026:** 241 passing offline checks and an initial user-reported live success with v0.6.4. A continuation reached the conversation and the user reported that the extension appeared to be working. See [verification](VERIFICATION.md) for the evidence and the remaining consecutive-cycle and Stop checks.
+
 **[Download the extension](https://github.com/kron777/NEX_Continuity_Bridge_v0.5.0/archive/refs/heads/auto-continuation-120s-v0.6.0.zip)** · [Install](#install-in-brave) · [Automatic continuation](#automatic-continuation) · [Manual modes](#manual-draft-and-reminder-modes) · [Troubleshooting](#troubleshooting) · [Tests](#tests-and-verification)
 
 > **Choose how this chat continues.** Enable **Automatically send the next continuation** to send the displayed prompt automatically. Leave it off to review and send each draft yourself. Automatic mode waits while a reply is running and does not start overlapping requests.
 
 ## What v0.6.4 fixes
 
-The latest installed report shows the continuation in the input and an enabled Send button, followed by **Send blocked** in Local activity. The earlier **Sending continuation** entry records authorization, not a successful click.
+The earlier installed v0.6.3 report showed the continuation in the input and an enabled Send button, followed by **Send blocked** in Local activity. Its **Sending continuation** entry recorded authorization, not a successful click.
 
 Two source defects reproduce that sequence. The page can replace the Send button while preparing the prompt, and expanding the input can move the previously verified reply toolbar outside the detector's discovery area. Version 0.6.4 reacquires the current unique enabled Send in the same verified composer. It also freezes the original reply controls before insertion and checks their identity independently of vertical layout changes. Replaced reply controls, a newer reply, changed text, a different composer, lost focus and other existing guards still block sending.
 
-The next reply is tracked from that same verified anchor. Local activity now gives the specific final blocker, and the authorization entry says **Send authorised · final checks**. A send is counted only after generation starts and the composer clears. The screenshot cannot establish which of the reproduced defects occurred on the installed page; successful live sending is still awaiting confirmation.
+The next reply is tracked from that same verified anchor. Local activity now gives the specific final blocker, and the authorization entry says **Send authorised · final checks**. A send is counted only after generation starts and the composer clears. The earlier screenshot cannot establish which of the reproduced defects occurred on the installed page. The subsequent v0.6.4 user report is recorded in the verification section below.
 
 ## Retained v0.6.3 corrections
 
@@ -113,7 +115,7 @@ The active tab and conversation path stay in session storage. Local storage hold
 
 ## Tests and verification
 
-This branch is the v0.6.4 candidate. See [VERIFICATION.md](VERIFICATION.md) for the tested scope and remaining live check.
+This branch contains v0.6.4. See [VERIFICATION.md](VERIFICATION.md) for the tested scope, package identity and live status.
 
 With a recent Node.js version, run from the repository root:
 
@@ -121,9 +123,9 @@ With a recent Node.js version, run from the repository root:
 node --test tests/*.test.cjs
 ```
 
-**241/241 offline checks passed for v0.6.4.** Detailed results are recorded in [VERIFICATION.md](VERIFICATION.md). The integrated browser simulation includes Send replacement, expanding-composer layout changes, a subsequent automatic cycle, specific blocker diagnostics and duplicate prevention. The same new scenarios exposed six failures in the archived v0.6.3 content script. Offline results do not replace the installed-browser check.
+**241/241 offline checks passed for v0.6.4.** The [original TAP report](verification/offline-tests.tap) and [verification record](VERIFICATION.md) preserve the executed results. The integrated browser simulation includes Send replacement, expanding-composer layout changes, a subsequent automatic cycle, specific blocker diagnostics and duplicate prevention. The same new scenarios exposed six failures in the archived v0.6.3 content script. Offline results do not replace the installed-browser check.
 
-**Live automatic sending remains unverified.** The latest supplied screenshot proves automatic prompt insertion and a blocked send. The connected browser's security policy blocks extension management, and the target chat has been owned by another browser session. This session has not installed the v0.6.4 candidate or observed its live Send click.
+**Initial live success is user-reported.** After the v0.6.4 installation shown in the supplied screenshot, the continuation prompt reached the conversation and the user reported that the extension appeared to be working. The available record does not independently capture the Send click, consecutive-cycle counters or a live Stop check.
 
 A complete live check must observe the installed version, one automatic continuation from a finished reply, a new reply followed by the next continuation, no repeat submission for the same reply, and a working stop. Actual check and send times should be visible in **Local activity**.
 
