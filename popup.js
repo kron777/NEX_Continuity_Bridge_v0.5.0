@@ -81,7 +81,7 @@ action('pick',async()=>{await editorAction('pick');window.close();});
 action('inspect',async()=>{
   const r=await editorAction('inspect');
   const automatic=last?.t?.cfg?.autoSend===true;
-  say('Inputs '+(r.inputs===2?'2+':r.inputs)+' · '+(C.reasons[r.reason]||'Check the page')+' · Toolbars '+r.rows+' · Turn ID '+(r.turn?'found':'unavailable')+' · Feedback pairs '+r.pairs+(r.local?(r.observed?' · Generation seen':automatic?' · Waiting for the next continuation':' · Waiting for manual Send'):''));
+  say('Page code '+(r.version||'older version; refresh this tab')+' · Inputs '+(r.inputs===2?'2+':r.inputs)+' · '+(C.reasons[r.reason]||'Check the page')+' · Toolbars '+r.rows+' · Turn ID '+(r.turn?'found':'unavailable')+' · Feedback pairs '+r.pairs+(r.local?(r.observed?' · Generation seen':automatic?' · Waiting for the next continuation':' · Waiting for manual Send'):''));
 });
 action('arm',async()=>{
   const attempt=++armAttempt;

@@ -179,6 +179,7 @@ test('no reply identity or completed toolbar refuses automatic mode',async()=>{
 
 test('contenteditable trusted insertion event does not block our automatic send',async()=>{
   const h=await browser('toolbar');Object.assign(h.editor,{tagName:'DIV',isContentEditable:true,textContent:''});
+  Object.defineProperty(h.editor,'innerText',{get:()=>h.editor.textContent||'\n'});
   await h.arm();await h.at(120000);a.equal(h.m.clicks,1);a.equal((await h.get()).sentCount,1);
   h.m.now=130000;h.finish();await h.at(240000);a.equal(h.m.clicks,2);a.equal((await h.get()).sentCount,2);
 });

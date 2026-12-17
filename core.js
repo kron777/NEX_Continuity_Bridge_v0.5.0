@@ -1,6 +1,7 @@
 /* Pure, testable monitor decisions. No page actions or network requests. */
 (function (root) {
   'use strict';
+  const VERSION = '0.6.1';
   const POLL_MS = 120000;
   const labels = {
     reminder:'Generation control cleared · review manually. No draft',
@@ -83,7 +84,7 @@
     if(ledger.keys.includes(m.key)||(m.key===t.baseline&&!(t.cfg.autoSend&&t.kickoff)))return {kind:'repeat'};
     return {kind:t.cfg.autoFill?'pending':'review',reserve:true};
   }
-  const api={POLL_MS,labels,reasons,reasonCode,targetPath,alertKind,config,prompt,validKey,judge};
+  const api={VERSION,POLL_MS,labels,reasons,reasonCode,targetPath,alertKind,config,prompt,validKey,judge};
   root.NexBridgeCore=api;
   if(typeof module==='object' && module.exports)module.exports=api;
 })(globalThis);

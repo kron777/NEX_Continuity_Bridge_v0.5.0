@@ -55,12 +55,15 @@ async function handle(m,s){
     const arm=crypto.randomUUID();
     let base;
     try{base=await chrome.tabs.sendMessage(tab.id,{type:'baseline',path,arm,autoSend:cfg.autoSend},{frameId:0});}
-    catch{throw Error('Refresh the chat tab once to connect v0.6.0.');}
+    catch{throw Error('Refresh the chat tab once to connect v'+C.VERSION+'.');}
+    if(base?.version!==C.VERSION)return {ok:false,error:'Refresh this ChatGPT tab to load page code v'+C.VERSION+', then start again. The popup and page code do not match.'};
     const waiting=base?.waiting===true&&base?.key===null&&typeof base?.doc==='string'&&!!base.doc;
     if(!base?.ok||(!waiting&&!C.validKey(base.key))){
       const reason=base?.reason||'no-turn';
       const hints={
-        'no-turn':'No stable message ID yet. Wait for the conversation history to appear.',
+        'no-turn':'No completed reply could be confirmed. Keep its toolbar in view and use Check input.',
+        'typing':'Recent input detected. Leave the chat input untouched for 12 seconds.',
+        'draft-present':'A draft or attachment is present. Save it or clear it before starting.',
         'editor-ambiguous':'Multiple chat inputs. Close the right-hand panel, then arm again.',
         'editor-missing':'Input not recognised. Use Pick input and click inside the main typing area.',
         'editor-lost':'Selected input changed. Use Pick input again.',
@@ -72,7 +75,7 @@ async function handle(m,s){
         'limit':'Usage limit. Wait for access.',
         'error':'Check the warning in ChatGPT before arming.'
       };
-      return {ok:false,retry:['no-turn','editor-missing'].includes(reason),error:hints[reason]||'Chat controls unavailable. Check the main conversation.'};
+      return {ok:false,retry:['no-turn','editor-missing','typing'].includes(reason),error:hints[reason]||'Chat controls unavailable. Check the main conversation.'};
     }
     if(cfg.autoSend&&(waiting||base.reminders))return {ok:false,error:'Automatic continuation needs a recognised finished reply. Wait for completion, bring its toolbar into view, leave the input empty for 12 seconds, then start again. Reminders-only cannot send.'};
     const check=await chrome.tabs.get(tab.id);

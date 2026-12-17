@@ -1,7 +1,7 @@
 (() => {
   'use strict';
-  if (globalThis.__nexBridgeV060) return;
-  globalThis.__nexBridgeV060 = true;
+  if (globalThis.__nexBridgeV061) return;
+  globalThis.__nexBridgeV061 = true;
   const core = globalThis.NexBridgeCore;
   let armed = false;
   let armedPath = null;
@@ -127,7 +127,10 @@
     if (!region) return result('unknown', 'composer-missing');
     if (region.matches('[aria-busy="true"]') || controls(region, '[aria-busy="true"]').length) return result('unknown', 'composer-busy');
     // Only an empty/nonempty Boolean is used; never retain or transmit the draft.
-    const hasDraft = Boolean(editorText(editor).replace(/[\u200B-\u200D\uFEFF]/g, ''));
+    // Empty rich-text paragraphs can render as a newline in innerText. Actual
+    // textContent establishes presence; preserve intentional spaces and newlines.
+    const draftContent=String(editor.tagName==='TEXTAREA'?editor.value:editor.textContent||'');
+    const hasDraft = Boolean(draftContent.replace(/[\u200B-\u200D\uFEFF]/g, ''));
     const ownDraft = typeof expectedDraft==='string' && hasDraft && normalize(editorText(editor))===normalize(expectedDraft);
     const attachment = controls(region, '[data-testid*="attachment" i],[data-testid*="file-preview" i],[data-testid*="upload-progress" i],[data-testid*="remove-file" i],button[aria-label*="Remove file" i],button[aria-label*="Remove attachment" i],button[aria-label*="Cancel upload" i]').length > 0;
     const send = controls(region, sendSelector).some(el => !el.disabled && el.getAttribute('aria-disabled') !== 'true');
@@ -459,13 +462,13 @@
         reply({ok:true});return;
       }
       const ui=inspectUI();
-      reply({ok:true,inputs:Math.min(2,visibleAll(document,editable).filter(candidate).length),
+      reply({ok:true,version:core.VERSION,inputs:Math.min(2,visibleAll(document,editable).filter(candidate).length),
         reason:core.reasonCode(ui.reason),rows:rows(findEditor().found[0]).filter(r=>r.y>0).length,rowMode,turn:!!marker(),pairs:pairs().length,local,observed:!!cycle?.busy});return;
     }
     if(m.type==='disarm'&&arm===m.arm){picked=null;disarm();reply({ok:true});return;}
     if(m.type==='baseline'){
       disarm();stopped=false;picking=null;
-      const fail=reason=>reply({ok:false,reason});
+      const fail=reason=>reply({ok:false,reason,version:core.VERSION});
       if(m.path!==route()||document.visibilityState!=='visible'){fail('changed');return;}
       const ui=inspectUI();
       if(ui.kind==='running'&&picked&&!findEditor().found.length){fail('editor-lost');return;}
@@ -473,6 +476,7 @@
       if(['error','limit','length','dialog','unknown'].includes(ui.kind)){
         fail(ui.kind==='unknown'?ui.reason:ui.kind);return;
       }
+      if(ui.kind==='draft'){fail(ui.reason);return;}
       const turn=marker();
       if(!turn){
         const row=ui.kind==='ready'&&!pairs().length?rows(findEditor().found[0]).at(-1):null;
@@ -480,15 +484,15 @@
           rowMode=!!row;template=row;
           local=true;staged=m.arm;
           if(m.autoSend===true)kickoffMarker={id:'baseline-'+m.arm,editor:findEditor().found[0],end:rowMode?row.node:pairs().at(-1)};
-          fingerprint(m.path,'baseline-'+m.arm).then(key=>reply({ok:staged===m.arm&&route()===m.path&&(rowMode?rows(findEditor().found[0]).at(-1)?.node===row.node:!!pairs().length),doc,key,local:true,rowMode}),()=>reply({ok:false}));
+          fingerprint(m.path,'baseline-'+m.arm).then(key=>reply({ok:staged===m.arm&&route()===m.path&&(rowMode?rows(findEditor().found[0]).at(-1)?.node===row.node:!!pairs().length),doc,key,local:true,rowMode,version:core.VERSION}),()=>reply({ok:false,version:core.VERSION}));
           return true;
         }
         // Permit observation only. A missing turn NEVER grants a draft.
         if(!['ready','running'].includes(ui.kind)){fail('no-turn');return;}
-        reminders=typeof MutationObserver==="function";staged=m.arm;reply({ok:true,waiting:true,reminders,doc,key:null});return;
+        reminders=typeof MutationObserver==="function";staged=m.arm;reply({ok:true,waiting:true,reminders,doc,key:null,version:core.VERSION});return;
       }
       staged=m.arm;
-      fingerprint(m.path,turn.id).then(key=>reply({ok:staged===m.arm&&route()===m.path&&marker()?.id===turn.id,doc,key}),()=>reply({ok:false}));
+      fingerprint(m.path,turn.id).then(key=>reply({ok:staged===m.arm&&route()===m.path&&marker()?.id===turn.id,doc,key,version:core.VERSION}),()=>reply({ok:false,version:core.VERSION}));
       return true;
     }
     if(m.type==='watch'&&m.doc===doc&&m.arm===staged&&m.path===route()&&!probing){

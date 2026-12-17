@@ -36,9 +36,10 @@ function harness(local={},session={}){
         messages.push(message);
         if(message.type==='baseline'){
           arm=message.arm;
-          if(tab.waiting)return {ok:true,waiting:true,reminders:!!tab.reminders,key:null,doc:'document'};
-          if(tab.invalidBaseline)return {ok:true,key:'invalid',doc:'document'};
-          return {ok:true,key:A,doc:'document'};
+          if(tab.staleCode)return {ok:true,key:A,doc:'document',...(tab.staleCode==='missing'?{}:{version:tab.staleCode})};
+          if(tab.waiting)return {ok:true,waiting:true,reminders:!!tab.reminders,key:null,doc:'document',version:C.VERSION};
+          if(tab.invalidBaseline)return {ok:true,key:'invalid',doc:'document',version:C.VERSION};
+          return {ok:true,key:A,doc:'document',version:C.VERSION};
         }
         return {ok:true};
       },
@@ -93,6 +94,13 @@ test('automatic continuation is bounded to existing NEX authority',()=>{
   assert.match(prompt,/no new permission/);
   assert.match(prompt,/Do not duplicate/);
   assert.doesNotThrow(()=>JSON.parse(C.prompt({autoSend:false})));
+});
+
+for(const version of ['missing','0.6.0'])test('stale page code '+version+' gives refresh guidance and cannot arm',async()=>{
+  const h=harness();h.tab.staleCode=version;
+  const result=await h.arm();assert.equal(result.ok,false);assert.match(result.error,/Refresh this ChatGPT tab/);
+  assert.equal((await h.get()).t,null);assert.deepEqual(h.local.nex040History?.keys||[],[]);
+  delete h.tab.staleCode;assert.equal((await h.arm()).ok,true);
 });
 
 test('first automatic continuation waits two minutes and uses the current finished baseline once',async()=>{

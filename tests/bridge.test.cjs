@@ -19,7 +19,7 @@ test('only established chat routes',()=>{
 test('popup IDs match code and manifest paths exist',()=>{
  const html=read('popup.html');for(const x of read('popup.js').matchAll(/\$\('([^']+)'\)/g))a.ok(html.includes('id="'+x[1]+'"'),x[1]);
  const m=JSON.parse(read('manifest.json'));for(const p of [m.background.service_worker,m.action.default_popup,m.action.default_icon,...m.content_scripts[0].js])a.ok(read(p).length);
- a.deepEqual(m.permissions,['storage','activeTab','notifications']);a.equal(m.version,'0.6.0');
+ a.deepEqual(m.permissions,['storage','activeTab','notifications']);a.equal(m.version,'0.6.1');a.equal(m.version,C.VERSION);
 });
 for (const [label,msg] of Object.entries({draft:{kind:'draft'},running:{kind:'running'},hidden:{kind:'hidden'},unknown:{kind:'xyz'},modal:{kind:'dialog'},stop:{kind:'stopped'},limit:{kind:'limit'},length:{kind:'length'},error:{kind:'error'},changed:{kind:'changed'},emptyID:{key:null},unfinished:{done:false},baseline:{key:A},used:{key:D}})){
  test('no draft on '+label,()=>a.ok(!C.judge({last:0,baseline:A,cfg:C.config()},{key:B,done:true,kind:'ready',...msg},{keys:[D]},120000).reserve));
@@ -30,7 +30,7 @@ function harness(local={}){
  function area(obj){return {get:async k=>structuredClone({[k]:obj[k]}),set:async kv=>{if(badWrite)throw Error('storage unavailable');Object.assign(obj,structuredClone(kv));}};}
  const chrome={runtime:{id:'x',getURL:s=>'chrome-extension://x/'+s,onMessage:{addListener(fn){listener=fn;}}},
  storage:{local:area(local),session:area(session)},notifications:{async create(){}},action:{async setBadgeText(){},async setBadgeBackgroundColor(){}},
- tabs:{async get(){return {...tab};},async sendMessage(id,m){if(m.type==="baseline"){arm=m.arm;if(tab.reminders)return {ok:true,waiting:true,reminders:true,key:null,doc:'doc'};if(tab.wait)return {ok:true,waiting:true,key:null,doc:'doc'};if(tab.reason)return {ok:false,reason:tab.reason};}return {ok:true,key:A,doc:'doc'};},
+ tabs:{async get(){return {...tab};},async sendMessage(id,m){if(m.type==="baseline"){arm=m.arm;if(tab.reminders)return {ok:true,waiting:true,reminders:true,key:null,doc:'doc',version:C.VERSION};if(tab.wait)return {ok:true,waiting:true,key:null,doc:'doc',version:C.VERSION};if(tab.reason)return {ok:false,reason:tab.reason,version:C.VERSION};}return {ok:true,key:A,doc:'doc',version:C.VERSION};},
  onUpdated:{addListener(fn){events.updated=fn;}},onRemoved:{addListener(fn){events.removed=fn;}}}};
  const ctx=vm.createContext({chrome,URL,Date:class extends Date{static now(){return now;}},crypto:{randomUUID:()=>String(++serial)}});
  ctx.importScripts=f=>vm.runInContext(read(f),ctx);ctx.importScripts('background.js');

@@ -1,6 +1,6 @@
 ![NEX Continuity Bridge](assets/bridge.svg)
 
-# NEX Continuity Bridge · v0.6.0
+# NEX Continuity Bridge · v0.6.1
 
 A Brave extension that keeps one selected **NEX Phase 0** conversation moving. It checks roughly every **120 seconds** and can automatically prepare and send the next continuation after a reply finishes. The original draft and reminder modes remain available.
 
@@ -8,13 +8,17 @@ A Brave extension that keeps one selected **NEX Phase 0** conversation moving. I
 
 > **Choose how this chat continues.** Enable **Automatically send the next continuation** to send the displayed prompt automatically. Leave it off to review and send each draft yourself. Automatic mode waits while a reply is running and does not start overlapping requests.
 
+## What v0.6.1 fixes
+
+An empty rich-text input can render as a line break. Version 0.6.0 could mistake that for a draft and report an unrelated missing-message-ID error. Version 0.6.1 distinguishes empty formatting from actual text, reports drafts and recent typing directly, and checks that the popup and page code versions match. Refresh the ChatGPT tab after reloading the extension.
+
 ## Install in Brave
 
 1. Download the ZIP above and extract it to a folder you intend to keep.
 2. Open `brave://extensions`. If you are upgrading, stop the previous monitor and disable the old copy first.
 3. Enable **Developer mode**, choose **Load unpacked**, and select the folder containing [manifest.json](manifest.json). If you replaced files in an existing unpacked installation, use its **Reload** button.
 4. Pin the **N** icon. Save any unsent work, then refresh the ChatGPT tab once so it loads the updated extension code.
-5. Open the extension and confirm that its header says **v0.6.0** before starting it again.
+5. Open the extension and confirm that its header says **v0.6.1** before starting it again.
 
 No build step, API key, desktop helper or external server is required. Keep the computer and browser running and the selected ChatGPT tab visible and focused. Browser sleep, suspension and timer throttling can delay a check.
 
@@ -64,6 +68,7 @@ Automatic mode requires a usable completed-reply detector and rejects a reminder
 
 ## Troubleshooting
 
+- **A second reply box is open?** Close any diagnostic Question card or extra chat panel after saving its contents. The extension requires one input and waits for active generation to finish.
 - **No continuation yet?** Open **Local activity** to see the actual check times and the current reason for waiting. Choose **Check input** for the editor count, toolbar count and turn ID status.
 - **Only drafts appear?** Confirm that **Automatically send the next continuation** is enabled. Stop the monitor before changing modes, then start it again. An upgrade preserves previous manual settings.
 - **Two inputs?** Close the side panel. For an unrecognised input, stop the monitor, choose **Pick input**, click inside the main typing area and start again.
@@ -81,7 +86,7 @@ The active tab and conversation path stay in session storage. Local storage hold
 
 ## Tests and verification
 
-This branch is the v0.6.0 candidate. See [VERIFICATION.md](VERIFICATION.md) for the tested scope and remaining live check.
+This branch is the v0.6.1 candidate. See [VERIFICATION.md](VERIFICATION.md) for the tested scope and remaining live check.
 
 With a recent Node.js version, run from the repository root:
 
@@ -89,7 +94,7 @@ With a recent Node.js version, run from the repository root:
 node --test tests/*.test.cjs
 ```
 
-**172/172 offline checks passed for v0.6.0**, including consecutive automatic cycles using native IDs, feedback buttons and unlabelled reply toolbars. The test suite runs the real extension scripts with simulated browser controls. **Live Brave verification of v0.6.0 has not completed:** the first connection timed out; a retry connected to Brave, but browser security policy blocked its extensions-management page and the target chat was already owned by another browser session. Source changes and offline checks do not prove that an installed copy is running.
+**183/183 offline checks passed for v0.6.1**, including consecutive automatic cycles using native IDs, feedback buttons and unlabelled reply toolbars. The test suite runs the real extension scripts with simulated browser controls. **Live Brave verification of v0.6.1 has not completed:** the first connection timed out; a retry connected to Brave, but browser security policy blocked its extensions-management page and the target chat was already owned by another browser session. Source changes and offline checks do not prove that an installed copy is running.
 
 A complete live check must observe the installed version, one automatic continuation from a finished reply, a new reply followed by the next continuation, no repeat submission for the same reply, and a working stop. Actual check and send times should be visible in **Local activity**.
 

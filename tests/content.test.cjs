@@ -238,3 +238,73 @@ test('Work with ChatGPT contenteditable and trusted Enter, no IDs or labels on b
  h.start();h.editor.textContent='';h.row(875);h.end();h.sp.issue=()=>{};
  await h.tick();a.equal(h.sent[1].status,'filled');a.equal(h.editor.textContent,C.prompt());
 });
+
+test('visually empty rich-text line break can arm automatic toolbar detection',async()=>{
+ const h=await toolbar();
+ // An empty contenteditable paragraph can render a line break through innerText
+ // while containing no text node. It is still an empty composer.
+ Object.assign(h.editor,{tagName:'DIV',isContentEditable:true,textContent:'',innerText:'\n'});
+ const check=await h.call({type:'inspect'});
+ a.equal(check.inputs,1);a.equal(check.rows,1);a.equal(check.turn,false);
+ a.notEqual(check.reason,'draft-present');
+ const baseline=await h.call({type:'baseline',autoSend:true});
+ a.equal(baseline.ok,true);a.equal(baseline.rowMode,true);a.equal(baseline.local,true);
+ a.ok(C.validKey(baseline.key));
+});
+
+for(const [label,value] of [['space',' '],['newline','\n'],['tab','\t']]){
+ test('real rich-text '+label+' is preserved and diagnosed as a draft',async()=>{
+  const h=await toolbar();
+  Object.assign(h.editor,{tagName:'DIV',isContentEditable:true,textContent:value,innerText:value});
+  a.equal((await h.call({type:'inspect'})).reason,'draft-present');
+  const baseline=await h.call({type:'baseline',autoSend:true});
+  a.equal(baseline.ok,false);a.equal(baseline.reason,'draft-present');
+  a.equal(h.editor.textContent,value);a.equal(h.sent.length,0);
+ });
+}
+
+test('a textarea containing only a user newline cannot be mistaken for empty rich text',async()=>{
+ const h=await toolbar();h.editor.value='\n';
+ const baseline=await h.call({type:'baseline',autoSend:true});
+ a.equal(baseline.ok,false);a.equal(baseline.reason,'draft-present');
+ a.equal(h.editor.value,'\n');a.equal(h.sent.length,0);
+});
+
+test('recent interaction reports typing, then the same toolbar arms after the quiet period',async()=>{
+ const h=await toolbar();
+ h.events.pointerdown({type:'pointerdown',isTrusted:true,target:h.editor});
+ const check=await h.call({type:'inspect'});
+ a.equal(check.reason,'typing');a.equal(check.rows,1);
+ const waiting=await h.call({type:'baseline',autoSend:true});
+ a.equal(waiting.ok,false);a.equal(waiting.reason,'typing');
+ h.sp.now=13000;
+ const ready=await h.call({type:'baseline',autoSend:true});
+ a.equal(ready.ok,true);a.equal(ready.rowMode,true);
+ a.equal(h.editor.value,'');a.equal(h.sent.length,0);
+});
+
+test('an attachment with an empty composer reports a draft instead of a missing turn',async()=>{
+ const h=await toolbar();h.sp.file=true;
+ a.equal((await h.call({type:'inspect'})).reason,'draft-present');
+ const baseline=await h.call({type:'baseline',autoSend:true});
+ a.equal(baseline.ok,false);a.equal(baseline.reason,'draft-present');
+ a.equal(h.editor.value,'');a.equal(h.sent.length,0);
+});
+
+test('visible generation is reported directly even with a previous completed toolbar',async()=>{
+ const h=await toolbar();h.busy();
+ const check=await h.call({type:'inspect'});
+ a.equal(check.reason,'generation-control');a.equal(check.rows,1);
+ const baseline=await h.call({type:'baseline',autoSend:true});
+ a.equal(baseline.ok,true);a.equal(baseline.waiting,true);a.equal(baseline.key,null);
+ a.equal(h.editor.value,'');a.equal(h.sent.length,0);
+});
+
+test('a second input still blocks arming despite an identifiable reply toolbar',async()=>{
+ const h=await toolbar();h.sp.dual=true;
+ const check=await h.call({type:'inspect'});
+ a.equal(check.inputs,2);a.equal(check.reason,'editor-ambiguous');a.equal(check.rows,1);
+ const baseline=await h.call({type:'baseline',autoSend:true});
+ a.equal(baseline.ok,false);a.equal(baseline.reason,'editor-ambiguous');
+ a.equal(h.editor.value,'');a.equal(h.sent.length,0);
+});
