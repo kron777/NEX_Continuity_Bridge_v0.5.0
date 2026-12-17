@@ -17,6 +17,12 @@ async function save(t,h){
   await chrome.storage.session.set({[S]:t});
 }
 function log(h,msg){h.events.unshift([Date.now(),msg]);h.events.length=Math.min(h.events.length,60);}
+function timing(t,now=Date.now()){
+  const nextDue=C.dueAt(t);
+  // An overdue hold may be woken by a guarded page transition. Its timer
+  // fallback still waits 120 seconds rather than repeatedly polling at zero.
+  return {nextDue,delay:nextDue>now?nextDue-now:C.POLL_MS};
+}
 async function badge(t,txt){
   try{
     await chrome.action.setBadgeBackgroundColor({tabId:t.id,color:t.paused?'#aa5823':'#146954'});
@@ -81,12 +87,13 @@ async function handle(m,s){
     if(cfg.autoSend&&(waiting||base.reminders))return {ok:false,error:'Automatic continuation needs a recognised finished reply. Wait for completion, bring its toolbar into view, leave the input empty for 12 seconds, then start again. Reminders-only cannot send.'};
     const check=await chrome.tabs.get(tab.id);
     if(!check.active||C.targetPath(check.url)!==path||check.status!=='complete')throw Error('Tab changed. Select the conversation again.');
-    const next={id:tab.id,path,arm,cfg,kickoff:cfg.autoSend,reminders:waiting&&!!base.reminders,rowMode:!!base.rowMode,local:!!base.local,baseline:base.key,doc:base.doc,kind:waiting?'identity':'baseline',last:Date.now(),paused:false,checks:0};
+    const now=Date.now();
+    const next={id:tab.id,path,arm,cfg,kickoff:cfg.autoSend,reminders:waiting&&!!base.reminders,rowMode:!!base.rowMode,local:!!base.local,baseline:base.key,doc:base.doc,kind:waiting?'identity':'baseline',last:now,nextDue:now+C.POLL_MS,paused:false,checks:0};
     if(t)await badge(t,'');
     h.cfg=cfg;log(h,(cfg.autoSend?'Automatic continuation':'Draft monitor')+' · '+cfg.task+' · 120 s');
     await save(next,h);
     try{
-      const res=await chrome.tabs.sendMessage(tab.id,{type:'watch',path,arm,doc:next.doc,autoSend:cfg.autoSend},{frameId:0});
+      const res=await chrome.tabs.sendMessage(tab.id,{type:'watch',path,arm,doc:next.doc,autoSend:cfg.autoSend,nextDue:next.nextDue},{frameId:0});
       if(!res?.ok)throw Error();
     }catch{await end(next,h,'changed');throw Error('Tab unavailable. Re-arm in the intended conversation.');}
     await badge(next,waiting?'WAIT':'2m');return {ok:true,waiting,reminders:next.reminders,rowMode:!!base.rowMode,local:!!base.local};
@@ -116,15 +123,19 @@ async function handle(m,s){
     return {armed:true};
   }
   if(m.type!=='sample')return {armed:false};
+  const sampleReply=result=>({...result,...timing(t)});
   const tab=await chrome.tabs.get(t.id);
-  if(tab.status!=='complete'||C.targetPath(tab.url)!==t.path)return end(t,h,'changed');
-  if(h.pending)return end(t,h,'missed');
+  if(tab.status!=='complete'||C.targetPath(tab.url)!==t.path)return sampleReply(await end(t,h,'changed'));
+  if(h.pending)return sampleReply(await end(t,h,'missed'));
   if(t.reminders&&m.kind==='ready')m.kind='identity';
   if(!tab.active&&['ready','reminder'].includes(m.kind)){m.kind='hidden';m.reason='hidden';}
   const now=Date.now(),decision=C.judge(t,m,h,now);
-  if(decision.pause)return end(t,h,decision.kind);
-  if(decision.skip)return {armed:true,delay:C.POLL_MS-(now-t.last)};
+  if(decision.pause)return sampleReply(await end(t,h,decision.kind));
+  if(decision.skip)return sampleReply({armed:true});
   const gap=now-t.last;
+  // Materialise the legacy deadline before updating last. Only automatic
+  // temporary holds keep an overdue opportunity available for a safe wake.
+  t.nextDue=t.cfg.autoSend&&decision.temporary?C.dueAt(t):now+C.POLL_MS;
   t.kind=decision.kind;t.reason=C.reasonCode(m.reason);t.last=now;t.checks++;t.gap=gap;
   const detail=['reconnecting','tracking'].includes(t.kind)&&t.reason?' · '+C.reasons[t.reason]:'';
   log(h,'+'+(gap/1000).toFixed(1)+' s · '+C.labels[t.kind]+detail);
@@ -134,7 +145,7 @@ async function handle(m,s){
     t.kickoff=false;
     h.keys.unshift(m.key);
     // No automatic eviction of consumed keys. Stop before approaching local storage limits.
-    if(h.keys.length>50000){h.keys.shift();return end(t,h,'error');}
+    if(h.keys.length>50000){h.keys.shift();return sampleReply(await end(t,h,'error'));}
     if(t.cfg.autoFill){
       t.pending=crypto.randomUUID();
       h.pending={token:t.pending,at:now,attempted:false};
@@ -144,7 +155,7 @@ async function handle(m,s){
   await save(t,h);
   await badge(t,['identity','reconnecting','tracking'].includes(t.kind)?'WAIT':t.kind==='review'?'NEXT':fill?'…':'2m');
   if(t.kind==='review'||t.kind==='reminder')await notify(t);
-  return {armed:true,fill};
+  return sampleReply({armed:true,fill});
 }
 chrome.runtime.onMessage.addListener((m,s,reply)=>{
   serial(()=>handle(m,s)).then(reply,e=>reply({ok:false,armed:false,error:String(e.message||e)}));return true;

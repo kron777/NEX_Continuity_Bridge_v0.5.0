@@ -96,7 +96,7 @@ test('automatic continuation is bounded to existing NEX authority',()=>{
   assert.doesNotThrow(()=>JSON.parse(C.prompt({autoSend:false})));
 });
 
-for(const version of ['missing','0.6.0','0.6.1','0.6.2','0.6.3'])test('stale page code '+version+' gives refresh guidance and cannot arm',async()=>{
+for(const version of ['missing','0.6.0','0.6.1','0.6.2','0.6.3','0.6.4'])test('stale page code '+version+' gives refresh guidance and cannot arm',async()=>{
   const h=harness();h.tab.staleCode=version;
   const result=await h.arm();assert.equal(result.ok,false);assert.match(result.error,/Refresh this ChatGPT tab/);
   assert.equal((await h.get()).t,null);assert.deepEqual(h.local.nex040History?.keys||[],[]);
@@ -113,22 +113,133 @@ test('first automatic continuation waits two minutes and uses the current finish
   assert.deepEqual(h.local.nex040History.keys,[A]);
 });
 
+test('watch carries the sending deadline and early focus checks do not move it',async()=>{
+  const h=harness();h.time(10000);await h.arm();
+  assert.equal(h.messages.find(message=>message.type==='watch').nextDue,130000);
+  const held=await h.sample(50000,null,{kind:'unfocused',done:false});
+  assert.equal(held.fill,undefined);assert.equal(held.nextDue,130000);assert.equal(held.delay,80000);
+  const state=await h.get();
+  assert.equal(state.t.last,10000);assert.equal(state.t.checks,0);assert.equal(state.t.nextDue,130000);
+  const early=await h.sample(129999);
+  assert.equal(early.fill,undefined);assert.equal(early.nextDue,130000);assert.equal(early.delay,1);
+  const due=await h.sample(130000);
+  assert.ok(due.fill);assert.equal(due.nextDue,250000);assert.equal(due.delay,120000);
+});
+
 test('a running reply postpones automatic continuation without interrupting it',async()=>{
   const h=harness();await h.arm();
-  assert.equal((await h.sample(120000,null,{kind:'running',done:false})).fill,undefined);
+  const first=await h.sample(120000,null,{kind:'running',done:false});
+  assert.equal(first.fill,undefined);assert.equal(first.nextDue,120000);assert.equal(first.delay,120000);
   assert.equal((await h.get()).t.kickoff,true);
   assert.equal((await h.sample(240000,null,{kind:'running',done:false})).fill,undefined);
-  assert.ok((await h.sample(360000)).fill);
+  assert.equal((await h.get()).t.nextDue,120000);
+  assert.ok((await h.sample(240001)).fill,'a verified finish can use the overdue opportunity');
 });
 
 for(const condition of ['draft','hidden','unfocused','control-focus','dialog','multiple','missing','identity','unknown','reconnecting','tracking']){
   test('automatic mode cannot reserve a continuation while '+condition,async()=>{
     const h=harness();await h.arm();
-    assert.equal((await h.sample(120000,A,{kind:condition})).fill,undefined);
+    const held=await h.sample(120000,A,{kind:condition});
+    assert.equal(held.fill,undefined);assert.equal(held.nextDue,120000);assert.equal(held.delay,120000);
     assert.equal((await h.get()).sentCount,0);
     assert.deepEqual(h.local.nex040History.keys,[]);
+    const recovered=await h.sample(120001);
+    assert.ok(recovered.fill,'only a freshly verified ready sample may recover');
+    assert.equal(recovered.nextDue,240001);assert.equal(recovered.delay,120000);
   });
 }
+
+test('twelve checks with one sent continuation recover immediately after a due focus hold without replay',async()=>{
+  const h=harness(),first=await reserve(h);await h.authorize(first.token);await h.receipt(first.token);
+  for(let check=2;check<=12;check++){
+    const held=await h.sample(check*120000,null,{kind:'unfocused',done:false});
+    assert.equal(held.fill,undefined);assert.equal(held.nextDue,240000);assert.equal(held.delay,120000);
+  }
+  const waiting=await h.get();
+  assert.equal(waiting.t.checks,12);assert.equal(waiting.t.kind,'unfocused');assert.equal(waiting.t.paused,false);
+  assert.equal(waiting.t.last,1440000);assert.equal(waiting.t.nextDue,240000);
+  assert.equal(waiting.sentCount,1);assert.equal(waiting.count,1);assert.equal(waiting.uncertain,false);
+  assert.deepEqual(h.local.nex040History.keys,[A]);
+  const recovered=await h.sample(1440001,B);
+  assert.ok(recovered.fill);assert.equal(recovered.nextDue,1560001);
+  await h.authorize(recovered.fill.token);await h.receipt(recovered.fill.token);
+  assert.equal((await h.get()).sentCount,2);assert.deepEqual(h.local.nex040History.keys,[B,A]);
+  assert.equal((await h.sample(1440002,D)).fill,undefined,'focus recovery does not grant a catch-up send');
+  const repeated=await h.sample(1560001,B);
+  assert.equal(repeated.fill,undefined);assert.equal((await h.get()).t.kind,'repeat');
+  assert.equal(repeated.nextDue,1680001);
+  assert.equal((await h.sample(1560002,D)).fill,undefined);
+});
+
+test('an overdue opportunity still requires both a finished reply and its valid identity',async()=>{
+  const h=harness();await h.arm();
+  const unfinished=await h.sample(120000,A,{done:false});
+  assert.equal(unfinished.fill,undefined);assert.equal(unfinished.nextDue,120000);
+  const unidentified=await h.sample(120001,null);
+  assert.equal(unidentified.fill,undefined);assert.equal(unidentified.nextDue,120000);
+  assert.deepEqual(h.local.nex040History.keys,[]);
+  assert.ok((await h.sample(120002,A)).fill);
+});
+
+test('an inactive tab keeps the overdue opportunity blocked until the selected chat is active',async()=>{
+  const h=harness();await h.arm();h.tab.active=false;
+  const hidden=await h.sample(120000);
+  assert.equal(hidden.fill,undefined);assert.equal(hidden.nextDue,120000);
+  assert.equal((await h.get()).t.kind,'hidden');assert.deepEqual(h.local.nex040History.keys,[]);
+  h.tab.active=true;
+  assert.ok((await h.sample(120001)).fill);
+});
+
+test('manual draft monitoring keeps its full cadence after a focus hold',async()=>{
+  const h=harness();await h.arm({autoSend:false});
+  const held=await h.sample(120000,B,{kind:'unfocused'});
+  assert.equal(held.fill,undefined);assert.equal(held.nextDue,240000);
+  const early=await h.sample(120001,B);
+  assert.equal(early.fill,undefined);assert.equal(early.delay,119999);
+  const ready=await h.sample(240000,B);assert.ok(ready.fill);
+  await h.receipt(ready.fill.token,'filled');
+  assert.equal((await h.get()).count,1);assert.equal((await h.get()).sentCount,0);
+});
+
+test('a legacy session materialises its original deadline before recording a temporary hold',async()=>{
+  const h=harness();await h.arm();delete h.session.nex060Tab.nextDue;
+  const early=await h.sample(119999);
+  assert.equal(early.fill,undefined);assert.equal(early.nextDue,120000);assert.equal(early.delay,1);
+  const held=await h.sample(120000,null,{kind:'unfocused',done:false});
+  assert.equal(held.nextDue,120000);assert.equal((await h.get()).t.last,120000);
+  assert.ok((await h.sample(120001)).fill);
+});
+
+test('a stale wake cannot carry an old overdue deadline into a new arm',async()=>{
+  const h=harness();await h.arm();const oldArm=(await h.get()).t.arm;
+  await h.sample(120000,null,{kind:'unfocused',done:false});
+  h.time(120001);await h.call({type:'stop'});
+  h.time(120010);await h.arm();
+  assert.equal(h.messages.filter(message=>message.type==='watch').at(-1).nextDue,240010);
+  const stale=await h.content({type:'sample',arm:oldArm,kind:'ready',done:true,key:A});
+  assert.equal(stale.armed,false);assert.equal(stale.fill,undefined);
+  const early=await h.sample(120011);
+  assert.equal(early.fill,undefined);assert.equal(early.nextDue,240010);assert.equal(early.delay,119999);
+  assert.deepEqual(h.local.nex040History.keys,[]);
+  assert.ok((await h.sample(240010)).fill);
+});
+
+test('clock rollback still pauses an overdue focus recovery',async()=>{
+  const h=harness();await h.arm();await h.sample(240000,null,{kind:'unfocused',done:false});
+  const result=await h.sample(239999);
+  assert.equal(result.armed,false);assert.equal(result.fill,undefined);
+  assert.equal((await h.get()).t.kind,'error');assert.equal((await h.get()).t.paused,true);
+  assert.deepEqual(h.local.nex040History.keys,[]);
+});
+
+test('simultaneous overdue recovery samples cannot grant two reservations',async()=>{
+  const h=harness();await h.arm();await h.sample(120000,null,{kind:'unfocused',done:false});
+  const results=await Promise.all([h.sample(120001),h.sample(120001)]);
+  assert.equal(results.filter(result=>result.fill).length,1);
+  assert.deepEqual(h.local.nex040History.keys,[A]);
+  const state=await h.get();
+  assert.equal(state.t.kind,'missed');assert.equal(state.t.paused,true);assert.equal(state.uncertain,true);
+});
 
 test('automatic arming refuses reminder-only or unidentified baselines',async()=>{
   for(const reminders of [false,true]){

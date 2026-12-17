@@ -1,13 +1,14 @@
 (() => {
   'use strict';
-  if (globalThis.__nexBridgeV064) return;
-  globalThis.__nexBridgeV064 = true;
+  if (globalThis.__nexBridgeV065) return;
+  globalThis.__nexBridgeV065 = true;
   const core = globalThis.NexBridgeCore;
   let armed = false;
   let armedPath = null;
   let probing = false;
   let composing = false, quietUntil = 0, stopped=false, ownInsertion=null;
   let timer, arm=null, staged=null, autoMode=false, kickoffMarker=null;
+  let nextDue=0,recoveryTimer=null,recoveryAt=0,recoveryRequested=false;
   let initialPending=null,initialCandidate=null,sendBarrier=false,trackingReason=null;
   const doc=crypto.randomUUID();
   for(const event of ['keydown','paste','beforeinput','drop','pointerdown'])document.addEventListener(event,e=>{
@@ -22,9 +23,11 @@
     if(e.type==='keydown'&&e.key==='Escape'&&armed){stopped=true;interrupt('stopped');}
     beginCycle(e);
     quietUntil=Date.now()+12000;
+    requestRecovery();
   },true);
   document.addEventListener('compositionstart', () => { composing = true; }, true);
-  document.addEventListener('compositionend', () => { composing = false; }, true);
+  document.addEventListener('compositionend', () => { composing = false; requestRecovery(); }, true);
+  document.addEventListener('input', () => requestRecovery(), true);
   const messageScope = 'article,[data-message-author-role],[data-testid^="conversation-turn-"]';
   const modalScope = '[role="dialog"],[role="alertdialog"],[aria-modal="true"]';
   const composerLandmark = '[data-type="unified-composer"],[data-testid="composer"],[data-testid="composer-container"],[data-testid="composer-form"],[data-testid="composer-background"],[data-testid="composer-root"],#composer,#composer-container,#thread-bottom';
@@ -449,12 +452,32 @@
     if(!cycle?.busy)return;
     const editors=findEditor().found;
     if(editors.length!==1||editors[0]!==cycle.editor||!cycle.editor.isConnected){
-      cycle.candidate=null;trackingReason='editor-remounted';return;
+      if(!recoverCycleEditor(editors)){trackingReason='editor-remounted';return;}
     }
     const next=cycleEnd();
     if(!next){cycle.candidate=null;return;}
-    if(!sameCandidate(cycle.candidate,next))cycle.candidate={...next,since:Date.now()};
+    if(!sameCandidate(cycle.candidate,next))cycle.candidate={...next,
+      parents:next.buttons?.map(button=>button.parentElement),since:Date.now()};
     if(rowMode&&Date.now()-Math.max(cycle.idleAt||0,cycle.candidate.since)<SETTLE_MS)trackingReason='toolbar-settling';
+  }
+  function recoverCycleEditor(editors){
+    // A finished reply can outlive its input DOM node. Rebind only an unused
+    // observed completion in the same composer, with its exact reply controls.
+    // A reserved draft/send never uses this recovery path.
+    const prior=cycle?.candidate,nextEditor=editors[0];
+    if(!autoMode||!cycle?.busy||cycle.reserved||!prior||editors.length!==1||
+       cycle.editor.isConnected||!nextEditor?.isConnected||!cycle.region?.isConnected||
+       composerRegion(nextEditor)!==cycle.region||generationControl())return false;
+    const ui=inspectUI(true);
+    if(ui.kind!=='ready'||ui.editor!==nextEditor)return false;
+    const current=latestSnapshot(nextEditor);
+    if(!current||current.end!==prior.end||current.signature!==prior.signature||!prior.end.isConnected)return false;
+    if(rowMode&&(!prior.buttons?.length||current.buttons.length!==prior.buttons.length||
+       prior.buttons.some((button,i)=>!button.isConnected||button!==current.buttons[i]||button.parentElement!==prior.parents?.[i])))return false;
+    cycle.editor=nextEditor;
+    cycle.candidate={...current,parents:current.buttons?.map(button=>button.parentElement),since:Date.now()};
+    trackingReason='toolbar-settling';
+    return true;
   }
   function resetCycle(force=false){
     // Automatic mode keeps a bounded structural observer while armed so a
@@ -464,7 +487,7 @@
   }
   function ensureObserver(){
     if(observer)return;
-    observer=new MutationObserver(observeBusy);
+    observer=new MutationObserver(onUIChange);
     // Mutations only wake control inspection; their message text is never read.
     // Visibility can change through CSS or aria-hidden without adding a node.
     observer.observe(document.body,{childList:true,subtree:true,attributes:true,characterData:true,
@@ -477,6 +500,7 @@
   }
   function observeBusy(){
     if(!armed||armedPath!==route()){resetCycle();return;}
+    if(!local&&!reminders)return;
     if(document.visibilityState!=='visible'){hideCycle();return;}
     if(one(modalScope)||visibleAll(document,'[role="alert"],[data-testid="error-message"]').some(x=>x.textContent?.trim())){
       resetCycle();initialCandidate=null;trackingReason='tracking-lost';return;
@@ -488,7 +512,9 @@
         const editors=findEditor().found;
         // A composer remount can occur as Send takes effect. Capture its current
         // identity only while actual generation is visible, never after it ends.
-        if(!cycle||cycle.id||cycle.editor!==editors[0]||(!cycle.busy&&Date.now()>cycle.deadline)){
+        // A second observed generation belongs to a new cycle even when the
+        // previous finished reply never reached a scheduled sample.
+        if(!cycle||cycle.id||cycle.idleAt||cycle.editor!==editors[0]||(!cycle.busy&&Date.now()>cycle.deadline)){
           if(editors.length!==1||visibleAll(document,editable).filter(candidate).length!==1||
              !startCycle(editors[0],false,true)){
             resetCycle();trackingReason=trackingReason||'tracking-lost';return;
@@ -501,7 +527,7 @@
       return;
     }
     if(cycle?.busy){
-      if(rowMode&&!cycle.idleAt)cycle.idleAt=Date.now();
+      if(!cycle.idleAt)cycle.idleAt=Date.now();
       rememberCycleCandidate();
     }else if(cycle)trackingReason=Date.now()>cycle.deadline?'generation-not-observed':'manual-send-pending';
     rememberInitialCandidate();
@@ -516,7 +542,8 @@
     const prior=rowMode?(prepared&&frozenRowStillValid(prepared)?prepared:prepared?null:latestSnapshot(editor)):null;
     if(rowMode&&!prior)return false;
     resetCycle();
-    cycle={before,existing:new Set(pairs(true)),editor,deadline:Date.now()+15000,busy:observed,id:null,idleAt:0,candidate:null};
+    cycle={before,existing:new Set(pairs(true)),editor,region:composerRegion(editor),
+      deadline:Date.now()+15000,busy:observed,id:null,idleAt:0,candidate:null,reserved:false};
     if(rowMode){cycle.anchor=prior.end;cycle.existing=new Set(document.querySelectorAll(icons));}
     sendBarrier=true;kickoffMarker=null;initialCandidate=null;
     trackingReason=observed?'toolbar-settling':'manual-send-pending';
@@ -542,11 +569,13 @@
     sendBarrier=true;kickoffMarker=null;initialCandidate=null;
     if(!startCycle(editor,true)){resetCycle();trackingReason=trackingReason||'anchor-lost';}
   }
-  document.addEventListener('click',beginCycle,true);
+  document.addEventListener('click',e=>{beginCycle(e);requestRecovery();},true);
   document.addEventListener('visibilitychange',()=>{
-    if(document.visibilityState!=='visible')hideCycle();else if(armed)observeBusy();
+    if(document.visibilityState!=='visible')hideCycle();else if(armed)onUIChange();
   });
-  window.addEventListener('focus',()=>{if(armed)observeBusy();});
+  window.addEventListener('focus',()=>{if(armed)onUIChange();});
+  document.addEventListener('focusin',()=>{if(armed)onUIChange();},true);
+  function onUIChange(){observeBusy();requestRecovery();}
   function activeMarker(){
     if(!local)return marker();
     if(kickoffMarker){
@@ -620,7 +649,8 @@
   function disarm(){
     resetCycle(true);rowMode=false;template=null;reminders=false;local=false;autoMode=false;
     kickoffMarker=null;initialPending=null;initialCandidate=null;sendBarrier=false;trackingReason=null;
-    clearTimeout(timer);armed=false;arm=null;staged=null;
+    clearTimeout(timer);clearTimeout(recoveryTimer);recoveryTimer=null;recoveryAt=0;
+    nextDue=0;recoveryRequested=false;armed=false;arm=null;staged=null;
   }
   function interrupt(kind){
     if(!armed)return;
@@ -630,6 +660,27 @@
   window.addEventListener('pagehide',()=>interrupt('changed'));
   function schedule(ms=core.POLL_MS){
     clearTimeout(timer);timer=setTimeout(probe,ms);
+  }
+  function requestRecovery(){
+    // Keep the normal two-minute polling fallback. Only a restored eligible
+    // UI can wake an already-due continuation; focus never advances its due time.
+    if(!armed||!autoMode||stopped||Date.now()<nextDue||
+       document.visibilityState!=='visible'||!document.hasFocus())return;
+    if(probing){recoveryRequested=true;return;}
+    const state=sampleState();
+    if(state.kind!=='ready'&&!(state.kind==='draft'&&state.reason==='typing'))return;
+    const candidate=initialPending&&!sendBarrier?initialCandidate:cycle?.candidate;
+    const at=Math.max(Date.now()+100,quietUntil,
+      candidate?Math.max(candidate.since,cycle?.idleAt||0)+SETTLE_MS:0);
+    if(recoveryTimer&&recoveryAt<=at)return;
+    clearTimeout(recoveryTimer);recoveryAt=at;
+    const ticket=arm;
+    recoveryTimer=setTimeout(()=>{
+      if(ticket!==arm)return;
+      recoveryTimer=null;recoveryAt=0;
+      if(Date.now()<quietUntil){requestRecovery();return;}
+      probe();
+    },at-Date.now());
   }
   function sampleState(){
     let {kind,reason}=inspectUI();
@@ -643,6 +694,7 @@
   }
   async function probe(){
     if(!armed||probing)return;
+    clearTimeout(timer);clearTimeout(recoveryTimer);recoveryTimer=null;recoveryAt=0;recoveryRequested=false;
     probing=true;
     const ticket=arm;
     let delay=core.POLL_MS;
@@ -684,11 +736,13 @@
       const r=await chrome.runtime.sendMessage({type:'sample',path,arm,doc,kind,reason,key,done:!!turn?.complete});
       if(ticket!==arm)return;
       if(!r?.armed)return disarm();
+      if(Number.isFinite(r.nextDue))nextDue=r.nextDue;
       if(r.delay)delay=r.delay;
       if(r.fill&&key&&key===r.fill.key&&r.fill.arm===arm){
         // The first matching reservation consumes the original initial key,
         // including when a later final check blocks insertion or sending.
         initialPending=null;initialCandidate=null;
+        if(cycle?.id===turn.id)cycle.reserved=true;
         let status='failed';
         const request={...r.fill,id:turn.id};
         try{
@@ -699,7 +753,13 @@
         if(ticket===arm&&!result?.armed)disarm();
       }
     }catch{if(ticket===arm)interrupt('error');}
-    finally{probing=false;if(armed&&ticket===arm)schedule(delay);}
+    finally{
+      probing=false;
+      if(armed&&ticket===arm){
+        schedule(delay);
+        if(recoveryRequested){recoveryRequested=false;requestRecovery();}
+      }
+    }
   }
   chrome.runtime.onMessage.addListener((m,s,reply)=>{
     if(s.id!==chrome.runtime.id||s.tab)return;
@@ -751,8 +811,9 @@
       return true;
     }
     if(m.type==='watch'&&m.doc===doc&&m.arm===staged&&m.path===route()&&!probing){
-      armed=true;armedPath=m.path;arm=m.arm;autoMode=m.autoSend===true;staged=null;schedule();
-      if(autoMode&&local){ensureObserver();observeBusy();}
+      armed=true;armedPath=m.path;arm=m.arm;autoMode=m.autoSend===true;staged=null;
+      nextDue=Number.isFinite(m.nextDue)?m.nextDue:Date.now()+core.POLL_MS;schedule();
+      if(autoMode){ensureObserver();observeBusy();}
       if(autoMode)hintText('Automatic continuation started · checks every 120 seconds');
       reply({ok:true});return;
     }

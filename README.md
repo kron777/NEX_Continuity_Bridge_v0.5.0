@@ -1,22 +1,32 @@
 ![NEX Continuity Bridge](assets/bridge.svg)
 
-# NEX Continuity Bridge · v0.6.4
+# NEX Continuity Bridge · v0.6.5
 
 A Brave extension that keeps one selected **NEX Phase 0** conversation moving. It checks roughly every **120 seconds** and can automatically prepare and send the next continuation after a reply finishes. The original draft and reminder modes remain available.
 
-**Status · 17 December 2026:** 241 passing offline checks and an initial user-reported live success with v0.6.4. A continuation reached the conversation and the user reported that the extension appeared to be working. See [verification](VERIFICATION.md) for the evidence and the remaining consecutive-cycle and Stop checks.
+**Status · 17 December 2026:** v0.6.5 repairs repeat continuation after a temporary focus or reply-completion hold. The installed v0.6.4 screenshot showed **12 checks, 1 sent and an empty input**. The timer was running, but restoring focus did not wake the overdue continuation. See [verification](VERIFICATION.md) for the reproduced failures, corrected tests and remaining installed-browser check.
 
 **[Download the extension](https://github.com/kron777/NEX_Continuity_Bridge_v0.5.0/archive/refs/heads/auto-continuation-120s-v0.6.0.zip)** · [Install](#install-in-brave) · [Automatic continuation](#automatic-continuation) · [Manual modes](#manual-draft-and-reminder-modes) · [Troubleshooting](#troubleshooting) · [Tests](#tests-and-verification)
 
 > **Choose how this chat continues.** Enable **Automatically send the next continuation** to send the displayed prompt automatically. Leave it off to review and send each draft yourself. Automatic mode waits while a reply is running and does not start overlapping requests.
 
-## What v0.6.4 fixes
+## What v0.6.5 fixes
+
+A check blocked by the open popup previously started another full two-minute wait. Returning to the conversation did not trigger a retry. Repeated focus holds could therefore leave the input empty even after an earlier automatic send had worked.
+
+Version 0.6.5 keeps the continuation's due time separately from its last check. If it is already due, returning focus, finishing a reply or clearing an input can resume it after the normal quiet and reply-settling checks. It still waits for the selected conversation to be visible and focused, and it never sends before the 120-second due time.
+
+Later replies are also tracked when another generation starts before the preceding completed reply was sampled. If a completed reply survives an input redraw, the extension can reconnect only to that same reply and the same composer before reserving a send. Replaced reply controls, ambiguous extra replies, existing drafts and a changed composer remain blocked.
+
+The popup shows **Continuation due · resumes when ready** for a temporary overdue hold. Its counter now says **sent · prepared**: prepared is a cumulative count that includes prompts already sent, not a count of drafts still waiting in the input.
+
+## Retained v0.6.4 corrections
 
 The earlier installed v0.6.3 report showed the continuation in the input and an enabled Send button, followed by **Send blocked** in Local activity. Its **Sending continuation** entry recorded authorization, not a successful click.
 
 Two source defects reproduce that sequence. The page can replace the Send button while preparing the prompt, and expanding the input can move the previously verified reply toolbar outside the detector's discovery area. Version 0.6.4 reacquires the current unique enabled Send in the same verified composer. It also freezes the original reply controls before insertion and checks their identity independently of vertical layout changes. Replaced reply controls, a newer reply, changed text, a different composer, lost focus and other existing guards still block sending.
 
-The next reply is tracked from that same verified anchor. Local activity now gives the specific final blocker, and the authorization entry says **Send authorised · final checks**. A send is counted only after generation starts and the composer clears. The earlier screenshot cannot establish which of the reproduced defects occurred on the installed page. The subsequent v0.6.4 user report is recorded in the verification section below.
+The next reply is tracked from that same verified anchor. Local activity gives the specific final blocker, and the authorization entry says **Send authorised · final checks**. A send is counted only after generation starts and the composer clears. The earlier screenshot cannot establish which of the reproduced defects occurred on the installed page. The subsequent v0.6.4 successful send and repeat-continuation stall are recorded in the verification section below.
 
 ## Retained v0.6.3 corrections
 
@@ -42,7 +52,7 @@ An empty rich-text input can render as a line break. Version 0.6.0 could mistake
 2. Open `brave://extensions`. If you are upgrading, stop the previous monitor and disable the old copy first.
 3. Enable **Developer mode**, choose **Load unpacked**, and select the folder containing [manifest.json](manifest.json). If you replaced files in an existing unpacked installation, use its **Reload** button.
 4. Pin the **N** icon. Save any unsent work, then refresh the ChatGPT tab once so it loads the updated extension code.
-5. Open the extension and confirm that its header says **v0.6.4** before starting it again. If the old version left its continuation in the input, review it and remove only that extension-created draft before re-arming; keep any other unsent work.
+5. Open the extension and confirm that its header says **v0.6.5** before starting it again. If the old version left its continuation in the input, review it and remove only that extension-created draft before re-arming; keep any other unsent work.
 
 No build step, API key, desktop helper or external server is required. Keep the computer and browser running and the selected ChatGPT tab visible and focused. Browser sleep, suspension and timer throttling can delay a check.
 
@@ -62,9 +72,9 @@ Automatic sending is selected for a new installation. Existing saved settings re
 
 Review the plain-language prompt preview, then choose **Start automatic continuation**. The popup closes and a short message in the chat confirms the start. Keep the chat focused. The first continuation is due at the first eligible **120-second** check. You do not need to send an initial message yourself. After that, each new completed reply can produce one continuation on a later check.
 
-The interval is a check cadence. A reply that takes longer than two minutes is allowed to finish before another continuation is sent. An existing draft, attachment, busy composer or unrecognised reply prevents a new automatic send. The extension pauses if navigation, a service warning or an uncertain send prevents it from establishing the next state.
+The interval is a check cadence. A reply that takes longer than two minutes is allowed to finish before another continuation is sent. A temporary hold keeps an already-due continuation available. A return to a ready chat wakes it after any remaining 12-second input quiet period and 3-second reply-settling period; it does not start another full two-minute wait. The normal timer remains as a fallback. An existing draft, attachment, busy composer or unrecognised reply prevents a new automatic send. The extension pauses if navigation, a service warning or an uncertain send prevents it from establishing the next state.
 
-**Stop monitor** remains available while monitoring or starting. It stops future automatic actions; it does not remove a draft or undo a message already sent. The popup shows separate totals for drafts prepared and sends confirmed by the extension.
+**Stop monitor** remains available while monitoring or starting. It stops future automatic actions; it does not remove a draft or undo a message already sent. The popup shows **sent** and **prepared** totals. Prepared includes continuations that have already been sent.
 
 The extension recognises interface events. It does not judge the quality of NEX's work or grant approval to advance Gate 0. The continuation prompt carries the existing Phase 0, ownership and checkpoint requirements into the next turn. The receiving conversation must still apply those requirements.
 
@@ -93,8 +103,8 @@ Automatic mode requires a usable completed-reply detector and rejects a reminder
 ## Troubleshooting
 
 - **A second reply box is open?** Close any diagnostic Question card or extra chat panel after saving its contents. The extension requires one input and waits for active generation to finish.
-- **Countdown expires with no send?** Read the last check's reason. An open popup can take keyboard focus from the chat. Choose **Close popup · keep running**, then keep the conversation focused. Closing the popup keeps the monitor armed. A click starts a 12-second quiet period; a check inside that period waits for the next normal check.
-- **Reply tracking was lost?** The first unused continuation can reconnect when the current reply and composer are stable. A submitted message must finish before it can proceed. Local activity records the specific missing evidence; no send is counted merely because the timer ran or a reply was rebound.
+- **Countdown expires with no send?** Read the last check's reason. An open popup can take keyboard focus from the chat. Choose **Close popup · keep running**, then return focus to the conversation. In v0.6.5, an overdue continuation resumes once the chat is ready and its quiet and settling periods finish. The popup shows **Continuation due · resumes when ready** during the hold. Closing the popup keeps the monitor armed.
+- **Reply tracking was lost?** The first unused continuation can reconnect when the current reply and composer are stable. Later observed replies can also survive an input redraw if the same composer and exact finished reply controls remain. A submitted message must finish before it can proceed. Local activity records the specific missing evidence; no send is counted merely because the timer ran or a reply was rebound.
 - **Listening to a reply?** Read-aloud playback is separate from response generation. A changing playback icon or focus left on a recognised reply-toolbar button does not discard a finished reply. Genuine generation and Stop monitor retain their controls.
 - **No continuation yet?** Open **Local activity** to see the actual check times and the current reason for waiting. Choose **Check input** for the editor count, toolbar count and turn ID status.
 - **Only drafts appear?** Confirm that **Automatically send the next continuation** is enabled. Stop the monitor before changing modes, then start it again. An upgrade preserves previous manual settings.
@@ -104,7 +114,7 @@ Automatic mode requires a usable completed-reply detector and rejects a reminder
 - **Send blocked?** The final check stopped before a click. The prepared draft is retained and the monitor pauses. Review the draft and the stated reason before restarting; a countdown alone does not establish submission.
 - **Send unconfirmed?** Inspect both the conversation and composer before choosing **Review uncertain send**. The extension keeps the previous reply reserved and does not automatically retry an uncertain send. This avoids submitting a second copy when the first may already have gone through.
 - **Draft unconfirmed?** Inspect the composer before acknowledging the warning. The extension reserves the reply before insertion and does not retry an uncertain write.
-- **Changed tabs or chats?** A hidden tab can cancel local detection. Reloading or navigating requires starting the monitor again. **Stop monitor** leaves any existing draft in place.
+- **Changed tabs or chats?** A hidden tab holds automatic sending. Returning to the selected chat can resume a due continuation when its reply evidence is still valid. Reloading or navigating requires starting the monitor again. **Stop monitor** leaves any existing draft in place.
 - **A service warning or full conversation?** Resolve the warning or save a checkpoint before starting again. Opening a new chat does not transfer conversation history or files automatically.
 
 ## Privacy and permissions
@@ -115,7 +125,7 @@ The active tab and conversation path stay in session storage. Local storage hold
 
 ## Tests and verification
 
-This branch contains v0.6.4. See [VERIFICATION.md](VERIFICATION.md) for the tested scope, package identity and live status.
+This branch contains v0.6.5. See [VERIFICATION.md](VERIFICATION.md) for the tested scope, package identity and live status.
 
 With a recent Node.js version, run from the repository root:
 
@@ -123,9 +133,9 @@ With a recent Node.js version, run from the repository root:
 node --test tests/*.test.cjs
 ```
 
-**241/241 offline checks passed for v0.6.4.** The [original TAP report](verification/offline-tests.tap) and [verification record](VERIFICATION.md) preserve the executed results. The integrated browser simulation includes Send replacement, expanding-composer layout changes, a subsequent automatic cycle, specific blocker diagnostics and duplicate prevention. The same new scenarios exposed six failures in the archived v0.6.3 content script. Offline results do not replace the installed-browser check.
+**266/266 offline checks passed for v0.6.5.** The [current full TAP report](verification/offline-tests.tap) and [verification record](VERIFICATION.md) preserve the executed results. The actual-script browser simulation covers overdue focus recovery, long replies, repeated typing, return from a hidden tab, later observed generations and a completed reply surviving an input redraw. Negative cases cover early sends, duplicate reservations, retained drafts, changed reply controls, a different composer, lost focus during authorization and Stop. The [original v0.6.4 TAP report](verification/v0.6.4-offline-tests.tap) preserves its 241 passing checks. Offline results do not replace the installed-browser check.
 
-**Initial live success is user-reported.** After the v0.6.4 installation shown in the supplied screenshot, the continuation prompt reached the conversation and the user reported that the extension appeared to be working. The available record does not independently capture the Send click, consecutive-cycle counters or a live Stop check.
+**Installed v0.6.4 sent once, then stalled.** The supplied screenshot shows one confirmed send and twelve checks with the next continuation held for lost focus. That is the repeat-cycle failure addressed here. Live sending with v0.6.5 remains unverified.
 
 A complete live check must observe the installed version, one automatic continuation from a finished reply, a new reply followed by the next continuation, no repeat submission for the same reply, and a working stop. Actual check and send times should be visible in **Local activity**.
 

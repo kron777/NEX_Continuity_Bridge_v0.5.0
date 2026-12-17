@@ -20,7 +20,7 @@ function preview(){
   $('arm').textContent=automatic?'Start automatic continuation':'Arm this chat';
   $('promptTitle').textContent=automatic?'Automatic continuation prompt':'Phase 0 prompt';
   $('copy').textContent=automatic?'Copy prompt':'Copy JSON';
-  $('modeHelp').textContent=automatic?'Checks every 120 seconds. Waits for a finished reply; never overlaps requests.':$('autoFill').checked?'Checks every 120 seconds. Prepares one draft per new reply; you press Send.':'Checks every 120 seconds. Notifies you after a new reply; you prepare and send the prompt.';
+  $('modeHelp').textContent=automatic?'Checks every 120 seconds. A due continuation resumes when the chat is ready; replies never overlap.':$('autoFill').checked?'Checks every 120 seconds. Prepares one draft per new reply; you press Send.':'Checks every 120 seconds. Notifies you after a new reply; you prepare and send the prompt.';
   $('modeNote').textContent=automatic?'Keep this chat visible and focused, with the computer and browser on. Automatic mode sends the continuation shown above. Navigation, errors or an uncertain send pause the monitor.':'Keep this chat visible and focused. Review the work before you press Send. Stop if progress stalls or a hold applies.';
   try{$('prompt').value=C.prompt(cfg());$('copy').disabled=false;}
   catch{$('prompt').value='';$('copy').disabled=true;}
@@ -50,15 +50,17 @@ async function refresh(){
     $('resolve').hidden=!uncertain;
     $('newChat').hidden=!(here&&t?.paused&&t.kind==='length'&&!r.uncertain);
     const elapsed=t?Math.max(0,Math.floor((Date.now()-t.last)/1000)):0;
+    const remaining=t?Math.max(0,Math.ceil((C.dueAt(t)-Date.now())/1000)):120;
+    const due=watching&&t.cfg.autoSend&&C.dueAt(t)<=Date.now();
     const watchLabel=t?.cfg?.autoSend?'AUTO':'WATCHING';
     $('mode').textContent=uncertain?'CHECK LAST ACTION':!t&&tab?.status==='loading'?'LOADING':!t?'NOT ARMED':t.paused?'PAUSED':here&&t.reminders?'WATCHING · REMINDERS ONLY':here&&t.rowMode?watchLabel+' · REPLY TOOLBAR':here&&t.local?watchLabel+' · LOCAL MODE':here&&t.kind==='identity'?watchLabel+' · WAITING FOR ID':here?watchLabel+' THIS CHAT':watchLabel+' ANOTHER TAB';
     $('mode').dataset.hold=String(Number(!!t?.paused||uncertain));
     const stateLabel=t?.kind==='baseline'&&t.kickoff?'First continuation pending · no manual message needed':['draft','reconnecting','tracking'].includes(t?.kind)&&t.reason?C.reasons[t.reason]:t?C.statusLabel(t.kind,t.reason):null;
     $('status').textContent=uncertain?(stateLabel||'Check the conversation and composer before continuing'):t?stateLabel:tab?.status==='loading'?'Wait for the tab to finish loading':C.targetPath(tab?.url)?($('autoSend').checked?'Start when the latest reply is finished':'Arm to watch the next reply'):'Open a saved ChatGPT conversation';
     $('resolve').textContent=t?.cfg?.autoSend?'Review uncertain send':'Review uncertain draft';
-    $('progress').value=watching?Math.min(120,elapsed):0;
-    $('detail').textContent=watching?(elapsed>135?'Check overdue · inspect tab':('Next check in '+Math.max(0,120-elapsed)+' s'))+' · '+t.checks+' checks':'One conversation only';
-    $('count').textContent=(r.sentCount||0)+' sent · '+(r.count||0)+' drafts';
+    $('progress').value=watching?(t.cfg.autoSend?Math.max(0,120-remaining):Math.min(120,elapsed)):0;
+    $('detail').textContent=watching?(due?'Continuation due · resumes when ready':elapsed>135?'Check overdue · inspect tab':('Next check in '+remaining+' s'))+' · '+t.checks+' checks':'One conversation only';
+    $('count').textContent=(r.sentCount||0)+' sent · '+(r.count||0)+' prepared';
     $('log').replaceChildren(...r.history.map(([at,txt])=>{const li=document.createElement('li');li.textContent=new Date(at).toLocaleString()+' · '+txt;return li;}));
   }catch(e){say(e.message);$('arm').disabled=true;}
   finally{loading=false;}

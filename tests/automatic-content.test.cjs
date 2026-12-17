@@ -11,7 +11,7 @@ async function browser(mode='native',actionCount=6,edgeShapes=null){
   const m={now:0,mode,busy:false,done:true,reply:'assistant-000',hidden:false,focus:true,
     clicks:0,clickedControls:[],blockedSend:false,noReceipt:false,attachment:false,dual:false,warning:'',role:'assistant'};
   const route='/c/automatic-test',url='https://chatgpt.com'+route;
-  const location={href:url},events={},listeners=new Map(),observers=new Set(),timers=new Map(),local={},session={};
+  const location={href:url},events={},windowEvents={},listeners=new Map(),windowListeners=new Map(),observers=new Set(),timers=new Map(),local={},session={};
   let sequence=0,backgroundListener,contentListener;
   const base={isConnected:true,getClientRects:()=>[1],closest:()=>null,getAttribute:()=>null,
     matches:()=>false,querySelectorAll:()=>[],querySelector:()=>null};
@@ -43,6 +43,11 @@ async function browser(mode='native',actionCount=6,edgeShapes=null){
     if(!listeners.has(name))listeners.set(name,[]);
     listeners.get(name).push(fn);
     events[name]=event=>{for(const listener of listeners.get(name))listener(event);};
+  };
+  const addWindowListener=(name,fn)=>{
+    if(!windowListeners.has(name))windowListeners.set(name,[]);
+    windowListeners.get(name).push(fn);
+    windowEvents[name]=event=>{for(const listener of windowListeners.get(name))listener(event);};
   };
   class TextArea{set value(v){this.v=v;}get value(){return this.v||'';}}
   const editorBox={left:500,right:1200,top:800,bottom:900};
@@ -127,7 +132,9 @@ async function browser(mode='native',actionCount=6,edgeShapes=null){
     if(m.otherInputDuringInsert)events.keydown?.({type:'keydown',key:'a',isTrusted:true,target:editor});
     editor.textContent=data;m.onInput?.({type:'input',target:editor,inputType:'insertText',data});return true;
   };
-  const mutate=()=>{for(const ob of [...observers])if(ob.active)ob.fn();};
+  let batching=false;
+  const mutate=()=>{if(!batching)for(const ob of [...observers])if(ob.active)ob.fn();};
+  const batch=fn=>{batching=true;try{fn();}finally{batching=false;mutate();}};
   class Observer{constructor(fn){this.fn=fn;}observe(){this.active=true;observers.add(this);}disconnect(){this.active=false;observers.delete(this);}}
   const setTimer=(fn,delay)=>{const id=++sequence;timers.set(id,{fn,due:m.now+delay});return id;};
   const clearTimer=id=>timers.delete(id);
@@ -155,7 +162,7 @@ async function browser(mode='native',actionCount=6,edgeShapes=null){
   const content=vm.createContext({document,location,chrome:contentChrome,URL,crypto,TextEncoder,
     Date:{now:()=>m.now},MutationObserver:Observer,HTMLTextAreaElement:TextArea,
     InputEvent:class{constructor(type){this.type=type;}},getComputedStyle:()=>({}),
-    window:{addEventListener(){},innerHeight:1000,getSelection:()=>({removeAllRanges(){},addRange(){}})},setTimeout:setTimer,clearTimeout:clearTimer});
+    window:{addEventListener:addWindowListener,innerHeight:1000,getSelection:()=>({removeAllRanges(){},addRange(){}})},setTimeout:setTimer,clearTimeout:clearTimer});
   for(const file of ['core.js','content.js'])vm.runInContext(read(file),content);
   const settle=async()=>{await new Promise(setImmediate);await new Promise(setImmediate);};
   const at=async time=>{
@@ -195,6 +202,10 @@ async function browser(mode='native',actionCount=6,edgeShapes=null){
   const visibility=visible=>{
     m.hidden=!visible;m.focus=visible;events.visibilitychange?.({type:'visibilitychange'});mutate();
   };
+  const focus=focused=>{
+    m.focus=focused;
+    windowEvents[focused?'focus':'blur']?.({type:focused?'focus':'blur'});
+  };
   const humanClick=async control=>{
     document.activeElement=control;
     events.pointerdown?.({type:'pointerdown',button:0,target:control,isTrusted:true});
@@ -212,8 +223,8 @@ async function browser(mode='native',actionCount=6,edgeShapes=null){
     else startGeneration();
     await settle();
   };
-  return {m,get editor(){return editor;},get send(){return send;},location,tab,events,at,arm,finish,settle,mutate,local,document,toolbarRows,composerStop,
-    setPlayback,audioControl,humanClick,humanSend,startGeneration,appendToolbar,remountComposer,remountToolbar,remountToolbarButton,remountSend,setEditorBox,placeToolbar,visibility,foreignControl:element('BUTTON',{'aria-label':'Search chats'}),
+  return {m,get editor(){return editor;},get send(){return send;},location,tab,events,at,arm,finish,settle,mutate,batch,local,document,toolbarRows,composerStop,
+    setPlayback,audioControl,humanClick,humanSend,startGeneration,appendToolbar,remountComposer,remountToolbar,remountToolbarButton,remountSend,setEditorBox,placeToolbar,visibility,focus,foreignControl:element('BUTTON',{'aria-label':'Search chats'}),
     get:()=>bgCall({type:'get'}),stop:()=>bgCall({type:'stop'}),expire:async()=>at(m.now+15000)};
 }
 
@@ -515,6 +526,159 @@ test('toolbar remount after durable send authorization cannot rebind or replay t
   a.deepEqual([...h.local.nex040History.keys],[initial]);
   await h.at(360000);
   a.equal(h.m.clicks,0);a.deepEqual([...h.local.nex040History.keys],[initial]);
+});
+
+test('v0.6.5: an overdue focus return resumes after the quiet period without shortening send spacing',async()=>{
+  const h=await browser('toolbar');await h.arm();await h.at(120000);
+  h.m.now=130000;h.finish();h.focus(false);
+  h.m.now=150000;h.focus(true);await h.at(165000);
+  a.equal(h.m.clicks,1,'focus before the next due time cannot send early');
+  h.focus(false);await h.at(240000);a.equal(h.m.clicks,1);
+  h.m.now=240001;
+  h.events.pointerdown({type:'pointerdown',button:0,target:h.document.body,isTrusted:true});
+  h.focus(true);
+  await h.at(252000);a.equal(h.m.clicks,1,'a trusted interaction keeps the full quiet period');
+  await h.at(255001);
+  a.equal(h.m.clicks,2,'an overdue ready reply resumes within quiet plus settling time');
+  a.equal((await h.get()).sentCount,2);
+  await h.at(360000);a.equal(h.m.clicks,2,'the resumed request cannot overlap its running response');
+});
+
+test('v0.6.5: repeated typing extends an already scheduled wake until the latest quiet deadline',async()=>{
+  const h=await browser('toolbar');await h.arm();await h.at(120000);h.focus(false);
+  h.m.now=130000;h.finish();await h.at(240000);
+  h.m.now=240001;
+  h.events.pointerdown({type:'pointerdown',button:0,target:h.document.body,isTrusted:true});
+  h.focus(true);
+  const typeAndClear=at=>{
+    h.m.now=at;h.editor.value='a';
+    h.events.beforeinput({type:'beforeinput',isTrusted:true,target:h.editor,inputType:'insertText',data:'a'});h.mutate();
+    h.m.now=at+1;h.editor.value='';
+    h.events.beforeinput({type:'beforeinput',isTrusted:true,target:h.editor,inputType:'deleteContentBackward',data:null});h.mutate();
+  };
+  typeAndClear(245000);await h.at(252001);a.equal(h.m.clicks,1);
+  typeAndClear(256000);await h.at(257001);a.equal(h.m.clicks,1);
+  await h.at(268000);a.equal(h.m.clicks,1,'the previous wake cannot shorten the latest quiet period');
+  await h.at(271001);a.equal(h.m.clicks,2,'the postponed wake must not be lost');
+  a.equal((await h.get()).sentCount,2);
+});
+
+test('v0.6.5: twelve unfocused checks with one sent draft recover on a real window focus event',async()=>{
+  const h=await browser('toolbar');await h.arm();await h.at(120000);h.focus(false);
+  h.m.now=130000;h.finish();
+  for(let due=240000;due<=1440000;due+=120000){await h.at(due);a.equal(h.m.clicks,1);}
+  const waiting=await h.get();
+  a.equal(waiting.t.checks,12);a.equal(waiting.sentCount,1);a.equal(waiting.count,1);
+  a.equal(h.editor.value,'');a.equal(waiting.t.kind,'unfocused');
+  h.m.now=1440001;h.focus(true);await h.at(1455001);
+  a.equal(h.m.clicks,2);a.equal((await h.get()).sentCount,2);
+  await h.at(1575001);a.equal(h.m.clicks,2);
+});
+
+test('v0.6.5: a reply finishing after an overdue running check wakes without another two-minute wait',async()=>{
+  const h=await browser('toolbar');await h.arm();await h.at(120000);
+  await h.at(240000);a.equal(h.m.clicks,1);a.equal((await h.get()).t.kind,'running');
+  h.m.now=250000;h.finish();await h.at(265000);
+  a.equal(h.m.clicks,2);a.equal((await h.get()).sentCount,2);
+});
+
+test('v0.6.5: returning from a hidden page wakes an overdue witnessed completion',async()=>{
+  const h=await browser('toolbar');await h.arm();await h.at(120000);h.visibility(false);
+  h.m.now=130000;h.finish();await h.at(240000);a.equal(h.m.clicks,1);
+  h.m.now=240001;h.visibility(true);await h.at(255001);
+  a.equal(h.m.clicks,2);a.equal((await h.get()).sentCount,2);
+});
+
+test('v0.6.5: distinct observed generations before the next poll track the newest finished reply',async()=>{
+  const h=await browser('toolbar');await h.arm();await h.at(120000);
+  h.m.now=140000;h.finish();
+  h.m.now=150000;h.startGeneration(); // The second real generation has no captured click or Enter.
+  h.m.now=180000;h.finish();await h.at(200000);a.equal(h.m.clicks,1);
+  await h.at(240000);a.equal(h.m.clicks,2);a.equal((await h.get()).sentCount,2);
+  await h.at(360000);a.equal(h.m.clicks,2);
+});
+
+test('v0.6.5: a completed reply survives an empty editor remount within the same composer',async()=>{
+  const h=await browser('toolbar');await h.arm();await h.at(120000);
+  h.m.now=130000;h.finish();
+  const old=h.editor,region=old.parentElement,reply=[...h.toolbarRows.at(-1)];
+  h.m.now=140000;h.remountComposer();
+  a.equal(old.isConnected,false);a.equal(h.editor.parentElement,region);
+  a.ok(reply.every((button,i)=>button.isConnected&&button===h.toolbarRows.at(-1)[i]));
+  await h.at(240000);a.equal(h.m.clicks,2);a.equal((await h.get()).sentCount,2);
+  await h.at(360000);a.equal(h.m.clicks,2);
+});
+
+test('v0.6.5: steering during uninterrupted generation cannot authorise two ambiguous new toolbars',async()=>{
+  const h=await browser('toolbar');await h.arm();await h.at(120000);
+  h.m.now=125000;await h.humanSend({text:'congrats',via:'Enter'});
+  h.m.now=140000;h.appendToolbar();
+  h.m.now=150000;await h.humanSend({text:'pushgit',via:'Enter'});
+  h.m.now=180000;h.finish();
+  await h.at(240000);await h.at(255000);await h.at(360000);
+  a.equal(h.m.clicks,1);a.equal((await h.get()).sentCount,1);
+  a.equal(h.local.nex040History.keys.length,1,'ambiguous completions cannot reserve another key');
+});
+
+test('v0.6.5: multiple appended rows without another observed generation remain blocked',async()=>{
+  const h=await browser('toolbar');await h.arm();await h.at(120000);
+  h.m.now=140000;h.finish();h.m.now=150000;h.appendToolbar();
+  await h.at(240000);await h.at(255000);await h.at(360000);
+  a.equal(h.m.clicks,1);a.equal(h.local.nex040History.keys.length,1);
+});
+
+test('v0.6.5: a remounted editor cannot reuse the consumed old reply without a new completion',async()=>{
+  const h=await browser('toolbar');await h.arm();await h.at(120000);
+  h.m.now=130000;h.m.busy=false;h.m.done=true;h.mutate();h.remountComposer();
+  await h.at(240000);await h.at(255000);await h.at(360000);
+  a.equal(h.m.clicks,1);a.equal(h.local.nex040History.keys.length,1);
+});
+
+test('v0.6.5: replacing completed reply controls together with its editor cannot reuse the old completion evidence',async()=>{
+  const h=await browser('toolbar');await h.arm();await h.at(120000);
+  h.m.now=130000;h.finish();h.m.now=140000;
+  h.batch(()=>{h.remountComposer();h.remountToolbar();});
+  await h.at(240000);await h.at(255000);await h.at(360000);
+  a.equal(h.m.clicks,1);a.equal(h.local.nex040History.keys.length,1);
+});
+
+test('v0.6.5: moving a completed reply editor into a different composer stays blocked',async()=>{
+  const h=await browser('toolbar');await h.arm();await h.at(120000);
+  h.m.now=130000;h.finish();h.m.now=140000;
+  const replacement={...h.editor.parentElement};
+  h.batch(()=>{h.remountComposer();h.editor.parentElement=replacement;h.send.parentElement=replacement;});
+  await h.at(240000);await h.at(255000);await h.at(360000);
+  a.equal(h.m.clicks,1);a.equal(h.local.nex040History.keys.length,1);
+});
+
+test('v0.6.5: an overdue focus wake preserves a user draft and does not reserve its reply',async()=>{
+  const h=await browser('toolbar');await h.arm();await h.at(120000);h.focus(false);
+  h.m.now=130000;h.finish();await h.at(240000);
+  h.editor.value='Private note in progress';h.editor.textContent=h.editor.value;
+  h.m.now=240001;h.focus(true);h.mutate();await h.at(255001);
+  a.equal(h.m.clicks,1);a.equal(h.editor.value,'Private note in progress');
+  a.equal(h.local.nex040History.keys.length,1);a.equal((await h.get()).uncertain,false);
+});
+
+test('v0.6.5: Stop before an overdue focus return prevents the scheduled wake',async()=>{
+  const h=await browser('toolbar');await h.arm();await h.at(120000);h.focus(false);
+  h.m.now=130000;h.finish();await h.at(240000);await h.stop();
+  h.m.now=240001;h.focus(true);await h.at(255001);await h.at(360000);
+  a.equal(h.m.clicks,1);a.equal(h.local.nex040History.keys.length,1);
+});
+
+test('v0.6.5: focus lost after authorization on an overdue wake prevents the click and replay',async()=>{
+  const h=await browser('toolbar');await h.arm();await h.at(120000);h.focus(false);
+  h.m.now=130000;h.finish();await h.at(240000);
+  let preparedDraft;
+  h.m.afterAuthorization=()=>{preparedDraft=h.editor.value;h.focus(false);};
+  h.m.now=240001;h.focus(true);await h.at(255001);
+  const blocked=await h.get();
+  a.equal(h.m.clicks,1);a.equal(blocked.sentCount,1);a.equal(blocked.t.kind,'send-blocked');
+  a.equal(blocked.t.paused,true);a.equal(blocked.t.reason,'unfocused');
+  a.equal(h.local.nex040History.keys.length,2);a.ok(preparedDraft);a.equal(h.editor.value,preparedDraft);
+  h.m.afterAuthorization=null;h.focus(true);await h.at(375001);
+  a.equal(h.m.clicks,1);a.equal(h.local.nex040History.keys.length,2);
 });
 
 test('replacement of only Send after durable authorization clicks the current unique enabled control once per completed reply',async()=>{

@@ -1,7 +1,7 @@
 /* Pure, testable monitor decisions. No page actions or network requests. */
 (function (root) {
   'use strict';
-  const VERSION = '0.6.4';
+  const VERSION = '0.6.5';
   const POLL_MS = 120000;
   const labels = {
     reminder:'Generation control cleared · review manually. No draft',
@@ -96,20 +96,23 @@
       '⭐':'?','⭐⇒❓':'?','⏭️':['1→?','2→?','3→?'],'🧪⇒✓':'?'},G0:'→100%'}});
   }
   const validKey = k=>typeof k==='string' && /^[a-f0-9]{64}$/.test(k);
+  // A visibility/focus check is not a completed continuation opportunity.
+  // Keep the due time separate from the most recent diagnostic sample.
+  const dueAt = t=>Number.isFinite(t.nextDue)?t.nextDue:t.last+POLL_MS;
   function judge(t,m,ledger,now) {
     const hold=reason=>({kind:reason,pause:true});
     if(t.paused) return hold(t.kind);
     if(['changed','length','limit','error','stopped'].includes(m.kind))return hold(m.kind);
     if(t.pending)return hold('missed');
     if(now<t.last)return hold('error');
-    if(now-t.last<POLL_MS)return {skip:true};
-    if(m.kind!=='ready')return {kind:['draft','running','hidden','unfocused','control-focus','dialog','multiple','missing','identity','waiting','reminder','sendFirst','awaitBusy','awaitRow','reconnecting','tracking'].includes(m.kind)?m.kind:'unknown'};
-    if(!validKey(m.key)||m.done!==true)return {kind:'waiting'};
+    if(now<dueAt(t))return {skip:true};
+    if(m.kind!=='ready')return {kind:['draft','running','hidden','unfocused','control-focus','dialog','multiple','missing','identity','waiting','reminder','sendFirst','awaitBusy','awaitRow','reconnecting','tracking'].includes(m.kind)?m.kind:'unknown',temporary:true};
+    if(!validKey(m.key)||m.done!==true)return {kind:'waiting',temporary:true};
     if(!validKey(t.baseline))return {kind:'baseline',anchor:true};
     if(ledger.keys.includes(m.key)||(m.key===t.baseline&&!(t.cfg.autoSend&&t.kickoff)))return {kind:'repeat'};
     return {kind:t.cfg.autoFill?'pending':'review',reserve:true};
   }
-  const api={VERSION,POLL_MS,labels,reasons,reasonCode,statusLabel,targetPath,alertKind,config,prompt,validKey,judge};
+  const api={VERSION,POLL_MS,labels,reasons,reasonCode,statusLabel,targetPath,alertKind,config,prompt,validKey,dueAt,judge};
   root.NexBridgeCore=api;
   if(typeof module==='object' && module.exports)module.exports=api;
 })(globalThis);
