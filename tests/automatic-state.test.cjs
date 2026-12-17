@@ -96,7 +96,7 @@ test('automatic continuation is bounded to existing NEX authority',()=>{
   assert.doesNotThrow(()=>JSON.parse(C.prompt({autoSend:false})));
 });
 
-for(const version of ['missing','0.6.0','0.6.1','0.6.2'])test('stale page code '+version+' gives refresh guidance and cannot arm',async()=>{
+for(const version of ['missing','0.6.0','0.6.1','0.6.2','0.6.3'])test('stale page code '+version+' gives refresh guidance and cannot arm',async()=>{
   const h=harness();h.tab.staleCode=version;
   const result=await h.arm();assert.equal(result.ok,false);assert.match(result.error,/Refresh this ChatGPT tab/);
   assert.equal((await h.get()).t,null);assert.deepEqual(h.local.nex040History?.keys||[],[]);
@@ -213,6 +213,28 @@ test('a blocked send does not replay the consumed reply after re-arming',async()
   await h.arm();
   assert.equal((await h.sample(240000,A)).fill,undefined);
   assert.ok((await h.sample(360000,B)).fill);
+});
+
+test('a final send blocker records its allowlisted reason without claiming a send',async()=>{
+  const h=harness(),f=await reserve(h);await h.authorize(f.token);
+  await h.content({type:'result',token:f.token,status:'send-blocked',reason:'reply-binding-changed'});
+  const state=await h.get();
+  assert.equal(state.t.reason,'reply-binding-changed');
+  assert.equal(state.t.paused,true);assert.equal(state.sentCount,0);
+  assert.equal(state.history[0][1],C.statusLabel('send-blocked','reply-binding-changed'));
+  assert.equal(state.history[1][1],C.labels.sending);
+  assert.match(state.history[0][1],/Reserved reply controls changed/);
+  assert.equal(state.uncertain,false);
+});
+
+test('arbitrary send-error content is never retained in the local activity log',async()=>{
+  const h=harness(),f=await reserve(h);await h.authorize(f.token);
+  const privateText='unsent private text from the page';
+  await h.content({type:'result',token:f.token,status:'send-blocked',reason:privateText});
+  const state=await h.get();
+  assert.equal(state.t.reason,null);
+  assert.equal(state.history[0][1],C.labels['send-blocked']);
+  assert.equal(JSON.stringify({local:h.local,session:h.session}).includes(privateText),false);
 });
 
 test('storage failure cannot grant send permission',async()=>{

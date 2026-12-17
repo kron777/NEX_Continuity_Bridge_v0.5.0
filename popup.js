@@ -53,7 +53,7 @@ async function refresh(){
     const watchLabel=t?.cfg?.autoSend?'AUTO':'WATCHING';
     $('mode').textContent=uncertain?'CHECK LAST ACTION':!t&&tab?.status==='loading'?'LOADING':!t?'NOT ARMED':t.paused?'PAUSED':here&&t.reminders?'WATCHING · REMINDERS ONLY':here&&t.rowMode?watchLabel+' · REPLY TOOLBAR':here&&t.local?watchLabel+' · LOCAL MODE':here&&t.kind==='identity'?watchLabel+' · WAITING FOR ID':here?watchLabel+' THIS CHAT':watchLabel+' ANOTHER TAB';
     $('mode').dataset.hold=String(Number(!!t?.paused||uncertain));
-    const stateLabel=t?.kind==='baseline'&&t.kickoff?'First continuation pending · no manual message needed':['draft','reconnecting','tracking'].includes(t?.kind)&&t.reason?C.reasons[t.reason]:C.labels[t?.kind];
+    const stateLabel=t?.kind==='baseline'&&t.kickoff?'First continuation pending · no manual message needed':['draft','reconnecting','tracking'].includes(t?.kind)&&t.reason?C.reasons[t.reason]:t?C.statusLabel(t.kind,t.reason):null;
     $('status').textContent=uncertain?(stateLabel||'Check the conversation and composer before continuing'):t?stateLabel:tab?.status==='loading'?'Wait for the tab to finish loading':C.targetPath(tab?.url)?($('autoSend').checked?'Start when the latest reply is finished':'Arm to watch the next reply'):'Open a saved ChatGPT conversation';
     $('resolve').textContent=t?.cfg?.autoSend?'Review uncertain send':'Review uncertain draft';
     $('progress').value=watching?Math.min(120,elapsed):0;

@@ -9,7 +9,7 @@ const read=p=>fs.readFileSync(path.join(__dirname,'..',p),'utf8');
 // transport are simulated; no NEX source or live chat is accessed by these tests.
 async function browser(mode='native',actionCount=6,edgeShapes=null){
   const m={now:0,mode,busy:false,done:true,reply:'assistant-000',hidden:false,focus:true,
-    clicks:0,blockedSend:false,noReceipt:false,attachment:false,dual:false,warning:'',role:'assistant'};
+    clicks:0,clickedControls:[],blockedSend:false,noReceipt:false,attachment:false,dual:false,warning:'',role:'assistant'};
   const route='/c/automatic-test',url='https://chatgpt.com'+route;
   const location={href:url},events={},listeners=new Map(),observers=new Set(),timers=new Map(),local={},session={};
   let sequence=0,backgroundListener,contentListener;
@@ -45,16 +45,17 @@ async function browser(mode='native',actionCount=6,edgeShapes=null){
     events[name]=event=>{for(const listener of listeners.get(name))listener(event);};
   };
   class TextArea{set value(v){this.v=v;}get value(){return this.v||'';}}
+  const editorBox={left:500,right:1200,top:800,bottom:900};
   let editor=Object.assign(new TextArea(),base,{tagName:'TEXTAREA',
     matches:q=>q.startsWith('textarea'),closest(query){return closest(this,query);},
-    getBoundingClientRect:()=>({left:500,right:1200,top:800,bottom:900}),
+    getBoundingClientRect:()=>({...editorBox}),
     focus(){document.activeElement=this;},dispatchEvent(e){m.onInput?.(e);return true;},contains:()=>false});
   const startGeneration=()=>{
     editor.value='';editor.textContent='';m.attachment=false;m.busy=true;m.done=false;
     mutate();
   };
-  const send={...element('BUTTON',{'data-testid':'send-button','aria-label':'Send message'}),click(){
-    m.clicks++;
+  let send={...element('BUTTON',{'data-testid':'send-button','aria-label':'Send message'}),click(){
+    m.clicks++;m.clickedControls.push(this);
     if(m.throwSend)throw Error('UI send failed');
     if(m.noReceipt)return;
     if(m.playbackOnlyReceipt){
@@ -89,7 +90,8 @@ async function browser(mode='native',actionCount=6,edgeShapes=null){
     if(edges)[actions[0],actions[1],actions[actions.length-2],actions[actions.length-1]]=edges;
     const nodes=actions.map((shape,i)=>({...element('BUTTON',{'aria-label':shape==='speaker'?'Read aloud':shape}),shape,action:shape==='speaker'?'audio':shape,parentElement:row,
       compareDocumentPosition(other){return icons.indexOf(other)>icons.indexOf(this)?4:2;},
-      getBoundingClientRect:()=>({left:500+i*32,right:532+i*32,width:32,height:32,top:y-16,bottom:y+16}),
+      box:{left:500+i*32,right:532+i*32,width:32,height:32,top:y-16,bottom:y+16},
+      getBoundingClientRect(){return {...this.box};},
       querySelector(query){return query==='svg'?{querySelectorAll:selectors=>
         this.svgKind==='rect'&&!selectors.split(',').includes('rect')?[]:[{getAttribute:key=>key==='href'?'#'+this.shape:null}]}:null;}
     }));
@@ -123,7 +125,7 @@ async function browser(mode='native',actionCount=6,edgeShapes=null){
     a.equal(command,'insertText');
     events.beforeinput?.({type:'beforeinput',isTrusted:true,target:editor,inputType:'insertText',data});
     if(m.otherInputDuringInsert)events.keydown?.({type:'keydown',key:'a',isTrusted:true,target:editor});
-    editor.textContent=data;return true;
+    editor.textContent=data;m.onInput?.({type:'input',target:editor,inputType:'insertText',data});return true;
   };
   const mutate=()=>{for(const ob of [...observers])if(ob.active)ob.fn();};
   class Observer{constructor(fn){this.fn=fn;}observe(){this.active=true;observers.add(this);}disconnect(){this.active=false;observers.delete(this);}}
@@ -176,6 +178,20 @@ async function browser(mode='native',actionCount=6,edgeShapes=null){
     icons.splice(icons.indexOf(old[0]),old.length,...replacements);toolbarRows[index]=replacements;wireAudio(replacements);
     mutate();return replacements;
   };
+  const remountToolbarButton=(buttonIndex,index=toolbarRows.length-1)=>{
+    const nodes=toolbarRows[index],old=nodes[buttonIndex],replacement={...old,isConnected:true};
+    old.isConnected=false;nodes[buttonIndex]=replacement;icons.splice(icons.indexOf(old),1,replacement);wireAudio(nodes);
+    mutate();return replacement;
+  };
+  const remountSend=()=>{
+    const old=send;send={...old,attrs:{...old.attrs},isConnected:true};old.isConnected=false;
+    mutate();return send;
+  };
+  const setEditorBox=box=>{Object.assign(editorBox,box);mutate();};
+  const placeToolbar=(y,nodes=toolbarRows.at(-1))=>{
+    for(const button of nodes)button.box={...button.box,top:y-16,bottom:y+16};
+    mutate();
+  };
   const visibility=visible=>{
     m.hidden=!visible;m.focus=visible;events.visibilitychange?.({type:'visibilitychange'});mutate();
   };
@@ -196,8 +212,8 @@ async function browser(mode='native',actionCount=6,edgeShapes=null){
     else startGeneration();
     await settle();
   };
-  return {m,get editor(){return editor;},location,tab,events,at,arm,finish,settle,mutate,local,document,toolbarRows,composerStop,
-    setPlayback,audioControl,humanClick,humanSend,startGeneration,appendToolbar,remountComposer,remountToolbar,visibility,foreignControl:element('BUTTON',{'aria-label':'Search chats'}),
+  return {m,get editor(){return editor;},get send(){return send;},location,tab,events,at,arm,finish,settle,mutate,local,document,toolbarRows,composerStop,
+    setPlayback,audioControl,humanClick,humanSend,startGeneration,appendToolbar,remountComposer,remountToolbar,remountToolbarButton,remountSend,setEditorBox,placeToolbar,visibility,foreignControl:element('BUTTON',{'aria-label':'Search chats'}),
     get:()=>bgCall({type:'get'}),stop:()=>bgCall({type:'stop'}),expire:async()=>at(m.now+15000)};
 }
 
@@ -225,15 +241,16 @@ for(const [name,change] of [
   const h=await browser();await h.arm();change(h);await h.at(120000);a.equal(h.m.clicks,0);
 });
 
-for(const [name,change] of [
-  ['edited prompt',h=>h.editor.value='Keep my edit'],['attachment',h=>h.m.attachment=true],
-  ['lost focus',h=>h.m.focus=false],['hidden tab',h=>h.m.hidden=true],
-  ['second composer',h=>h.m.dual=true],['new generation',h=>h.m.busy=true],
-  ['warning',h=>h.m.warning='Something went wrong'],['different route',h=>h.location.href+='x'],
+for(const mode of ['native','toolbar'])for(const [name,change,reason] of [
+  ['edited prompt',h=>h.editor.value='Keep my edit','draft-present'],['attachment',h=>h.m.attachment=true,'draft-present'],
+  ['lost focus',h=>h.m.focus=false,'unfocused'],['hidden tab',h=>h.m.hidden=true,'hidden'],
+  ['second composer',h=>h.m.dual=true,'editor-ambiguous'],['new generation',h=>h.m.busy=true,'generation-control'],
+  ['warning',h=>h.m.warning='Something went wrong','interface-warning'],['different route',h=>h.location.href+='x'],
   ['Stop',h=>h.events.keydown({type:'keydown',key:'Escape',isTrusted:true})]
-])test(name+' after durable authorization still prevents the click',async()=>{
-  const h=await browser();await h.arm();h.m.afterAuthorization=()=>change(h);
+])test(mode+': '+name+' after durable authorization still prevents the click',async()=>{
+  const h=await browser(mode);await h.arm();h.m.afterAuthorization=()=>change(h);
   await h.at(120000);a.equal(h.m.clicks,0);
+  if(reason)a.equal((await h.get()).t.reason,reason);
 });
 
 test('an attempted send without observed generation stays paused and cannot retry',async()=>{
@@ -494,6 +511,64 @@ test('toolbar remount after durable send authorization cannot rebind or replay t
   const state=await h.get();
   a.equal(h.m.clicks,0);a.equal(state.sentCount,0);
   a.equal(state.t.kind,'send-blocked');a.equal(state.t.paused,true);
+  a.equal(state.t.reason,'reply-binding-changed');
+  a.deepEqual([...h.local.nex040History.keys],[initial]);
+  await h.at(360000);
+  a.equal(h.m.clicks,0);a.deepEqual([...h.local.nex040History.keys],[initial]);
+});
+
+test('replacement of only Send after durable authorization clicks the current unique enabled control once per completed reply',async()=>{
+  const h=await browser('toolbar',5);await h.arm();const original=h.send;
+  h.m.afterAuthorization=()=>h.remountSend();
+  await h.at(120000);
+  a.equal(h.m.clicks,1);a.equal((await h.get()).sentCount,1);
+  a.equal(original.isConnected,false);a.notEqual(h.send,original);a.equal(h.m.clickedControls[0],h.send);
+  const first=h.send;
+  h.m.now=130000;h.finish();
+  await h.at(240000);
+  a.equal(h.m.clicks,2);a.equal((await h.get()).sentCount,2);
+  a.notEqual(h.send,first);a.equal(h.m.clickedControls[1],h.send);
+  await h.at(360000);a.equal(h.m.clicks,2,'a Send remount cannot create an extra reply cycle');
+});
+
+for(const when of ['after insertion','after authorization'])for(const movement of ['composer expansion','toolbar above viewport'])
+test(movement+' '+when+' keeps the exact frozen toolbar and supports a second automatic cycle',async()=>{
+  const h=await browser('toolbar',5);
+  Object.assign(h.editor,{tagName:'DIV',isContentEditable:true,textContent:''});
+  Object.defineProperty(h.editor,'innerText',{get:()=>h.editor.textContent||'\n'});
+  await h.arm();const frozen=[...h.toolbarRows[0]];
+  const shift=()=>{
+    if(movement==='composer expansion')h.setEditorBox({top:350});
+    else h.placeToolbar(-24);
+  };
+  if(when==='after insertion')h.m.onInput=e=>{if(e.type==='input')shift();};
+  else h.m.afterAuthorization=shift;
+  await h.at(120000);
+  a.equal(h.m.clicks,1);a.equal((await h.get()).sentCount,1);
+  a.ok(frozen.every((button,i)=>button.isConnected&&button===h.toolbarRows[0][i]),'layout movement cannot replace the frozen controls');
+  h.m.now=130000;h.setEditorBox({top:800});h.placeToolbar(400,frozen);h.finish();
+  await h.at(240000);
+  a.equal(h.m.clicks,2);a.equal((await h.get()).sentCount,2);
+  a.equal((await h.get()).uncertain,false);
+  await h.at(360000);a.equal(h.m.clicks,2,'layout movement cannot bypass the running response');
+});
+
+for(const [name,change,reason] of [
+  ['changed frozen toolbar edge',h=>{h.toolbarRows[0][0].shape='different-copy';h.mutate();},'reply-binding-changed'],
+  ['replaced frozen middle toolbar control',h=>h.remountToolbarButton(2),'reply-binding-changed'],
+  ['new later reply toolbar',h=>h.appendToolbar(),'reply-binding-changed'],
+  ['changed editor',h=>h.remountComposer(),'editor-remounted'],
+  ['missing Send',h=>{h.m.blockedSend=true;},'send-control-missing'],
+  ['disabled Send',h=>{h.send.disabled=true;},'send-control-disabled'],
+  ['multiple Send controls',h=>{h.m.multipleSend=true;},'send-control-ambiguous'],
+])test(name+' after authorization remains blocked with no replay of the consumed key',async()=>{
+  const h=await browser('toolbar',5);await h.arm();const initial=(await h.get()).t.baseline;
+  h.m.afterAuthorization=()=>change(h);
+  await h.at(120000);
+  const state=await h.get();
+  a.equal(h.m.clicks,0);a.equal(state.sentCount,0);
+  a.equal(state.t.kind,'send-blocked');a.equal(state.t.paused,true);
+  a.equal(state.t.reason,reason);
   a.deepEqual([...h.local.nex040History.keys],[initial]);
   await h.at(360000);
   a.equal(h.m.clicks,0);a.deepEqual([...h.local.nex040History.keys],[initial]);

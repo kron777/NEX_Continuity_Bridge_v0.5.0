@@ -1,7 +1,7 @@
 (() => {
   'use strict';
-  if (globalThis.__nexBridgeV063) return;
-  globalThis.__nexBridgeV063 = true;
+  if (globalThis.__nexBridgeV064) return;
+  globalThis.__nexBridgeV064 = true;
   const core = globalThis.NexBridgeCore;
   let armed = false;
   let armedPath = null;
@@ -191,6 +191,12 @@
     // Focus handlers can change the DOM. Check the exact editor again before insertion.
     const fresh = inspectUI(true);
     if (fresh.kind !== 'ready' || fresh.editor !== editor || core.targetPath(location.href) !== request.path || !sameTurn(request) || !document.hasFocus()) return 'blocked';
+    // Freeze the verified reply before our insertion can expand the composer.
+    // Only this request may use the binding; it never creates a new reply key.
+    if(request.autoSend){
+      request.binding=freezePreparedTurn(request,editor);
+      if(!request.binding)return 'blocked';
+    }
     const before = new InputEvent('beforeinput', {bubbles:true, cancelable:true, inputType:'insertText', data:request.prompt});
     if (editor.tagName === 'TEXTAREA') {
       if (!editor.dispatchEvent(before) || inspectUI(true).editor !== editor || core.targetPath(location.href) !== request.path || !sameTurn(request) || !document.hasFocus()) return 'blocked';
@@ -225,33 +231,49 @@
     return {promise,check,finish};
   }
   function preparedState(request){
-    if(!autoMode||!armed||stopped||arm!==request.arm||route()!==request.path||
-       document.visibilityState!=='visible'||!document.hasFocus()||!sameTurn(request))return null;
+    const blocked=reason=>({blocked:reason});
+    if(!autoMode||!armed||stopped||arm!==request.arm)return blocked('stop');
+    if(route()!==request.path)return blocked('route-changed');
+    if(document.visibilityState!=='visible')return blocked('hidden');
+    if(!document.hasFocus())return blocked('unfocused');
     const ui=inspectUI(true,request.prompt),editor=ui.editor;
-    if(ui.kind!=='ready'||!editor||normalize(editorText(editor))!==normalize(request.prompt))return null;
-    if(!editorFocusAllowed(editor))return null;
-    const region=editor.closest('form')||editor.closest(composerLandmark)||editor.closest(composerScope);
-    if(!region)return null;
-    const sends=controls(region,sendSelector).filter(el=>!el.disabled&&el.getAttribute('aria-disabled')!=='true');
-    return {editor,send:sends.length===1?sends[0]:null};
+    if(ui.kind!=='ready'||!editor)return blocked(ui.reason||'inspection-error');
+    if(editor!==request.binding?.editor)return blocked('editor-remounted');
+    if(normalize(editorText(editor))!==normalize(request.prompt))return blocked('prepared-draft-changed');
+    const region=composerRegion(editor);
+    if(!region||region!==request.binding.region)return blocked('composer-changed');
+    if(!preparedTurnStillValid(request))return blocked('reply-binding-changed');
+    const all=controls(region,sendSelector);
+    const sends=all.filter(el=>el.isConnected&&!el.disabled&&el.getAttribute('aria-disabled')!=='true');
+    const sendReason=sends.length>1?'send-control-ambiguous':all.length?'send-control-disabled':'send-control-missing';
+    return {editor,region,send:sends.length===1?sends[0]:null,sendReason};
   }
   async function sendPrepared(request){
+    const blocked=reason=>{request.sendReason=core.reasonCode(reason)||'inspection-error';return 'send-blocked';};
+    let waitingReason='send-control-missing';
     // Allow React to enable Send after inserting our exact prompt, while preserving all guards.
     const ready=watchState(()=>{
       const state=preparedState(request);
-      return !state?'blocked':state.send?state:null;
+      if(state.blocked)return state;
+      waitingReason=state.sendReason;
+      return state.send?state:null;
     },2500);
     const state=await ready.promise;
-    if(!state||state==='blocked')return 'send-blocked';
+    if(!state||state.blocked)return blocked(state?.blocked||waitingReason);
     let permission;
     try{permission=await chrome.runtime.sendMessage({type:'authorize-send',path:route(),arm,doc,token:request.token});}
-    catch{return 'send-blocked';}
-    if(!permission?.allowed)return 'send-blocked';
+    catch{return blocked('send-permission-unavailable');}
+    if(!permission?.allowed)return blocked('send-permission-unavailable');
     const fresh=preparedState(request);
-    if(!fresh||fresh.editor!==state.editor||fresh.send!==state.send)return 'send-blocked';
+    if(fresh.blocked)return blocked(fresh.blocked);
+    if(fresh.editor!==state.editor)return blocked('editor-remounted');
+    if(fresh.region!==state.region)return blocked('composer-changed');
+    if(!fresh.send)return blocked(fresh.sendReason);
+    // React can replace Send while enabling it. Use the current unique enabled
+    // control in the same freshly verified composer, not its former DOM object.
     // Programmatic sending deliberately starts the same local observation used for a human Send.
     // Untrusted page events alone cannot create a cycle.
-    if(local&&!startCycle(fresh.editor))return 'send-blocked';
+    if(local&&!startCycle(fresh.editor,false,false,request.binding))return blocked('cycle-anchor-unavailable');
     kickoffMarker=null;
     let sawGeneration=false;
     const receipt=watchState(()=>{
@@ -328,12 +350,15 @@
       s.getAttribute('href')||s.getAttribute('xlink:href')||s.getAttribute('d')||s.getAttribute('points')||''
     ).join('|').slice(0,4096);
   }
-  function rows(editor){
+  function rows(editor,frozen=null){
     if(!editor)return [];
-    const box=editor.getBoundingClientRect();
+    const box=frozen?{left:frozen.end.getBoundingClientRect().left,
+      right:frozen.end.getBoundingClientRect().left+frozen.columnWidth,top:Infinity}:editor.getBoundingClientRect();
+    const root=frozen?.end.closest('main,[role="main"]')||document;
+    const composer=composerRegion(editor);
     const result=[],groups=new Map();
-    for(const b of visibleAll(document,icons)){
-      if(b.closest(exclude))continue;
+    for(const b of visibleAll(root,icons)){
+      if(b.closest(exclude)||composer?.contains(b))continue;
       const r=b.getBoundingClientRect();
       if(!(r.width>=12&&r.width<=56&&r.height>=12&&r.height<=56&&r.bottom<=box.top&&r.left>=box.left-85&&r.right<=box.right+85))continue;
       // Keep a mutable middle SVG control in the row count even when its Stop
@@ -370,7 +395,8 @@
       if(!last||last.y<1){trackingReason='tracking-lost';return null;}
       if(last.edgeSignature!==template?.edgeSignature){trackingReason='toolbar-unmatched';return null;}
       if(last.node.closest('[aria-busy="true"],[data-is-streaming="true"]')){trackingReason='toolbar-settling';return null;}
-      return {editor,end:last.node,signature:last.signature};
+      return {editor,end:last.node,signature:last.signature,buttons:last.buttons,
+        columnWidth:editor.getBoundingClientRect().right-editor.getBoundingClientRect().left};
     }
     const list=pairs(),end=list.at(-1);
     if(!end?.isConnected){trackingReason='tracking-lost';return null;}
@@ -408,7 +434,8 @@
       trackingReason='anchor-lost';return null;
     }
     if(last.node.closest('[aria-busy="true"],[data-is-streaming="true"]')){trackingReason='toolbar-settling';return null;}
-    return {editor:cycle.editor,end:last.node,signature:last.signature};
+    return {editor:cycle.editor,end:last.node,signature:last.signature,buttons:last.buttons,
+      columnWidth:cycle.editor.getBoundingClientRect().right-cycle.editor.getBoundingClientRect().left};
   }
   function cycleEnd(){
     if(rowMode)return rowEnd();
@@ -479,14 +506,14 @@
     }else if(cycle)trackingReason=Date.now()>cycle.deadline?'generation-not-observed':'manual-send-pending';
     rememberInitialCandidate();
   }
-  function startCycle(editor,trustedIntent=false,observed=false){
+  function startCycle(editor,trustedIntent=false,observed=false,prepared=null){
     // An enabled, unique Send is sufficient evidence of trusted manual intent
     // for unfamiliar attachment previews. It is never evidence of generation.
     if(!observed&&((!editorText(editor).trim()&&!attachmentPresent(editor)&&
        !(trustedIntent&&enabledSendControls(editor).length===1))||generationControl()))return false;
     const before=pairs();
     if(!rowMode&&!reminders&&!before.length){trackingReason='anchor-lost';return false;}
-    const prior=rowMode?latestSnapshot(editor):null;
+    const prior=rowMode?(prepared&&frozenRowStillValid(prepared)?prepared:prepared?null:latestSnapshot(editor)):null;
     if(rowMode&&!prior)return false;
     resetCycle();
     cycle={before,existing:new Set(pairs(true)),editor,deadline:Date.now()+15000,busy:observed,id:null,idleAt:0,candidate:null};
@@ -552,6 +579,42 @@
   function sameTurn(request){
     const m=activeMarker();
     return armed&&arm===request.arm&&m?.complete&&m.id===request.id&&!stopped;
+  }
+  function freezePreparedTurn(request,editor){
+    if(!sameTurn(request))return null;
+    const region=composerRegion(editor);
+    if(!region)return null;
+    if(!local)return {editor,region,id:request.id,native:true};
+    const snapshot=latestSnapshot(editor);
+    if(!snapshot)return null;
+    const bound=kickoffMarker||cycle;
+    if(bound?.id!==request.id||bound.end!==snapshot.end||bound.signature!==snapshot.signature)return null;
+    return {...snapshot,region,id:request.id,rowMode,
+      parents:snapshot.buttons?.map(button=>button.parentElement),pairs:rowMode?null:pairs()};
+  }
+  function frozenRowStillValid(binding){
+    if(!binding.end?.isConnected||!binding.editor.isConnected||!binding.buttons?.length)return false;
+    if(binding.buttons.some((button,i)=>!button.isConnected||button.parentElement!==binding.parents[i]))return false;
+    // The same controls may move or scroll out of view when our draft expands.
+    // Keep their horizontal lane, exact nodes and signature; omit only the
+    // vertical composer/viewport cutoffs used for discovering a new reply.
+    const current=rows(binding.editor,binding),row=current.find(item=>item.node===binding.end);
+    if(!row||row.signature!==binding.signature||row.buttons.length!==binding.buttons.length||
+       row.buttons.some((button,i)=>button!==binding.buttons[i]))return false;
+    if(binding.end.closest('[aria-busy="true"],[data-is-streaming="true"]'))return false;
+    // A later row, even with different icons, invalidates the reserved reply.
+    return !current.some(item=>item.node!==binding.end&&(binding.end.compareDocumentPosition(item.node)&4));
+  }
+  function preparedTurnStillValid(request){
+    const binding=request.binding;
+    if(!binding||binding.id!==request.id||!binding.editor.isConnected||generationControl())return false;
+    if(binding.native){const current=marker();return !!current?.complete&&current.id===request.id;}
+    if(!local||rowMode!==binding.rowMode||(kickoffMarker||cycle)?.id!==request.id)return false;
+    if(rowMode)return frozenRowStillValid(binding);
+    const current=pairs();
+    return binding.end?.isConnected&&current.length===binding.pairs.length&&
+      current.every((item,i)=>item===binding.pairs[i])&&
+      !binding.end.closest('[aria-busy="true"],[data-is-streaming="true"]');
   }
   const route=()=>core.targetPath(location.href);
   function disarm(){
@@ -627,12 +690,12 @@
         // including when a later final check blocks insertion or sending.
         initialPending=null;initialCandidate=null;
         let status='failed';
+        const request={...r.fill,id:turn.id};
         try{
-          const request={...r.fill,id:turn.id};
           status=prepareDraft(request);
           if(status==='filled'&&r.fill.autoSend)status=await sendPrepared(request);
         }catch{status=r.fill.autoSend?'send-unconfirmed':'failed';}
-        const result=await chrome.runtime.sendMessage({type:'result',path:route(),arm:ticket,doc,token:r.fill.token,status});
+        const result=await chrome.runtime.sendMessage({type:'result',path:route(),arm:ticket,doc,token:r.fill.token,status,reason:core.reasonCode(request.sendReason)});
         if(ticket===arm&&!result?.armed)disarm();
       }
     }catch{if(ticket===arm)interrupt('error');}

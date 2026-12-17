@@ -1,6 +1,6 @@
 ![NEX Continuity Bridge](assets/bridge.svg)
 
-# NEX Continuity Bridge · v0.6.3
+# NEX Continuity Bridge · v0.6.4
 
 A Brave extension that keeps one selected **NEX Phase 0** conversation moving. It checks roughly every **120 seconds** and can automatically prepare and send the next continuation after a reply finishes. The original draft and reminder modes remain available.
 
@@ -8,7 +8,15 @@ A Brave extension that keeps one selected **NEX Phase 0** conversation moving. I
 
 > **Choose how this chat continues.** Enable **Automatically send the next continuation** to send the displayed prompt automatically. Leave it off to review and send each draft yourself. Automatic mode waits while a reply is running and does not start overlapping requests.
 
-## What v0.6.3 fixes
+## What v0.6.4 fixes
+
+The latest installed report shows the continuation in the input and an enabled Send button, followed by **Send blocked** in Local activity. The earlier **Sending continuation** entry records authorization, not a successful click.
+
+Two source defects reproduce that sequence. The page can replace the Send button while preparing the prompt, and expanding the input can move the previously verified reply toolbar outside the detector's discovery area. Version 0.6.4 reacquires the current unique enabled Send in the same verified composer. It also freezes the original reply controls before insertion and checks their identity independently of vertical layout changes. Replaced reply controls, a newer reply, changed text, a different composer, lost focus and other existing guards still block sending.
+
+The next reply is tracked from that same verified anchor. Local activity now gives the specific final blocker, and the authorization entry says **Send authorised · final checks**. A send is counted only after generation starts and the composer clears. The screenshot cannot establish which of the reproduced defects occurred on the installed page; successful live sending is still awaiting confirmation.
+
+## Retained v0.6.3 corrections
 
 The installed v0.6.2 activity log showed automatic mode reaching **Waiting for your next message** after focus returned. Its first-reply reference could become unusable after a screenshot submission, a brief hidden-tab event or a redraw of the input or toolbar.
 
@@ -32,7 +40,7 @@ An empty rich-text input can render as a line break. Version 0.6.0 could mistake
 2. Open `brave://extensions`. If you are upgrading, stop the previous monitor and disable the old copy first.
 3. Enable **Developer mode**, choose **Load unpacked**, and select the folder containing [manifest.json](manifest.json). If you replaced files in an existing unpacked installation, use its **Reload** button.
 4. Pin the **N** icon. Save any unsent work, then refresh the ChatGPT tab once so it loads the updated extension code.
-5. Open the extension and confirm that its header says **v0.6.3** before starting it again.
+5. Open the extension and confirm that its header says **v0.6.4** before starting it again. If the old version left its continuation in the input, review it and remove only that extension-created draft before re-arming; keep any other unsent work.
 
 No build step, API key, desktop helper or external server is required. Keep the computer and browser running and the selected ChatGPT tab visible and focused. Browser sleep, suspension and timer throttling can delay a check.
 
@@ -90,7 +98,9 @@ Automatic mode requires a usable completed-reply detector and rejects a reminder
 - **Only drafts appear?** Confirm that **Automatically send the next continuation** is enabled. Stop the monitor before changing modes, then start it again. An upgrade preserves previous manual settings.
 - **Two inputs?** Close the side panel. For an unrecognised input, stop the monitor, choose **Pick input**, click inside the main typing area and start again.
 - **Reminders-only detection?** Stop, bring the latest finished reply and its toolbar into view, leave the input empty for 12 seconds, then try again. Automatic mode cannot start with reminders-only evidence. Manual mode and **Copy JSON** remain available.
-- **Send blocked or unconfirmed?** Inspect both the conversation and composer before choosing **Review uncertain send**. The extension keeps the previous reply reserved and does not automatically retry an uncertain send. This avoids submitting a second copy when the first may already have gone through.
+- **Prompt filled but not sent?** Read the last **Local activity** entry. **Send authorised · final checks** means permission was recorded, not that a click occurred. A blocked send now names the final reason, such as changed reply controls, a replaced input, missing Send or lost focus. Keep the popup closed while the monitor runs.
+- **Send blocked?** The final check stopped before a click. The prepared draft is retained and the monitor pauses. Review the draft and the stated reason before restarting; a countdown alone does not establish submission.
+- **Send unconfirmed?** Inspect both the conversation and composer before choosing **Review uncertain send**. The extension keeps the previous reply reserved and does not automatically retry an uncertain send. This avoids submitting a second copy when the first may already have gone through.
 - **Draft unconfirmed?** Inspect the composer before acknowledging the warning. The extension reserves the reply before insertion and does not retry an uncertain write.
 - **Changed tabs or chats?** A hidden tab can cancel local detection. Reloading or navigating requires starting the monitor again. **Stop monitor** leaves any existing draft in place.
 - **A service warning or full conversation?** Resolve the warning or save a checkpoint before starting again. Opening a new chat does not transfer conversation history or files automatically.
@@ -103,7 +113,7 @@ The active tab and conversation path stay in session storage. Local storage hold
 
 ## Tests and verification
 
-This branch is the v0.6.3 candidate. See [VERIFICATION.md](VERIFICATION.md) for the tested scope and remaining live check.
+This branch is the v0.6.4 candidate. See [VERIFICATION.md](VERIFICATION.md) for the tested scope and remaining live check.
 
 With a recent Node.js version, run from the repository root:
 
@@ -111,9 +121,9 @@ With a recent Node.js version, run from the repository root:
 node --test tests/*.test.cjs
 ```
 
-**217/217 offline checks passed for v0.6.3.** Detailed results are recorded in [VERIFICATION.md](VERIFICATION.md). Earlier v0.6.2 passed 200 offline checks, but its supplied live activity log still showed lost reply tracking and no automatic send. Additional regressions target the reproduced causes of that state. The test suite runs the actual extension scripts with simulated browser controls; offline results do not replace the installed-browser check.
+**241/241 offline checks passed for v0.6.4.** Detailed results are recorded in [VERIFICATION.md](VERIFICATION.md). The integrated browser simulation includes Send replacement, expanding-composer layout changes, a subsequent automatic cycle, specific blocker diagnostics and duplicate prevention. The same new scenarios exposed six failures in the archived v0.6.3 content script. Offline results do not replace the installed-browser check.
 
-**Live automatic sending remains unverified.** Brave is connected, but browser security policy blocks its extensions-management page and the target chat is owned by another browser session. Source changes and offline checks do not prove that an installed copy is sending.
+**Live automatic sending remains unverified.** The latest supplied screenshot proves automatic prompt insertion and a blocked send. The connected browser's security policy blocks extension management, and the target chat has been owned by another browser session. This session has not installed the v0.6.4 candidate or observed its live Send click.
 
 A complete live check must observe the installed version, one automatic continuation from a finished reply, a new reply followed by the next continuation, no repeat submission for the same reply, and a working stop. Actual check and send times should be visible in **Local activity**.
 

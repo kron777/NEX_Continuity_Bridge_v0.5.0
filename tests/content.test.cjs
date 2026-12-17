@@ -4,7 +4,8 @@ const read=f=>fs.readFileSync(path.join(__dirname,'..',f),'utf8');
 async function tab(){
   let watch,timer,sent=[],sp={},events={},ch='first000',arm='armed',doc,hidden=false,busy=false,done=true,role='assistant';
   const current={href:'https://chatgpt.com/c/example'},route='/c/example';
-  const base={getClientRects:()=>[1],closest:()=>null,getAttribute:()=>null,matches:()=>false,querySelectorAll:()=>[],querySelector:()=>null};
+  const base={getClientRects:()=>[1],closest:()=>null,getAttribute:()=>null,matches:()=>false,querySelectorAll:()=>[],querySelector:()=>null,
+    contains(node){for(let current=node;current;current=current.parentElement)if(current===this)return true;return false;}};
   const form={...base,querySelectorAll:q=>q.includes('attachment')&&sp.file?[base]:[]};
   class TextArea{set value(v){this.v=v;}get value(){return this.v||'';}}
   const editor=Object.assign(new TextArea(),base,{tagName:'TEXTAREA',matches:q=>q.startsWith('textarea'),closest:q=>q==='form'?form:null,
@@ -17,7 +18,7 @@ async function tab(){
     q.startsWith('#prompt-textarea')&&sp.unmarked?[]:q.startsWith('main ')?(sp.blank?[]:[turn]):q.startsWith('#prompt-textarea')||q.startsWith('textarea')?(sp.hideInput?[]:sp.dual?[editor,{...editor}]:[editor]):
     q.startsWith('button[data-testid="stop-button"]')&&busy?[base]:
     q.startsWith('[role="alert"]')&&sp.warning?[{...base,textContent:sp.warning}]:[]};
-  editor.ownerDocument=document;editor.isConnected=true;
+  editor.ownerDocument=document;editor.isConnected=true;editor.parentElement=form;
   editor.getBoundingClientRect=()=>({bottom:sp.top?120:840});
   editor.getAttribute=k=>sp.attrs?.[k]||null;
   document.createRange=()=>({selectNodeContents(){},collapse(){}});

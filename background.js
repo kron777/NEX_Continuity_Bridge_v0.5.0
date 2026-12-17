@@ -25,11 +25,11 @@ async function badge(t,txt){
 }
 async function notify(t){
   try{await chrome.notifications.create('nex040-'+t.id,{type:'basic',iconUrl:chrome.runtime.getURL('icon.png'),
-      title:'NEX · '+t.cfg.task,message:C.labels[t.kind]});}catch{}
+      title:'NEX · '+t.cfg.task,message:C.statusLabel(t.kind,t.reason)});}catch{}
 }
-async function end(t,h,kind){
-  t.paused=true;t.kind=kind;
-  log(h,C.labels[kind]);await save(t,h);await badge(t,'HOLD');await notify(t);
+async function end(t,h,kind,reason=null){
+  t.paused=true;t.kind=kind;t.reason=C.reasonCode(reason);
+  log(h,C.statusLabel(kind,t.reason));await save(t,h);await badge(t,'HOLD');await notify(t);
   return {armed:false};
 }
 async function handle(m,s){
@@ -109,7 +109,8 @@ async function handle(m,s){
     if(t.kind==='filled'||t.kind==='sent')h.count++;
     if(t.kind==='sent')h.sentCount=(h.sentCount||0)+1;
     if(!['failed','send-unconfirmed'].includes(t.kind)){h.pending=null;t.pending=null;}
-    if(!['filled','sent'].includes(t.kind))return end(t,h,t.kind);
+    if(!['filled','sent'].includes(t.kind))return end(t,h,t.kind,m.reason);
+    t.reason=null;
     log(h,C.labels[t.kind]);await save(t,h);await badge(t,t.kind==='sent'?'AUTO':'DRAFT');
     if(t.kind==='filled')await notify(t);
     return {armed:true};

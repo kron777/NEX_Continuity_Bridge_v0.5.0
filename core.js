@@ -1,7 +1,7 @@
 /* Pure, testable monitor decisions. No page actions or network requests. */
 (function (root) {
   'use strict';
-  const VERSION = '0.6.3';
+  const VERSION = '0.6.4';
   const POLL_MS = 120000;
   const labels = {
     reminder:'Generation control cleared · review manually. No draft',
@@ -19,7 +19,7 @@
     filled: "Draft ready · check progress before sending", blocked: "Editor changed · review manually",
     failed: "Draft unconfirmed · check the composer", missed: "No confirmation · check the composer",
     review: "New reply · review and copy the prompt", waiting: "Waiting for a completed reply",
-    sending: "Sending continuation · waiting for response to start",
+    sending: "Send authorised · final checks",
     sent: "Continuation sent · response started",
     'send-blocked': "Send blocked · inspect the composer",
     'send-unconfirmed': "Send unconfirmed · paused to prevent a duplicate"
@@ -51,9 +51,21 @@
     'toolbar-unmatched':'Latest reply controls do not match',
     'toolbar-settling':'Reply controls are still settling',
     'tracking-lost':'Reply tracking is unavailable',
+    'prepared-draft-changed':'Prepared continuation changed',
+    'composer-changed':'Composer container changed before Send',
+    'reply-binding-changed':'Reserved reply controls changed before Send',
+    'send-control-missing':'Send button is unavailable',
+    'send-control-disabled':'Send button is disabled',
+    'send-control-ambiguous':'More than one enabled Send button',
+    'send-permission-unavailable':'One-use send permission unavailable',
+    'cycle-anchor-unavailable':'Cannot track the next reply from these controls',
     'stop':'Stop requested', 'inspection-error':'Interface inspection failed'
   });
   function reasonCode(value) { return typeof value === 'string' && Object.prototype.hasOwnProperty.call(reasons,value) ? value : null; }
+  function statusLabel(kind,reason){
+    const code=reasonCode(reason);
+    return labels[kind]+(['send-blocked','send-unconfirmed'].includes(kind)&&code?' · '+reasons[code]:'');
+  }
   function targetPath(url) {
     try {
       const u = new URL(url);
@@ -97,7 +109,7 @@
     if(ledger.keys.includes(m.key)||(m.key===t.baseline&&!(t.cfg.autoSend&&t.kickoff)))return {kind:'repeat'};
     return {kind:t.cfg.autoFill?'pending':'review',reserve:true};
   }
-  const api={VERSION,POLL_MS,labels,reasons,reasonCode,targetPath,alertKind,config,prompt,validKey,judge};
+  const api={VERSION,POLL_MS,labels,reasons,reasonCode,statusLabel,targetPath,alertKind,config,prompt,validKey,judge};
   root.NexBridgeCore=api;
   if(typeof module==='object' && module.exports)module.exports=api;
 })(globalThis);
