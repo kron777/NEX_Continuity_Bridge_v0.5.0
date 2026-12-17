@@ -1,7 +1,7 @@
 /* Pure, testable monitor decisions. No page actions or network requests. */
 (function (root) {
   'use strict';
-  const VERSION = '0.6.9';
+  const VERSION = '0.6.10';
   const POLL_MS = 120000;
   const labels = {
     reminder:'Generation control cleared · review manually. No draft',
@@ -99,7 +99,8 @@
   }
   function prompt(raw) {
     const {task,delta,mode,autoSend}=config(raw);
-    if(autoSend)return 'Carry on with the next eligible NEX Phase 0 step already authorised in this conversation. Recover the latest saved checkpoint, check ownership and prior evidence, finish and verify useful work, then save the result and next action. Explain the findings and next direction simply. Preserve existing owners, protected reviews, holds, STOPs and Gate 0 pending. Do not duplicate active or completed work. This automatic continuation grants no new permission, approval, publication, live change or release of a hold. If no eligible work remains, state the exact blocker.';
+    // Keep preview, copy and sending on one checkpoint-relative instruction.
+    if(autoSend)return "Continue one eligible NEX Phase 0 step already authorised. Follow my latest instructions and the verified checkpoint; inspect changes since the last cycle, then finish and verify useful work. Save changed results, next action, owner and evidence needed to resume; retain an unchanged checkpoint. Do not duplicate completed or active work, take another owner's assignment or repeat unchanged blocked preflights. If blocked, give only the exact blocker, owner and revisit trigger. After each cycle, assess this autoprompt's usefulness. Make a specific, evidence-backed improvement within existing extension-maintenance authority when warranted; otherwise retain it. Carry useful focus forward in the checkpoint; prompt refinement earns no NEX scientific credit. Explain simply. Preserve existing owners, protected reviews, holds, STOPs and Gate 0 pending. This automatic continuation grants no new permission, approval, publication, live change or release of a hold.";
     return JSON.stringify({NEX:{P:0,G:0,[mode]:1,'#':task,'Δ':delta,'→':'🔧→🧪→✓','↩':'JSON',
       '①':'📊→🔎','②':{'📊⇒🧭':'?','🎯':'?','📍':'?','💡':['?'],'🔀':[{'①':'?','＋':'?','−':'?'},{'②':'?','＋':'?','−':'?'}],
       '⭐':'?','⭐⇒❓':'?','⏭️':['1→?','2→?','3→?'],'🧪⇒✓':'?'},G0:'→100%'}});

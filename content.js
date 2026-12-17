@@ -1,7 +1,7 @@
 (() => {
   'use strict';
-  if (globalThis.__nexBridgeV069) return;
-  globalThis.__nexBridgeV069 = true;
+  if (globalThis.__nexBridgeV0610) return;
+  globalThis.__nexBridgeV0610 = true;
   const core = globalThis.NexBridgeCore;
   let armed = false;
   let armedPath = null;

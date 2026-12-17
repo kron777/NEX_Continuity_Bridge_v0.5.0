@@ -8,7 +8,17 @@ The audited messages agree on their field names, identities and state transition
 
 The earlier mismatch screenshot did not display the version. The subsequent 22:31 SAST screenshot establishes matching popup/page code **0.6.8**, a valid latest five-action toolbar, and no active monitor. An older visible row has an extra control after Share. That supports investigating placement; it does not establish the extra control's accessible name or the exact earlier failed baseline.
 
-## Current v0.6.9 review
+## Current v0.6.10 prompt review
+
+The shared core, manifest, popup header and injection guard identify **0.6.10**. The sole behavioural change is the fixed automatic instruction returned by `core.prompt()`: it now uses current user steering, the verified checkpoint and changed evidence, retains an unchanged checkpoint, and requests a per-cycle assessment of prompt usefulness. Its exact text and intended receiving behaviour are documented in [PROMPT_POLICY.md](PROMPT_POLICY.md).
+
+The prompt is **964 characters**, within the existing 1,000-character page limit. Preview, clipboard copying and the background fill instruction use that same shared function. No arbitrary reply text is parsed into a new executable prompt, and no additional extension state is introduced. A useful next focus is carried by the receiving conversation's verified checkpoint. Prompt refinement does not count as NEX scientific work or expand existing authority.
+
+Background and popup JavaScript are byte-identical to v0.6.9. Content script changes only its injection guard; all other shared-core decision logic is unchanged. Permissions, load order, manual JSON prompts, the 120-second interval, exact-message binding, reservations, one-use authorization, receipts, Stop and recovery remain intact. The release gate additionally rejects old v0.6.9 page code.
+
+The executed suite passes **362/362**, including **176/176 integrated content/background cases** and **61/61 state cases**, with the new prompt in place. This establishes offline transport compatibility, not improved model behaviour or installed-browser operation. See [the current report](verification/offline-tests.tap) and [verification record](VERIFICATION.md).
+
+## Retained v0.6.9 review
 
 - The shared core, manifest, popup header and injection guard all identify **0.6.9**. Permissions, loading order, continuation prompt and 120-second interval are unchanged.
 - The valid latest five-action row already passes v0.6.8. Check input observes controls; it does not arm the monitor. An open popup can take page focus without preventing baseline creation; actual automatic sending still requires the selected chat's focus.
@@ -19,7 +29,7 @@ The earlier mismatch screenshot did not display the version. The subsequent 22:3
 - Failed-baseline worker replies now include a safe, allowlisted `reason`. `toolbar-unmatched` and `composer-missing` have explicit guidance; arbitrary unknown reason strings are not reflected into the error or activity history. This diagnostic return occurs before creating a monitor. Reservation, authorization, receipt, Stop and recovery code is unchanged.
 - Check input's additive summary includes an optional-control count and identified/legacy anchor mode. It exports only categorical actions, counts and flags. Opaque slots are shown as optional; raw labels, SVG data, reply bodies and drafts remain absent.
 
-The final full suite passes **361/361**, including **60/60 state cases** and **176/176 integrated content/background cases**. Tests verify both current valid-five startup and optional-control transitions, unknown-reason redaction, stale-v0.6.8 refusal and all existing token/Stop/uncertainty boundaries. See [VERIFICATION.md](VERIFICATION.md) and the [executed report](verification/offline-tests.tap). Installed v0.6.9 repeated sending is still unverified.
+The v0.6.9 full suite passed **361/361**, including **60/60 state cases** and **176/176 integrated content/background cases**. Tests verified valid-five startup and optional-control transitions, unknown-reason redaction, stale-v0.6.8 refusal and all existing token/Stop/uncertainty boundaries. See [VERIFICATION.md](VERIFICATION.md) and the [preserved v0.6.9 report](verification/v0.6.9-offline-tests.tap). Installed v0.6.9 repeated sending was not independently verified.
 
 ## Contracts checked
 

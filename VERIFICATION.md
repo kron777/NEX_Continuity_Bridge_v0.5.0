@@ -1,8 +1,37 @@
-# NEX Continuity Bridge v0.6.9 verification
+# NEX Continuity Bridge v0.6.10 verification
 
 Date: 17 December 2026 (South Africa).
 
-## Latest installed diagnostic: valid five-action reply, monitor not armed
+## Current change: useful continuation prompts and per-cycle review
+
+Jon requested that every automatic continuation assess how its prompts can become more pertinent and useful alongside the NEX work. The preceding conversation contains repeated turns reporting the same owned follow-through and unchanged blockers. That is the observed reason to refine the prompting instructions; it is not new scientific evidence or proof that the transport failed.
+
+The automatic instruction now refers to the latest user direction and verified checkpoint, asks for changes since the preceding cycle, preserves another owner's assignment, retains unchanged checkpoints and gives only a short blocker/owner/revisit status when blocked. Each cycle assesses the prompt's usefulness and makes a specific evidence-backed improvement within existing extension-maintenance authority when warranted. Retaining the wording is valid. Prompt work receives no NEX scientific credit. The [prompt policy](PROMPT_POLICY.md) includes the exact instruction and intended behaviours for later review.
+
+This is a shared-core wording change. The popup preview, clipboard action and background sender call the same `core.prompt()` function. No reply-body parser, adaptive extension state, extra scheduler or automatic prompt-installation path is added. The receiving conversation uses its verified checkpoint to carry useful context forward. The latest user instruction already applies in that conversation even while an older installed extension supplies the trigger.
+
+## v0.6.10 verification
+
+`node --test --test-reporter=tap tests/*.test.cjs`: **362 passed; 0 failed; 0 skipped**. The [complete executed report](verification/offline-tests.tap) includes **176/176 integrated content/background cases** and **61/61 background-state cases**. Existing simulated automatic sends use the new shared prompt, including repeated continuations and the existing Stop, draft, busy, identity, warning, loading, dialog and uncertain-send boundaries. The release gate now also rejects stale v0.6.9 page code.
+
+The prompt is **964 characters** and remains within the page's existing 1,000-character preparation limit. Its documentation matches the generated text exactly. All four runtime JavaScript syntax checks and Git whitespace checks pass. Before modification, all 28 source/package files matched the prior v0.6.9 delivery manifest. The retained v0.6.9 TAP report is byte-identical to that release.
+
+Source comparison against the preserved v0.6.9 archive confirms that `background.js`, `popup.js`, `popup.css` and the integrated/content test files are unchanged. `content.js` changes only its version guard; the manifest changes only its version, and the popup HTML changes only its displayed version. Shared-core decision logic outside the version and prompt is unchanged. Permissions, loading order, manual JSON prompts and the 120-second interval retain their prior contracts.
+
+Independent design review supported a checkpoint-relative fixed instruction and bounded per-cycle assessment. It identified no need to add extension state or parse proposed prompts from assistant replies. The documented workflow scenarios are review criteria, not executed model evaluations. Improved relevance, fewer unnecessary repeated checks and useful NEX results must be assessed in later real turns; passing transport tests does not establish those outcomes.
+
+No installed v0.6.10 test was performed. The last direct browser inspection was blocked by another session owning the target chat; this wording update did not retry that connection. The latest instruction takes effect in this conversation immediately, while the packaged default requires installation and refresh.
+
+Current runtime SHA-256 values:
+
+| File | SHA-256 |
+| --- | --- |
+| `background.js` | `464e1041b5e03f10cc9913a06ef6f5250a30d5cba1a770f495b166eea0d639b3` |
+| `content.js` | `5e38911eece3fe37af7d4c2dd6f45f362bbfbc3146e56d5b91d46f8c62d3c7ae` |
+| `core.js` | `3b35f740a6a22d0844b14501bd9ff624f8032a2bcc8bda747b11b1abff639811` |
+| `popup.js` | `64d77c52aa1481ce93e052ad791c95c443863801f842eb8721a0aa1a5e416a6a` |
+
+## Retained installed diagnostic: valid five-action reply, monitor not armed
 
 The supplied screenshot at 22:31 SAST on 17 December 2026 identifies popup and page code **0.6.8**, **NOT ARMED**, **0 sent / 0 prepared**, and this Check input result:
 
@@ -20,7 +49,7 @@ The earlier 22:14 screenshot showed **Chat controls unavailable** while not arme
 
 An older toolbar visible near the top of the new screenshot has an additional book-shaped control between Share and More. Its purpose and accessible name are not established from the icon. The source correction below handles that placement without guessing its meaning.
 
-## Current correction: locate actual actions when an optional control follows Share
+## Retained v0.6.9 correction: locate actual actions when an optional control follows Share
 
 Version 0.6.8 requires Share at `length - 2` in both layout validation and anchor lookup. The actual scripts reject **copy / feedback / audio / share / unlabelled-extra / more**, even though every main action is recognised. The same positional defect stalls a five-to-six transition after the first continuation. The reproduced startup failure produces the earlier generic error. This is a verified source defect consistent with the visible arrangement; it is not a claim that the earlier failed installed baseline was captured.
 
@@ -34,7 +63,7 @@ Failed startup reports now preserve an allowlisted reason and give specific tool
 
 ## v0.6.9 verification
 
-`node --test --test-reporter=tap tests/*.test.cjs`: **361 passed; 0 failed; 0 skipped**. The [complete executed report](verification/offline-tests.tap) includes **176/176 combined actual-script cases** and **60/60 background-state cases**.
+`node --test --test-reporter=tap tests/*.test.cjs`: **361 passed; 0 failed; 0 skipped**. The [preserved v0.6.9 report](verification/v0.6.9-offline-tests.tap) includes **176/176 combined actual-script cases** and **60/60 background-state cases**.
 
 The 22 new integrated cases cover the currently valid five-action startup with an older extra row, six-action startup, five-to-six-to-five continuation, optional controls appearing and disappearing across **four successive continuations under one monitor**, unique ordered anchors, grouped boundaries, final-send binding of displaced Share/optional controls, tooltip precedence, diagnostic privacy and concealed recognised conflicts. Four new state cases cover two specific startup reasons, unknown-reason redaction and stale v0.6.8 refusal. One older test was corrected because an unknown auxiliary tooltip is not itself a contradiction of a recognised primary action; genuine contradictory metadata remains rejected.
 
@@ -44,7 +73,7 @@ All four runtime syntax checks, manifest permission/loading-order comparison, po
 
 The most recent direct browser inspection attempt was blocked because another browser session owns the target chat. No installed v0.6.9 repeated-send or Stop result is claimed. The current screenshot proves successful loading of v0.6.8 and its latest control recognition; it does not prove an active continuation loop.
 
-Current runtime SHA-256 values:
+Retained v0.6.9 runtime SHA-256 values:
 
 | File | SHA-256 |
 | --- | --- |
@@ -342,16 +371,19 @@ The preserved `NEX_Continuity_Bridge_v0.6.7.zip` has SHA-256 `db272ef0617eae435a
 
 The preserved `NEX_Continuity_Bridge_v0.6.8.zip` has SHA-256 `ff227bbceef7969f2cf7e49b21fe51a8f91ff2b6a6258c21fb580ec2d0ba1396`. Its 26 files were pushed at commit `d31e241a922a32c149def8a4fb82d8825a882583`. Its full report is retained at `verification/v0.6.8-offline-tests.tap`.
 
-The v0.6.9 package contains the corrected source, manifest, popup, tests, protocol audit, this verification record and current and historical test reports. Its manifest, core version, content injection guard and popup header agree on 0.6.9. Earlier ZIP files remain unchanged. The new package checksum is reported alongside the delivered file, so the package need not contain its own recursive checksum.
+The preserved `NEX_Continuity_Bridge_v0.6.9.zip` has SHA-256 `b7c1522a3ab42b6bdf9c73c6ff19ad28a3cb934552350d599ae05cac893baf22`. Its 28 files were pushed at commit `bf2846284c2ebd1f3292c05ab4c79a79aa99fbb3`. Its full report is retained at `verification/v0.6.9-offline-tests.tap`.
+
+The v0.6.10 package contains the source, manifest, popup, prompt policy, tests, protocol audit, this verification record and current and historical test reports. Its manifest, core version, content injection guard and popup header agree on 0.6.10. Earlier ZIP files remain unchanged. The new package checksum is reported alongside the delivered file, so the package need not contain its own recursive checksum.
 
 ## Remaining live check
 
-During an earlier investigation, the connected browser's URL security policy blocked the extensions-management page. The most recent direct inspection was blocked because another browser session owns the target NEX chat. The newest screenshot establishes installed popup/page code v0.6.8 and a valid current five-action toolbar while not armed. No v0.6.9 installation or live send is claimed. The next installed check needs the following observations.
+During an earlier investigation, the connected browser's URL security policy blocked the extensions-management page. The last direct inspection was blocked because another browser session owned the target NEX chat. The last supplied screenshot establishes installed popup/page code v0.6.8 and a valid five-action toolbar while not armed. Subsequent continuation messages do not independently establish their installed source version or the full send/Stop behaviour. No v0.6.10 installation or live send is claimed. The next installed check needs the following observations.
 
-1. Stop an active old monitor, load this candidate and confirm v0.6.9 in the popup. Save unsent work, then refresh the target chat after updating the extension and after any active response finishes. Refreshing loads the corrected page script; waiting with an older script does not apply the fix.
-2. Review any old extension-created continuation left in the input and remove only that draft before re-arming. In the intended NEX conversation, leave a finished reply, its toolbar and the empty composer visible. Close extra chat panels after saving their contents, and wait 12 seconds after typing. Check input should show page code 0.6.9 and one input, plus action counts/categories. A supported extra after Share is shown as optional. Not tracking a toolbar yet is expected before starting.
+1. Stop an active old monitor, load this candidate and confirm v0.6.10 in the popup. Save unsent work, then refresh the target chat after updating the extension and after any active response finishes. Refreshing loads the updated page script; waiting with an older script does not apply the package.
+2. Review any old extension-created continuation left in the input and remove only that draft before re-arming. In the intended NEX conversation, leave a finished reply, its toolbar and the empty composer visible. Close extra chat panels after saving their contents, and wait 12 seconds after typing. Check input should show page code 0.6.10 and one input, plus action counts/categories. A supported extra after Share is shown as optional. Not tracking a toolbar yet is expected before starting. Confirm that the displayed prompt begins with "Continue one eligible NEX Phase 0 step already authorised" and includes the per-cycle usefulness review.
 3. Enable automatic sending and select Start automatic continuation. The popup closes automatically and the chat displays a brief confirmation. Keep that tab visible and focused.
 4. Observe one send at the first eligible two-minute check, its new response and a later single continuation. Confirm at least a second and third continuation after their respective replies finish. If an ordinary dialog appears, sending waits while it is open and resumes after closing when the same tracked reply and empty focused composer pass their normal checks. If a same-document loading signal occurs, Local activity should show its temporary loading state and verified recovery. Record actual times and increasing send counts; do not intentionally reload during this continuity check.
 5. Confirm a busy response is not interrupted, an existing draft is not replaced, and Stop monitor prevents another automatic send. Do not infer these results from the offline counts.
+6. Assess the receiving workflow separately: the next turn should use current instructions and checkpoint evidence, preserve ownership, complete an eligible step or give a proportionate blocker status, and refine the guidance only when an observed need warrants it. Keep this review distinct from transport checks and NEX scientific credit.
 
 Browser suspension, lost focus, navigation and service limits can interrupt the loop. The extension does not bypass approvals, change NEX permissions, wake Codex or grant Gate 0 approval. Popup Stop prevents future work; it cannot retract a click or message already issued.

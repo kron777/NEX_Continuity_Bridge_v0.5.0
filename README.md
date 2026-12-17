@@ -1,16 +1,24 @@
 ![NEX Continuity Bridge](assets/bridge.svg)
 
-# NEX Continuity Bridge · v0.6.9
+# NEX Continuity Bridge · v0.6.10
 
 A Brave extension that keeps one selected **NEX Phase 0** conversation moving. It checks roughly every **120 seconds** and can automatically prepare and send the next continuation after a reply finishes. The original draft and reminder modes remain available.
 
-**Status · 17 December 2026:** v0.6.9 corrects reply toolbars that add an optional control between Share and More. The latest installed v0.6.8 diagnostic recognises its current five-action reply but remains **NOT ARMED**; an older visible reply has the extra control. The previous fixed-position rule rejects that extra-control arrangement in the actual-script tests. **361/361 offline checks pass**, including five-to-six-to-five transitions and four successive continuations with optional controls appearing and disappearing. Installed v0.6.9 operation still needs verification; see [the evidence record](VERIFICATION.md) and [protocol audit](PROTOCOL.md).
+**Status · 17 December 2026:** v0.6.10 makes each continuation use the latest user direction, verified checkpoint and changed evidence. It also asks the receiving conversation to assess prompt usefulness on each cycle and refine it when the evidence warrants a change. **362/362 offline checks pass.** The two-minute transport and prior reply-detection corrections are retained. The revised wording is verified in the actual-script harness; improved NEX outcomes and installed v0.6.10 operation remain to be observed. See [the prompt policy](PROMPT_POLICY.md), [evidence record](VERIFICATION.md) and [protocol audit](PROTOCOL.md).
 
 **[Download the extension](https://github.com/kron777/NEX_Continuity_Bridge_v0.5.0/archive/refs/heads/auto-continuation-120s-v0.6.0.zip)** · [Install](#install-in-brave) · [Automatic continuation](#automatic-continuation) · [Manual modes](#manual-draft-and-reminder-modes) · [Troubleshooting](#troubleshooting) · [Tests](#tests-and-verification)
 
 > **Choose how this chat continues.** Enable **Automatically send the next continuation** to send the displayed prompt automatically. Leave it off to review and send each draft yourself. Automatic mode waits while a reply is running and does not start overlapping requests.
 
-## What v0.6.9 fixes
+## What v0.6.10 improves
+
+The automatic prompt now tells the receiving conversation to work from the latest user instructions, verified checkpoint and last completed result. It asks for changed evidence before reconsidering a blocked step, keeps unchanged checkpoints intact, and limits unchanged blocked reports to the exact blocker, responsible owner and evidence needed to revisit it.
+
+Every continuation also assesses whether its prompting guidance helped. A specific observed failure or relevant new need can justify refinement within existing extension-maintenance authority. Effective wording is retained. Prompt maintenance is recorded separately from NEX scientific progress.
+
+The [prompt policy](PROMPT_POLICY.md) contains the exact 964-character instruction and examples for later review. Preview, Copy prompt and automatic sending use the same shared function. Task context remains in the conversation and its verified checkpoint; no reply-body parser, extra scheduler or new permission is added. The latest user instruction applies immediately in the current conversation; the packaged default changes on installation.
+
+## Retained v0.6.9 correction
 
 Reply toolbars can contain an extra control between Share and More. Version 0.6.8 assumed Share was always second-last, so it could reject this layout during startup or after a successful continuation. The new detector finds positively identified Copy, Share and More by their actions. It requires unique anchors in the expected order within one coherent group and allows unclassified optional controls only between Share and More. It does not guess those controls' meanings or click them.
 
@@ -84,7 +92,7 @@ An empty rich-text input can render as a line break. Version 0.6.0 could mistake
 2. Open `brave://extensions`. If you are upgrading, stop the previous monitor and disable the old copy first.
 3. Enable **Developer mode**, choose **Load unpacked**, and select the folder containing [manifest.json](manifest.json). If you replaced files in an existing unpacked installation, use its **Reload** button.
 4. Pin the **N** icon. Save any unsent work, then refresh the ChatGPT tab once so it loads the updated extension code.
-5. Open the extension and confirm that its header says **v0.6.9** and **Check input** reports page code **0.6.9** before starting it again. If the old version left its continuation in the input, review it and remove only that extension-created draft before re-arming; keep any other unsent work.
+5. Open the extension and confirm that its header says **v0.6.10** and **Check input** reports page code **0.6.10** before starting it again. If the old version left its continuation in the input, review it and remove only that extension-created draft before re-arming; keep any other unsent work.
 
 No build step, API key, desktop helper or external server is required. Keep the computer and browser running and the selected ChatGPT tab visible and focused. Browser sleep, suspension and timer throttling can delay a check.
 
@@ -108,7 +116,7 @@ The interval is a check cadence. A reply that takes longer than two minutes is a
 
 **Stop monitor** remains available while monitoring or starting. It stops future automatic actions; it does not remove a draft or undo a message already sent. The popup shows **sent** and **prepared** totals. Prepared includes continuations that have already been sent.
 
-The extension recognises interface events. It does not judge the quality of NEX's work or grant approval to advance Gate 0. The continuation prompt carries the existing Phase 0, ownership and checkpoint requirements into the next turn. The receiving conversation must still apply those requirements.
+The extension recognises interface events. It does not judge the quality of NEX's work or grant approval to advance Gate 0. The continuation prompt carries the existing Phase 0, ownership and checkpoint requirements into the next turn, together with the per-cycle prompt-usefulness review. The receiving conversation applies those requirements and carries the next useful focus in its verified checkpoint. An unchanged blocker needs only a bounded change check and a brief status; it does not require another identical checkpoint entry.
 
 ## Manual draft and reminder modes
 
@@ -164,7 +172,7 @@ The active tab and conversation path stay in session storage. Local storage hold
 
 ## Tests and verification
 
-This branch contains v0.6.9. See [VERIFICATION.md](VERIFICATION.md) for the tested scope, package identity and live status, and [PROTOCOL.md](PROTOCOL.md) for the component contract audit.
+This branch contains v0.6.10. See [VERIFICATION.md](VERIFICATION.md) for the tested scope, package identity and live status, [PROTOCOL.md](PROTOCOL.md) for the component contract audit, and [PROMPT_POLICY.md](PROMPT_POLICY.md) for the receiving workflow.
 
 With a recent Node.js version, run from the repository root:
 
@@ -172,11 +180,11 @@ With a recent Node.js version, run from the repository root:
 node --test --test-reporter=tap tests/*.test.cjs
 ```
 
-**361/361 offline checks passed for v0.6.9**, including **176/176 combined background/content cases** and **60/60 background state cases**. The [current full TAP report](verification/offline-tests.tap) and [verification record](VERIFICATION.md) preserve the executed results. Twenty-two new detector cases cover the optional-control layout, repeated transitions, exact final-send bindings, tooltip precedence and concealed known-action conflicts. Four new state cases cover two explicit startup reasons, unknown-reason redaction and stale v0.6.8 rejection. One earlier test was corrected because an unclassified auxiliary tooltip is not a contradiction of a recognised primary action. Earlier Stop, warning, uncertain-send, draft, navigation, loading and dialog checks remain passing.
+**362/362 offline checks passed for v0.6.10**, including **176/176 combined background/content cases** and **61/61 background state cases**. The [current full TAP report](verification/offline-tests.tap) and [verification record](VERIFICATION.md) preserve the executed results. The current automatic text runs through the existing transport cases, and the release gate rejects stale v0.6.9 page code. The 964-character prompt remains within the existing 1,000-character limit. Background and popup JavaScript are byte-identical to v0.6.9; page logic changes only its version guard. Earlier Stop, warning, uncertain-send, draft, navigation, loading and dialog checks remain passing. The original [361-case v0.6.9 report](verification/v0.6.9-offline-tests.tap) is retained unchanged.
 
 The same 22 new cases against the untouched v0.6.8 runtime produced **10 passes and 12 failures**. These include reproduced startup/continuation failures and new diagnostic/protection requirements; they are not 12 independently observed live incidents. The [comparison report](verification/v0.6.8-optional-regressions.tap), [original v0.6.8 full report](verification/v0.6.8-offline-tests.tap) and earlier evidence are retained.
 
-**The latest installed diagnostic confirms popup and page code v0.6.8**, one recognised composer, two toolbar rows and the valid latest sequence **copy/feedback/audio/share/more**, with no active monitor. The earlier screenshot reported a generic startup refusal. The visible older row contains an extra control after Share, but its actual metadata and the earlier failed baseline were not captured. The correction addresses a reproduced positional defect; no installed v0.6.9 successful send is claimed. Another browser session still owns the live chat.
+**The last supplied installed diagnostic identifies popup and page code v0.6.8**, one recognised composer, two toolbar rows and the valid latest sequence **copy/feedback/audio/share/more**, with no active monitor. An older visible row contains an extra control after Share. That positional defect was corrected in v0.6.9. Subsequent continuation turns do not establish the installed version or its complete send/Stop behaviour. No v0.6.10 installed result or measured improvement in NEX outcomes is claimed. The last direct inspection attempt was blocked by another browser session owning the chat; this wording update did not retry that connection.
 
 A complete live check must observe the installed version, one automatic continuation from a finished reply, a new reply followed by the next continuation, no repeat submission for the same reply, and a working stop. Actual check and send times should be visible in **Local activity**.
 
