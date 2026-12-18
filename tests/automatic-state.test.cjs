@@ -127,7 +127,7 @@ test('manifest, popup and page injection guard agree with the runtime version',(
     'the page injection guard must identify the same package');
 });
 
-for(const version of ['missing','0.6.0','0.6.1','0.6.2','0.6.3','0.6.4','0.6.5','0.6.6','0.6.7','0.6.8','0.6.9','0.6.10','0.6.11','0.6.12'])test('stale page code '+version+' gives refresh guidance and cannot arm',async()=>{
+for(const version of ['missing','0.6.0','0.6.1','0.6.2','0.6.3','0.6.4','0.6.5','0.6.6','0.6.7','0.6.8','0.6.9','0.6.10','0.6.11','0.6.12','0.6.13'])test('stale page code '+version+' gives refresh guidance and cannot arm',async()=>{
   const h=harness();h.tab.staleCode=version;
   const result=await h.arm();assert.equal(result.ok,false);assert.match(result.error,/Refresh this ChatGPT tab/);
   assert.equal((await h.get()).t,null);assert.deepEqual(h.local.nex040History?.keys||[],[]);
@@ -473,6 +473,81 @@ test(kind+' during loading remains terminal with its exact reason',async()=>{
   const state=await h.get();assert.equal(state.t.paused,true);assert.equal(state.t.kind,kind);assert.equal(state.t.reason,reason);
   h.tab.status='complete';await h.update({status:'complete'});
   assert.equal((await h.get()).t.paused,true);
+  assert.equal(h.messages.some(message=>message.type==='resume-check'),false);
+});
+
+test('v0.6.14: sample-only loading with no committed tab URL waits for the original document proof',async()=>{
+  const h=harness(),first=await reserve(h);await h.authorize(first.token);await h.receipt(first.token);
+  const saved=(await h.get()).t;
+  h.tab.status='loading';delete h.tab.url;
+  const loading=await h.sample(240000,B);
+  assert.equal(loading.armed,true);assert.equal(loading.fill,undefined);
+  const held=(await h.get()).t;
+  assert.equal(held.paused,false);assert.equal(held.loading,true);
+  for(const field of ['arm','doc','path','baseline','nextDue','kickoff'])assert.equal(held[field],saved[field],field);
+  assert.deepEqual(h.local.nex040History.keys,[A]);
+  h.tab.url=url;h.tab.status='complete';
+  const proving=await h.sample(250000,B);assert.equal(proving.fill,undefined);
+  await h.settle();
+  const resumed=(await h.get()).t;
+  assert.equal(resumed.paused,false);assert.equal(resumed.loading,false);
+  for(const field of ['arm','doc','path','baseline','nextDue','kickoff'])assert.equal(resumed[field],saved[field],field);
+  assert.equal(h.messages.filter(message=>message.type==='baseline').length,1);
+  assert.equal(h.messages.filter(message=>message.type==='identity').length,1);
+  assert.equal(h.messages.filter(message=>message.type==='resume-check').length,1);
+  const next=await h.sample(250001,B);assert.ok(next.fill);
+  assert.equal((await h.authorize(next.fill.token)).allowed,true);await h.receipt(next.fill.token);
+  assert.equal((await h.get()).sentCount,2);assert.deepEqual(h.local.nex040History.keys,[B,A]);
+});
+
+test('v0.6.14: a loading URL gap after identity was requested cannot turn its late reply into a route change',async()=>{
+  const h=harness();await h.arm();const saved=(await h.get()).t;
+  let release;
+  h.hooks.identity=reply=>new Promise(resolve=>{release=()=>resolve(reply);});
+  h.time(5000);h.tab.status='loading';await h.update({status:'loading'});
+  h.tab.status='complete';await h.update({status:'complete'});
+  assert.equal(typeof release,'function');
+  // The tab snapshot has advanced to another loading phase before the event
+  // and the original response have both reached the worker.
+  h.tab.status='loading';h.tab.url='';release();await h.settle();
+  const held=(await h.get()).t;
+  assert.equal(held.paused,false);assert.equal(held.loading,true);
+  assert.equal(h.messages.some(message=>message.type==='resume-check'),false);
+  h.hooks.identity=null;h.tab.url=url;h.tab.status='complete';await h.update({status:'complete'});
+  const resumed=(await h.get()).t;
+  assert.equal(resumed.paused,false);assert.equal(resumed.loading,false);
+  for(const field of ['arm','doc','path','baseline','nextDue','kickoff'])assert.equal(resumed[field],saved[field],field);
+  assert.deepEqual(h.local.nex040History.keys,[]);
+});
+
+for(const [name,committed,pending] of [
+  ['a different conversation',url+'-other',undefined],
+  ['a known non-conversation route','https://chatgpt.com/',undefined],
+  ['a different origin','https://example.com/',undefined],
+  ['a different pending conversation',undefined,url+'-other'],
+])test('v0.6.14: loading URL recovery cannot adopt '+name,async()=>{
+  const h=harness();await h.arm();
+  h.tab.status='loading';h.tab.url=committed;h.tab.pendingUrl=pending;
+  await h.update({status:'loading'});
+  const held=await h.get();
+  assert.equal(held.t.paused,true);assert.equal(held.t.reason,'route-changed');
+  assert.equal(h.messages.some(message=>message.type==='identity'||message.type==='resume-check'),false);
+  h.tab.url=url;delete h.tab.pendingUrl;h.tab.status='complete';await h.update({status:'complete'});
+  assert.equal((await h.sample(120000)).fill,undefined);
+  assert.deepEqual(h.local.nex040History.keys,[]);
+});
+
+for(const attempted of [false,true])test('v0.6.14: a loading URL gap preserves a '+(attempted?'used':'reserved')+' send token as uncertain',async()=>{
+  const h=harness(),fill=await reserve(h);
+  if(attempted)assert.equal((await h.authorize(fill.token)).allowed,true);
+  h.tab.status='loading';delete h.tab.url;await h.update({status:'loading'});
+  const held=await h.get();
+  assert.equal(held.t.paused,true);assert.equal(held.uncertain,true);
+  assert.equal(h.local.nex040History.pending.token,fill.token);
+  assert.equal(h.local.nex040History.pending.attempted,attempted);
+  assert.deepEqual(h.local.nex040History.keys,[A]);
+  h.tab.url=url;h.tab.status='complete';await h.update({status:'complete'});
+  assert.notEqual((await h.authorize(fill.token)).allowed,true);
   assert.equal(h.messages.some(message=>message.type==='resume-check'),false);
 });
 

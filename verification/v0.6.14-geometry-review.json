@@ -1,0 +1,103 @@
+{
+  "schema": "nex-independent-scroll-geometry/v1",
+  "setting": "Synthetic in-memory browser fixtures; no live browser inspected.",
+  "source_directory": "/workspace/scratch/0e7c73c30be2/nex-bridge-v0.6.14-work",
+  "content_sha256": "11db9e28fa824b8ae5979abf6ede60ffd5f170870f383f09c1be6ca4fc868151",
+  "harness_sha256": "a36b1644941be9e2f8b353774305f59ba9f61e7d2814718e79d9b94b7ff3c6f9",
+  "source_unchanged_during_run": true,
+  "version": "0.6.14",
+  "result": "PASS",
+  "pass_count": 3,
+  "fail_count": 0,
+  "results": [
+    {
+      "name": "nested_inner_at_bottom_outer_conversation_not_at_bottom",
+      "source_references": [
+        "content.js:739-748",
+        "tests/automatic-content.test.cjs:230-250"
+      ],
+      "follow_window_end_ms": 132100,
+      "scroll_height": 1800,
+      "client_height": 600,
+      "scroll_top_after_follow_window": 1200,
+      "remaining_gap_after_follow_window": 0,
+      "remaining_gap_after_due_checks": 0,
+      "conversation_scroll_attempts": 1,
+      "sidebar_scroll_attempts": 0,
+      "send_clicks": 1,
+      "sent_count": 1,
+      "generation_active": true,
+      "uncertain": false,
+      "assertions": {
+        "reached_bottom_within_follow_window": true,
+        "no_sidebar_scroll_attempt": true,
+        "one_send_while_generation_remains_active": true,
+        "verified_send_stays_certain": true
+      },
+      "passed": true,
+      "inner_remaining_gap": 0,
+      "inner_scroll_attempts": 0
+    },
+    {
+      "name": "document_scrolling_element_is_the_conversation_scroll_root",
+      "source_references": [
+        "content.js:739",
+        "tests/automatic-content.test.cjs:230-250"
+      ],
+      "root_element": "body",
+      "follow_window_end_ms": 132100,
+      "scroll_height": 1800,
+      "client_height": 600,
+      "scroll_top_after_follow_window": 1200,
+      "remaining_gap_after_follow_window": 0,
+      "remaining_gap_after_due_checks": 0,
+      "conversation_scroll_attempts": 0,
+      "sidebar_scroll_attempts": 0,
+      "send_clicks": 1,
+      "sent_count": 1,
+      "generation_active": true,
+      "uncertain": false,
+      "assertions": {
+        "reached_bottom_within_follow_window": true,
+        "no_sidebar_scroll_attempt": true,
+        "one_send_while_generation_remains_active": true,
+        "verified_send_stays_certain": true
+      },
+      "passed": true,
+      "root_scroll_attempts": 1
+    },
+    {
+      "name": "detached_prior_toolbar_during_generation_preserves_presentation_follow",
+      "source_references": [
+        "content.js:733-738",
+        "tests/automatic-content.test.cjs:230-250"
+      ],
+      "initial_gap_before_detachment": 0,
+      "prior_toolbar_detached": true,
+      "follow_window_end_ms": 132100,
+      "scroll_height": 1800,
+      "client_height": 600,
+      "scroll_top_after_follow_window": 1200,
+      "remaining_gap_after_follow_window": 0,
+      "remaining_gap_after_due_checks": 0,
+      "conversation_scroll_attempts": 2,
+      "sidebar_scroll_attempts": 0,
+      "send_clicks": 1,
+      "sent_count": 1,
+      "generation_active": true,
+      "uncertain": false,
+      "assertions": {
+        "reached_bottom_within_follow_window": true,
+        "no_sidebar_scroll_attempt": true,
+        "one_send_while_generation_remains_active": true,
+        "verified_send_stays_certain": true
+      },
+      "passed": true
+    }
+  ],
+  "limits": [
+    "No parent source or test file edited.",
+    "No Browser or network tool used.",
+    "No reply-completion or send-authorization guard relaxed."
+  ]
+}

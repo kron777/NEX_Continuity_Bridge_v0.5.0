@@ -9,9 +9,9 @@ const read=p=>fs.readFileSync(path.join(__dirname,'..',p),'utf8');
 // transport are simulated; no NEX source or live chat is accessed by these tests.
 async function browser(mode='native',actionCount=6,edgeShapes=null){
   const m={now:0,mode,busy:false,done:true,reply:'assistant-000',hidden:false,focus:true,
-    clicks:0,clickedControls:[],tabMessages:[],blockedSend:false,noReceipt:false,attachment:false,dual:false,warning:'',role:'assistant'};
+    clicks:0,clickTimes:[],clickedControls:[],tabMessages:[],blockedSend:false,noReceipt:false,attachment:false,dual:false,warning:'',role:'assistant'};
   const route='/c/automatic-test',url='https://chatgpt.com'+route;
-  const location={href:url},events={},windowEvents={},tabEvents={},listeners=new Map(),windowListeners=new Map(),observers=new Set(),timers=new Map(),local={},session={};
+  const location={href:url},events={},windowEvents={},tabEvents={},listeners=new Map(),windowListeners=new Map(),observers=new Set(),sizeObservers=new Set(),timers=new Map(),local={},session={};
   let sequence=0,backgroundListener,contentListener;
   const base={isConnected:true,getClientRects:()=>[1],closest:()=>null,getAttribute:()=>null,
     matches:()=>false,querySelectorAll:()=>[],querySelector:()=>null};
@@ -60,7 +60,7 @@ async function browser(mode='native',actionCount=6,edgeShapes=null){
     mutate();
   };
   let send={...element('BUTTON',{'data-testid':'send-button','aria-label':'Send message'}),click(){
-    m.clicks++;m.clickedControls.push(this);
+    m.clicks++;m.clickTimes.push(m.now);m.clickedControls.push(this);
     if(m.throwSend)throw Error('UI send failed');
     if(m.noReceipt)return;
     if(m.playbackOnlyReceipt){
@@ -145,6 +145,13 @@ async function browser(mode='native',actionCount=6,edgeShapes=null){
   const mutate=()=>{if(!batching)for(const ob of [...observers])if(ob.active)ob.fn();};
   const batch=fn=>{batching=true;try{fn();}finally{batching=false;mutate();}};
   class Observer{constructor(fn){this.fn=fn;}observe(){this.active=true;observers.add(this);}disconnect(){this.active=false;observers.delete(this);}}
+  class SizeObserver{
+    constructor(fn){this.fn=fn;this.targets=new Set();sizeObservers.add(this);}
+    observe(node){this.targets.add(node);}
+    unobserve(node){this.targets.delete(node);}
+    disconnect(){this.targets.clear();}
+  }
+  const resize=node=>{for(const observer of sizeObservers)if(observer.targets.has(node))observer.fn([{target:node}]);};
   const setTimer=(fn,delay,owner='content')=>{const id=++sequence;timers.set(id,{fn,due:m.now+delay,owner});return id;};
   const clearTimer=id=>timers.delete(id);
   const area=obj=>({get:async key=>structuredClone({[key]:obj[key]}),set:async value=>Object.assign(obj,structuredClone(value))});
@@ -153,7 +160,7 @@ async function browser(mode='native',actionCount=6,edgeShapes=null){
   const bgChrome={storage:{local:area(local),session:area(session)},
     runtime:{id:'extension',getURL:p=>'chrome-extension://extension/'+p,onMessage:{addListener:fn=>backgroundListener=fn}},
     action:{async setBadgeText(){},async setBadgeBackgroundColor(){}},notifications:{async create(){}},
-    tabs:{get:async()=>({...tab,url:location.href}),sendMessage:async(id,message)=>{
+    tabs:{get:async()=>({...tab,url:Object.hasOwn(m,'tabUrlOverride')?m.tabUrlOverride:location.href}),sendMessage:async(id,message)=>{
       m.tabMessages.push(structuredClone(message));
       return m.onTabMessage?m.onTabMessage(message,()=>contentCall(message)):contentCall(message);
     },onUpdated:{addListener(fn){tabEvents.updated=fn;}},onRemoved:{addListener(fn){tabEvents.removed=fn;}}}};
@@ -173,7 +180,7 @@ async function browser(mode='native',actionCount=6,edgeShapes=null){
   }}};
   const mountContent=()=>{
     const content=vm.createContext({document,location,chrome:contentChrome,URL,crypto,TextEncoder,
-      Date:{now:()=>m.now},MutationObserver:Observer,HTMLTextAreaElement:TextArea,
+      Date:{now:()=>m.now},MutationObserver:Observer,ResizeObserver:SizeObserver,HTMLTextAreaElement:TextArea,
       InputEvent:class{constructor(type){this.type=type;}},getComputedStyle:el=>el.computedStyle||({}),
       window:{addEventListener:addWindowListener,innerHeight:1000,getSelection:()=>({removeAllRanges(){},addRange(){}})},setTimeout:setTimer,clearTimeout:clearTimer});
     for(const file of ['core.js','content.js'])vm.runInContext(read(file),content);
@@ -240,7 +247,9 @@ async function browser(mode='native',actionCount=6,edgeShapes=null){
       scrollTo(options){sidebarCalls.push({...options,at:m.now});throw Error('The conversation must not scroll a sidebar');}});
     if(outsideMain){scroller.parentElement=document.body;main.parentElement=scroller;}
     else{main.parentElement=document.body;scroller.parentElement=main;}
-    const contentRoot=outsideMain?main:scroller;
+    const contentRoot=outsideMain?main:element('DIV');
+    if(!outsideMain)contentRoot.parentElement=scroller;
+    scroller.children=[contentRoot];
     form.parentElement=main;
     for(const nodes of toolbarRows)nodes[0].parentElement.parentElement=contentRoot;
     const turn=element('ARTICLE',{'data-turn-id':'scroll-turn-000'});turn.parentElement=contentRoot;
@@ -265,7 +274,7 @@ async function browser(mode='native',actionCount=6,edgeShapes=null){
   const replaceDocument=()=>{
     // A new content world has no old arm/cycle even if the server restores the
     // same visible reply. Background state and durable consumed keys survive.
-    observers.clear();listeners.clear();windowListeners.clear();
+    observers.clear();sizeObservers.clear();listeners.clear();windowListeners.clear();
     for(const name of Object.keys(events))delete events[name];
     for(const name of Object.keys(windowEvents))delete windowEvents[name];
     for(const [id,timer] of timers)if(timer.owner==='content')timers.delete(id);
@@ -289,7 +298,7 @@ async function browser(mode='native',actionCount=6,edgeShapes=null){
     else startGeneration();
     await settle();
   };
-  return {m,get editor(){return editor;},get send(){return send;},location,tab,events,at,advance,arm,finish,settle,mutate,batch,local,document,toolbarRows,composerStop,
+  return {m,get editor(){return editor;},get send(){return send;},location,tab,events,at,advance,arm,finish,settle,mutate,batch,resize,local,document,toolbarRows,composerStop,
     setPlayback,audioControl,humanClick,humanSend,startGeneration,appendToolbar,remountComposer,remountToolbar,remountToolbarButton,remountSend,setEditorBox,placeToolbar,enableScrollLayout,visibility,focus,dialog,tabUpdate,replaceDocument,
     pagehide:()=>windowEvents.pagehide?.({type:'pagehide',persisted:false}),contentRequest:contentCall,foreignControl:element('BUTTON',{'aria-label':'Search chats'}),
     get:()=>bgCall({type:'get'}),stop:()=>bgCall({type:'stop'}),expire:async()=>at(m.now+15000)};
@@ -1599,4 +1608,175 @@ test('v0.6.13: a post-send scroll exception cannot replace a verified send recei
   a.equal(state.uncertain,false);a.equal(state.t.paused,false);
   a.equal(h.local.nex040History.keys.length,1);
   a.equal(scroll.sidebarCalls.length,0);
+});
+
+for(const outsideMain of [false,true])test('v0.6.14: the final streaming burst reaches bottom without another DOM event '+outsideMain,async()=>{
+  const h=await browser('toolbar',5),scroll=h.enableScrollLayout({outsideMain});
+  await firstToolbarSend(h);
+  h.m.now=130000;scroll.scroller.scrollHeight=1400;h.mutate();await h.settle();
+  h.m.now=130050;scroll.scroller.scrollHeight=2200;h.mutate();
+  h.m.now=130100;scroll.scroller.scrollHeight=2600;h.mutate();
+  await h.advance(130350);
+  a.equal(scroll.scroller.scrollHeight-scroll.scroller.clientHeight-scroll.scroller.scrollTop,0);
+  a.equal(h.m.clicks,1,'presentation callbacks must not send during generation');
+  a.equal((await h.get()).sentCount,1);
+  a.equal(scroll.calls.length,2,'the burst is coalesced into one trailing scroll');
+  a.equal(scroll.sidebarCalls.length,0);
+});
+
+for(const outsideMain of [false,true])test('v0.6.14: resize-only reply growth reaches bottom '+outsideMain,async()=>{
+  const h=await browser('toolbar',5),scroll=h.enableScrollLayout({outsideMain});
+  await firstToolbarSend(h);
+  h.m.now=130000;scroll.scroller.scrollHeight=1800;h.resize(scroll.contentRoot);
+  await h.advance(130350);
+  a.equal(scroll.scroller.scrollTop,1200,'layout growth must not require a DOM mutation');
+  a.equal(h.m.clicks,1);a.equal(scroll.sidebarCalls.length,0);
+});
+
+test('v0.6.14: following resumes when the user-scroll quiet period expires',async()=>{
+  const h=await browser('toolbar',5),scroll=h.enableScrollLayout();
+  await firstToolbarSend(h);
+  h.m.now=130000;h.events.wheel({isTrusted:true});
+  h.m.now=130100;scroll.scroller.scrollHeight=2000;h.mutate();
+  await h.advance(141999);a.equal(scroll.scroller.scrollTop,0);
+  await h.advance(142100);a.equal(scroll.scroller.scrollTop,1400);
+  a.equal(h.m.clicks,1);a.equal(scroll.sidebarCalls.length,0);
+});
+
+for(const hold of ['Stop','draft','whitespace draft','attachment','composition','unfocused','hidden','dialog','route change'])test('v0.6.14: a queued streaming scroll rechecks '+hold,async()=>{
+  const h=await browser('toolbar',5),scroll=h.enableScrollLayout();
+  await firstToolbarSend(h);
+  h.m.now=130000;scroll.scroller.scrollHeight=1400;h.mutate();await h.settle();
+  h.m.now=130100;scroll.scroller.scrollHeight=2200;h.mutate();
+  if(hold==='Stop')await h.stop();
+  if(hold==='draft')h.editor.value='Keep this draft';
+  if(hold==='whitespace draft')h.editor.value='  \t ';
+  if(hold==='attachment')h.m.attachment=true;
+  if(hold==='composition')h.events.compositionstart({type:'compositionstart'});
+  if(hold==='unfocused')h.focus(false);
+  if(hold==='hidden')h.visibility(false);
+  if(hold==='dialog')h.dialog(true);
+  if(hold==='route change')h.location.href='https://chatgpt.com/c/another-conversation';
+  await h.advance(131500);
+  a.equal(scroll.scroller.scrollTop,800,'the queued callback must honor the current guard');
+  a.equal(scroll.calls.length,1);a.equal(h.m.clicks,1);
+  if(hold==='draft')a.equal(h.editor.value,'Keep this draft');
+  if(hold==='whitespace draft')a.equal(h.editor.value,'  \t ');
+  if(hold==='Stop'){
+    h.m.now=132000;scroll.scroller.scrollHeight=3000;h.resize(scroll.contentRoot);
+    await h.advance(133000);a.equal(scroll.calls.length,1);
+  }
+  a.equal(scroll.sidebarCalls.length,0);
+});
+
+for(const emptyUrl of [undefined,''])test('v0.6.14: '+(emptyUrl===undefined?'missing':'empty')+' tab URL during loading retains the running conversation',async()=>{
+  const h=await browser('toolbar');await h.arm();await h.at(120000);await h.at(240000);
+  const saved=(await h.get()).t,keys=[...h.local.nex040History.keys];
+  h.m.now=250000;h.m.tabUrlOverride=emptyUrl;h.tabUpdate({status:'loading'});await h.settle();
+  const held=(await h.get()).t;
+  a.equal(held.paused,false);a.equal(held.loading,true);
+  for(const field of ['arm','doc','path','baseline','nextDue','kickoff'])a.equal(held[field],saved[field],field);
+  a.deepEqual([...h.local.nex040History.keys],keys);a.equal(h.m.clicks,1);
+  h.m.now=260000;delete h.m.tabUrlOverride;h.tabUpdate({status:'complete'});await h.settle();
+  const resumed=(await h.get()).t;
+  a.equal(resumed.paused,false);a.equal(resumed.loading,false);
+  for(const field of ['arm','doc','path','baseline','nextDue','kickoff'])a.equal(resumed[field],saved[field],field);
+  h.m.now=270000;h.finish();await h.advance(285000);
+  a.equal(h.m.clicks,2);a.equal((await h.get()).sentCount,2);
+  const second=(await h.get()).t;
+  h.m.now=290000;h.finish();await h.advance(second.nextDue-1);a.equal(h.m.clicks,2);
+  await h.advance(second.nextDue);a.equal(h.m.clicks,3);
+  a.equal(new Set(h.local.nex040History.keys).size,3);
+  a.equal(h.m.tabMessages.filter(message=>message.type==='baseline').length,1);
+  a.equal(h.m.tabMessages.filter(message=>message.type==='watch').length,1);
+  a.equal(h.m.tabMessages.filter(message=>message.type==='identity').length,1);
+  a.equal(h.m.tabMessages.filter(message=>message.type==='resume-check').length,1);
+});
+
+test('v0.6.14: a new document after an unknown loading URL cannot inherit the existing monitor',async()=>{
+  const h=await browser('toolbar');await h.arm();await h.at(120000);
+  const saved=(await h.get()).t;
+  h.m.now=130000;h.m.tabUrlOverride=undefined;h.tabUpdate({status:'loading'});await h.settle();
+  a.equal((await h.get()).t.paused,false);
+  h.replaceDocument();delete h.m.tabUrlOverride;h.m.now=140000;h.tabUpdate({status:'complete'});await h.settle();
+  const held=await h.get();
+  a.equal(held.t.paused,true);a.equal(held.t.reason,'document-replaced');
+  a.equal(held.t.doc,saved.doc);a.equal(held.t.arm,saved.arm);
+  await h.advance(360000);a.equal(h.m.clicks,1);a.equal(h.local.nex040History.keys.length,1);
+  a.equal(h.m.tabMessages.filter(message=>message.type==='baseline').length,1);
+});
+
+test('v0.6.14: Stop during an unknown loading URL remains stopped after metadata recovers',async()=>{
+  const h=await browser('toolbar');await h.arm();await h.at(120000);
+  h.m.now=130000;h.m.tabUrlOverride=undefined;h.tabUpdate({status:'loading'});await h.settle();
+  a.equal((await h.get()).t.paused,false);
+  await h.stop();a.equal((await h.get()).t,null);
+  delete h.m.tabUrlOverride;h.tabUpdate({status:'complete'});await h.settle();
+  h.m.now=140000;h.finish();await h.advance(360000);
+  a.equal((await h.get()).t,null);a.equal(h.m.clicks,1);a.equal(h.local.nex040History.keys.length,1);
+});
+
+for(const outsideMain of [false,true])test('v0.6.14: trailing scroll exposes two late completions without another two-minute wait '+outsideMain,async()=>{
+  const h=await browser('toolbar',5),scroll=h.enableScrollLayout({outsideMain});
+  await firstToolbarSend(h);
+  for(const count of [2,3]){
+    const due=(await h.get()).t.nextDue;
+    await h.advance(due);a.equal(h.m.clicks,count-1,'a streaming reply must not be interrupted');
+    h.m.now=due+10000;scroll.scroller.scrollHeight=1400*count;h.mutate();await h.settle();
+    h.m.now=due+10100;
+    h.batch(()=>{
+      scroll.scroller.scrollHeight=1400*count+1200;
+      h.finish(5);toolbarMetadata(h.toolbarRows.at(-1));h.placeToolbar(scroll.scroller.scrollHeight-150);
+    });
+    await h.advance(due+14000);
+    const state=await h.get();
+    a.equal(scroll.scroller.scrollHeight-scroll.scroller.clientHeight-scroll.scroller.scrollTop,0);
+    a.equal(h.m.clicks,count,'settled completion must resume an already-due continuation');
+    a.equal(state.sentCount,count);a.equal(state.uncertain,false);
+    a.equal(new Set(h.local.nex040History.keys).size,count);
+    a.ok(h.m.clickTimes.at(-1)>=due+13100,'the fresh completion must settle before Send');
+    a.ok(h.m.clickTimes.at(-1)-h.m.clickTimes.at(-2)>=120000,'scrolling must not shorten the send interval');
+    a.ok(state.t.nextDue>=h.m.clickTimes.at(-1)+120000,'the next continuation must retain its two-minute deadline');
+  }
+  a.equal(scroll.sidebarCalls.length,0);
+  await h.stop();await h.advance(h.m.now+240000);a.equal(h.m.clicks,3);
+});
+
+test('v0.6.14: an inner pane already at bottom does not prevent the outer conversation from following',async()=>{
+  const h=await browser('toolbar',5),scroll=h.enableScrollLayout(),inner=h.document.createElement('div');
+  Object.assign(inner,{parentElement:scroll.scroller,computedStyle:{overflowY:'auto'},scrollHeight:800,clientHeight:600,scrollTop:200,
+    scrollTo(){throw Error('The inner pane is already at bottom');}});
+  h.toolbarRows[0][0].parentElement.parentElement=inner;
+  await firstToolbarSend(h);
+  h.m.now=130000;scroll.scroller.scrollHeight=1800;h.mutate();await h.advance(130400);
+  a.equal(scroll.scroller.scrollHeight-scroll.scroller.clientHeight-scroll.scroller.scrollTop,0);
+  a.equal(inner.scrollTop,200);a.equal(h.m.clicks,1);a.equal(scroll.sidebarCalls.length,0);
+});
+
+for(const tag of ['BODY','HTML'])test('v0.6.14: follows the document scrolling element '+tag,async()=>{
+  const h=await browser('toolbar',5),scroll=h.enableScrollLayout({outsideMain:true}),root=tag==='BODY'?h.document.body:h.document.createElement('html');
+  scroll.main.parentElement=h.document.body;
+  if(tag==='HTML')h.document.body.parentElement=root;
+  Object.assign(root,{computedStyle:{overflowY:'visible'},scrollHeight:600,clientHeight:600,scrollTop:0,
+    scrollTo(options){this.scrollTop=Math.max(0,Math.min(options.top,this.scrollHeight-this.clientHeight));}});
+  h.document.scrollingElement=root;
+  await firstToolbarSend(h);
+  h.m.now=130000;root.scrollHeight=1800;h.mutate();await h.advance(130400);
+  a.equal(root.scrollHeight-root.clientHeight-root.scrollTop,0);
+  a.equal(h.m.clicks,1);a.equal(scroll.sidebarCalls.length,0);
+});
+
+test('v0.6.14: removing the prior toolbar group during streaming retains only presentation following',async()=>{
+  const h=await browser('toolbar',5),scroll=h.enableScrollLayout();
+  scroll.scroller.scrollHeight=800;await firstToolbarSend(h);
+  a.equal(scroll.scroller.scrollTop,200);
+  h.m.now=130000;
+  const group=h.toolbarRows[0][0].parentElement;
+  for(const button of h.toolbarRows[0])button.isConnected=false;
+  group.isConnected=false;group.parentElement=null;
+  scroll.scroller.scrollHeight=1800;h.mutate();await h.advance(130400);
+  a.equal(scroll.scroller.scrollHeight-scroll.scroller.clientHeight-scroll.scroller.scrollTop,0);
+  await h.advance(360000);
+  const state=await h.get();a.equal(h.m.clicks,1);a.equal(state.sentCount,1);a.equal(state.uncertain,false);
+  a.equal(scroll.sidebarCalls.length,0);a.equal(h.local.nex040History.keys.length,1);
 });

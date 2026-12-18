@@ -8,7 +8,15 @@ The audited messages agree on their field names, identities and state transition
 
 The earlier mismatch screenshot did not display the version. The subsequent 22:31 SAST screenshot establishes matching popup/page code **0.6.8**, a valid latest five-action toolbar, and no active monitor. An older visible row has an extra control after Share. That supports investigating placement; it does not establish the extra control's accessible name or the exact earlier failed baseline.
 
-## Current v0.6.13 scrolling review
+## Current v0.6.14 streaming and connection review
+
+The shared core, manifest, popup header and injection guard identify **0.6.14**. The page adds a coalesced 250-millisecond presentation timer and ResizeObserver. Each delayed follow rechecks its original arm and the current route, draft, attachment, focus, visibility, composition, dialog and Stop guards. It observes only positively identified conversation ancestors and preserves the same-main/same-composer presentation chain across toolbar removal. It does not infer a completed reply, authorize a token or alter the 120-second deadline. Following may wake the existing completion observer and due-time recovery. Disarm clears the follow timer, size observer and cached presentation binding.
+
+The worker's loading recovery now distinguishes missing committed URL metadata from a known different URL. Only an absent/empty committed URL while loading, with no conflicting known pending destination, may wait for the existing completion proof. The exact original route, document, arm, page version and armed monitor must still match before `resume-check`. Existing sender/event-path checks, known-route changes, single-use token persistence, uncertain-send handling and Stop are unchanged. No new message type, field, permission, retry of an attempted Send or synthetic identity is introduced.
+
+The final scripts pass **407/407** offline cases, including **32/32** new streaming/connection cases. The identical new fixtures fail **15/32** against unchanged v0.6.13. Independent review verified outer/root scrolling, detached-toolbar presentation continuity and ResizeObserver cleanup. Popup JavaScript and CSS, manifest permissions/loading order, the exact 994-character standing-approval prompt and core decision rules apart from the version are unchanged. The latest screenshot does not show the installed version or prove which browser event caused the route-change hold. Installed v0.6.14 behaviour remains unverified; see [the current verification and resume evidence](VERIFICATION.md).
+
+## Historical v0.6.13 scrolling review
 
 The shared core, manifest, popup header and injection guard identify **0.6.13**. The new scroll path uses the same main conversation and already-bound reply controls as the toolbar-only detector; it no longer requires message IDs that this supported mode lacks. Only geometry and empty/nonempty composer state are inspected. No transcript, raw reply text or new permission message is added.
 

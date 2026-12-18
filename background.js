@@ -46,6 +46,13 @@ function sameLoadingSession(t,s){
   return !!t&&!t.paused&&t.id===s.id&&t.path===s.path&&t.arm===s.arm&&
     t.doc===s.doc&&t.loadingEpoch===s.epoch;
 }
+function missingCommittedUrlWhileLoading(tab,path){
+  // Tab.url is optional metadata. Its absence while loading is not evidence
+  // of another route. Wait for completion and the original document proof;
+  // any known committed or pending destination must still match exactly.
+  return tab.status==='loading'&&(tab.url===undefined||tab.url==='')&&
+    (tab.pendingUrl===undefined||tab.pendingUrl===''||C.targetPath(tab.pendingUrl)===path);
+}
 async function markLoading(t,h,newEvent=false){
   if(t.loading&&!newEvent)return;
   if(!t.loading)t.beforeLoading={kind:t.kind,reason:t.reason||null};
@@ -83,7 +90,7 @@ function verifySameDocument(t){
       if(!sameLoadingSession(t,s)||!t.loading)return null;
       let tab;
       try{tab=await chrome.tabs.get(t.id);}catch{await end(t,h,'changed','page-unreachable');return null;}
-      if(C.targetPath(tab.url)!==t.path){await end(t,h,'changed','route-changed');return null;}
+      if(C.targetPath(tab.url)!==t.path&&!missingCommittedUrlWhileLoading(tab,t.path)){await end(t,h,'changed','route-changed');return null;}
       if(h.pending||t.pending){await end(t,h,'changed','loading-during-send');return null;}
       // Another loading event may follow this response. Wait for complete
       // and a new proof, without adopting another document or resetting state.
@@ -204,7 +211,7 @@ async function handle(m,s){
   const sampleReply=result=>({...result,...timing(t)});
   let tab;
   try{tab=await chrome.tabs.get(t.id);}catch{return sampleReply(await end(t,h,'changed','page-unreachable'));}
-  if(C.targetPath(tab.url)!==t.path)return sampleReply(await end(t,h,'changed','route-changed'));
+  if(C.targetPath(tab.url)!==t.path&&!missingCommittedUrlWhileLoading(tab,t.path))return sampleReply(await end(t,h,'changed','route-changed'));
   // Terminal page reports and unresolved reservations cannot become a
   // recoverable loading state, even when the browser also reports loading.
   if(['changed','length','limit','error','stopped'].includes(m.kind))return sampleReply(await end(t,h,m.kind,m.reason));
@@ -260,7 +267,7 @@ chrome.tabs.onUpdated.addListener((id,change)=>{
     if(change.status==='complete'&&!t.loading)return;
     let tab;
     try{tab=await chrome.tabs.get(id);}catch{return end(t,h,'changed','page-unreachable');}
-    if(C.targetPath(tab.url)!==t.path)return end(t,h,'changed','route-changed');
+    if(C.targetPath(tab.url)!==t.path&&!missingCommittedUrlWhileLoading(tab,t.path))return end(t,h,'changed','route-changed');
     if(h.pending||t.pending)return end(t,h,'changed','loading-during-send');
     await markLoading(t,h,change.status==='loading');
     if(tab.status==='complete')verifySameDocument(t);

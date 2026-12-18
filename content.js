@@ -1,7 +1,7 @@
 (() => {
   'use strict';
-  if (globalThis.__nexBridgeV0613) return;
-  globalThis.__nexBridgeV0613 = true;
+  if (globalThis.__nexBridgeV0614) return;
+  globalThis.__nexBridgeV0614 = true;
   const core = globalThis.NexBridgeCore;
   let armed = false;
   let armedPath = null;
@@ -711,15 +711,44 @@
   window.addEventListener('focus',()=>{if(armed)onUIChange();});
   document.addEventListener('focusin',()=>{if(armed)onUIChange();},true);
   // Scroll only the active conversation, never click or focus a control.
-  let lastAutoScroll=0;
+  const FOLLOW_MS=250;
+  let lastAutoScroll=-Infinity,followTimer=null,followAt=0,sizeObserver=null;
+  let sizeTargets=new Set(),followBinding=null;
+  function clearFollowing(){
+    clearTimeout(followTimer);followTimer=null;followAt=0;lastAutoScroll=-Infinity;
+    sizeObserver?.disconnect();sizeObserver=null;sizeTargets.clear();followBinding=null;
+  }
+  function queueFollow(at=Date.now()+FOLLOW_MS){
+    if(!armed||!autoMode||stopped)return;
+    if(followTimer&&followAt<=at)return;
+    clearTimeout(followTimer);followAt=at;
+    const ticket=arm;
+    followTimer=setTimeout(()=>{
+      if(ticket!==arm)return;
+      followTimer=null;followAt=0;
+      followConversation();
+      // Scrolling can expose a completed toolbar. Reuse the ordinary settling
+      // and due-time checks; a presentation wake never grants a Send itself.
+      if(armed&&autoMode&&!stopped&&route()===armedPath){observeBusy();requestRecovery();}
+    },Math.max(0,at-Date.now()));
+  }
+  function observeSizes(nodes){
+    if(typeof ResizeObserver!=='function')return;
+    if(!sizeObserver)sizeObserver=new ResizeObserver(()=>queueFollow());
+    const next=new Set(nodes);
+    for(const node of sizeTargets)if(!next.has(node))sizeObserver.unobserve(node);
+    for(const node of next)if(!sizeTargets.has(node))sizeObserver.observe(node);
+    sizeTargets=next;
+  }
   function followConversation(force=false){
     // Presentation assistance must never interrupt reply observation or turn a
     // confirmed Send receipt into an uncertain result when a layout API fails.
     try{
       if(!armed||!autoMode||stopped||route()!==armedPath||composing||
          document.visibilityState!=='visible'||!document.hasFocus()||
-         Date.now()<quietUntil||one(modalScope))return;
-      if(!force&&Date.now()-lastAutoScroll<1000)return;
+         one(modalScope))return;
+      if(Date.now()<quietUntil){queueFollow(quietUntil);return;}
+      if(!force&&Date.now()-lastAutoScroll<FOLLOW_MS){queueFollow(lastAutoScroll+FOLLOW_MS);return;}
       const panels=visibleAll(document,'main,[role="main"]').filter(el=>!el.parentElement?.closest('main,[role="main"]'));
       if(panels.length!==1)return;
       const main=panels[0],editors=findEditor().found,editor=editors[0];
@@ -735,21 +764,37 @@
       if(!rowMode)anchors.push(pairs().at(-1));
       const end=anchors.find(node=>node?.isConnected&&main.contains(node)&&
         !node.closest('aside,nav,[role="complementary"],[role="navigation"],[role="dialog"],[data-testid*="canvas"],pre,code'));
-      if(!end)return;
-      for(let el=end.parentElement;el&&el!==document.body;el=el.parentElement){
+      if(end){
+        const roots=[];
+        for(let el=end.parentElement;el&&main.contains(el);el=el.parentElement)roots.push(el);
+        followBinding={main,editor,roots};
+      }
+      // A streaming rerender can remove the old toolbar. Its previously
+      // identified content wrapper is useful only for scrolling, never as a
+      // reply identity or completion receipt.
+      const root=followBinding?.main===main&&followBinding.editor===editor?
+        followBinding.roots.find(node=>node.isConnected&&main.contains(node)):null;
+      if(!root?.isConnected||!main.contains(root)||
+         root.closest('aside,nav,[role="complementary"],[role="navigation"],[role="dialog"],[data-testid*="canvas"],pre,code'))return;
+      const sized=[];
+      lastAutoScroll=Date.now();
+      for(let el=root;el;el=el.parentElement){
         // The conversation scrollpane can also enclose main. Only ancestors
         // of the bound reply are eligible; never inspect sibling sidebars.
         if(el!==main&&!main.contains(el)&&!el.contains(main))break;
-        if(!/^(auto|scroll|overlay)$/.test(getComputedStyle(el).overflowY)||el.scrollHeight<=el.clientHeight+4)continue;
+        sized.push(el);
+        if(el!==document.scrollingElement&&!/^(auto|scroll|overlay)$/.test(getComputedStyle(el).overflowY))continue;
+        if(el.scrollHeight<=el.clientHeight+4)continue;
         if(el.scrollHeight-el.clientHeight-el.scrollTop>4){
-          lastAutoScroll=Date.now();
           el.scrollTo({top:el.scrollHeight,behavior:'instant'});
         }
-        return;
       }
+      // Observe the content ancestors as well as fixed-height scrollpanes:
+      // images, fonts and wrapping can grow content without a DOM mutation.
+      observeSizes(sized);
     }catch{/* Scrolling is optional; the original monitor and receipt continue. */}
   }
-  document.addEventListener('wheel',e=>{if(e.isTrusted)quietUntil=Date.now()+12000;},{capture:true,passive:true});
+  document.addEventListener('wheel',e=>{if(e.isTrusted){quietUntil=Date.now()+12000;queueFollow(quietUntil);}},{capture:true,passive:true});
   function onUIChange(){followConversation();observeBusy();requestRecovery();}
   function activeMarker(){
     if(!local)return marker();
@@ -823,6 +868,7 @@
   }
   const route=()=>core.targetPath(location.href);
   function disarm(){
+    clearFollowing();
     resetCycle(true);rowMode=false;template=null;reminders=false;local=false;autoMode=false;
     kickoffMarker=null;initialPending=null;initialCandidate=null;sendBarrier=false;trackingReason=null;
     clearTimeout(timer);clearTimeout(recoveryTimer);recoveryTimer=null;recoveryAt=0;
@@ -1004,7 +1050,7 @@
     if(m.type==='watch'&&m.doc===doc&&m.arm===staged&&m.path===route()&&!probing){
       armed=true;armedPath=m.path;arm=m.arm;autoMode=m.autoSend===true;staged=null;
       nextDue=Number.isFinite(m.nextDue)?m.nextDue:Date.now()+core.POLL_MS;schedule();
-      if(autoMode){ensureObserver();observeBusy();}
+      if(autoMode){ensureObserver();observeBusy();followConversation(true);}
       if(autoMode)hintText('Automatic continuation started · checks every 120 seconds');
       reply({ok:true});return;
     }

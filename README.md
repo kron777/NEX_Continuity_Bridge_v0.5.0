@@ -1,16 +1,26 @@
 ![NEX Continuity Bridge](assets/bridge.svg)
 
-# NEX Continuity Bridge · v0.6.13
+# NEX Continuity Bridge · v0.6.14
 
 A Brave extension that keeps one selected **NEX Phase 0** conversation moving. It checks roughly every **120 seconds** and can automatically prepare and send the next continuation after a reply finishes. The original draft and reminder modes remain available.
 
-**Status · 18 December 2026:** v0.6.13 repairs automatic scrolling for the supported toolbar-only reply layout. Long replies can now be brought into view before the next continuation, whether the conversation scrollpane sits inside or around the main region. A scrolling error cannot erase a verified send receipt, and unsent drafts retain their view. **374/374 offline checks pass.** The 120-second interval and standing-approval prompt are unchanged. Installed v0.6.13 behaviour remains unverified. See [the evidence record](VERIFICATION.md) and [protocol audit](PROTOCOL.md).
+**Status · 18 December 2026:** v0.6.14 follows the conversation as text and layout grow, including the last burst of a reply. It also repairs a reproduced false conversation-change hold when a loading tab briefly has no committed URL. **407/407 offline checks pass.** The 120-second continuation interval and standing-approval prompt are unchanged. Installed v0.6.14 behaviour remains unverified. See [the evidence record](VERIFICATION.md) and [protocol audit](PROTOCOL.md).
 
-**[Download the extension](https://github.com/kron777/NEX_Continuity_Bridge_v0.5.0/archive/refs/heads/auto-continuation-120s-v0.6.0.zip)** · [Install](#install-in-brave) · [Automatic continuation](#automatic-continuation) · [Manual modes](#manual-draft-and-reminder-modes) · [Troubleshooting](#troubleshooting) · [Tests](#tests-and-verification)
+**[Current source ZIP](https://github.com/kron777/NEX_Continuity_Bridge_v0.5.0/archive/refs/heads/auto-continuation-120s-v0.6.0.zip)** · [Install](#install-in-brave) · [Automatic continuation](#automatic-continuation) · [Manual modes](#manual-draft-and-reminder-modes) · [Troubleshooting](#troubleshooting) · [Tests](#tests-and-verification)
 
 > **Choose how this chat continues.** Enable **Automatically send the next continuation** to send the displayed prompt automatically. Leave it off to review and send each draft yourself. Automatic mode waits while a reply is running and does not start overlapping requests.
 
-## What v0.6.13 fixes
+## What v0.6.14 fixes
+
+The earlier follower could discard the last text updates inside its one-second throttle. It also missed content that grew without a DOM mutation and had no wake-up when the pause after manual scrolling expired. The new follower coalesces visual updates at 250 milliseconds, schedules a final check, and observes content size changes. It follows eligible conversation ancestors through nested panes and the document scroll root, and retains the previously identified content wrapper when a reply toolbar is replaced during streaming.
+
+Following respects the existing focus, visibility, draft, attachment, typing, dialog, composition and Stop checks. It observes only the selected conversation, does not click or focus controls, and does not treat reaching the bottom as evidence that generation has finished. The ordinary reply-settling and two-minute due-time checks still decide whether a continuation may be sent.
+
+A separate connection correction treats a missing or empty committed tab URL **during loading** as unresolved metadata. It waits for the original conversation, document, monitor and page version to be proved after loading completes. Known different destinations, replaced documents and uncertain sends still pause. The latest screenshot's conversation-change message does not establish which browser event caused it; this fixes a reproduced candidate mechanism rather than claiming a live diagnosis.
+
+All **32 focused cases pass**, including successive automatic continuations, streaming bursts, resize-only growth, quiet-period recovery, nested/document panes, detached toolbars and guarded connection recovery. The unchanged v0.6.13 scripts fail **15 of those 32 cases**. The full suite passes **407/407**. These execute the actual scripts with simulated browser UI and transport; the installed Brave check remains outstanding.
+
+## Retained v0.6.13 scrolling correction
 
 Version 0.6.12 introduced scrolling after a confirmed send and before scheduled checks. It looked for message identifiers even though the extension also supports conversations that expose only reply toolbars. In that layout, a long reply could stay below the fixed input box and prevent the next continuation.
 
@@ -104,7 +114,7 @@ An empty rich-text input can render as a line break. Version 0.6.0 could mistake
 2. Open `brave://extensions`. If you are upgrading, stop the previous monitor and disable the old copy first.
 3. Enable **Developer mode**, choose **Load unpacked**, and select the folder containing [manifest.json](manifest.json). If you replaced files in an existing unpacked installation, use its **Reload** button.
 4. Pin the **N** icon. Save any unsent work, then refresh the ChatGPT tab once so it loads the updated extension code.
-5. Open the extension and confirm that its header says **v0.6.11** and **Check input** reports page code **0.6.11** before starting it again. If the old version left its continuation in the input, review it and remove only that extension-created draft before re-arming; keep any other unsent work.
+5. Open the extension and confirm that its header says **v0.6.14** and **Check input** reports page code **0.6.14** before starting it again. If the old version left its continuation in the input, review it and remove only that extension-created draft before re-arming; keep any other unsent work.
 
 No build step, API key, desktop helper or external server is required. Keep the computer and browser running and the selected ChatGPT tab visible and focused. Browser sleep, suspension and timer throttling can delay a check.
 
@@ -184,7 +194,7 @@ The active tab and conversation path stay in session storage. Local storage hold
 
 ## Tests and verification
 
-This branch contains v0.6.13. See [VERIFICATION.md](VERIFICATION.md) for the tested scope, package identity and live status, [PROTOCOL.md](PROTOCOL.md) for the component contract audit, and [PROMPT_POLICY.md](PROMPT_POLICY.md) for the receiving workflow.
+This branch contains v0.6.14. See [VERIFICATION.md](VERIFICATION.md) for the tested scope, package identity and live status, [PROTOCOL.md](PROTOCOL.md) for the component contract audit, and [PROMPT_POLICY.md](PROMPT_POLICY.md) for the receiving workflow.
 
 With a recent Node.js version, run from the repository root:
 
@@ -192,11 +202,11 @@ With a recent Node.js version, run from the repository root:
 node --test --test-reporter=tap tests/*.test.cjs
 ```
 
-**374/374 offline checks passed for v0.6.13**, including **185/185 combined background/content cases** and **64/64 background-state cases**. The [current TAP report](verification/offline-tests.tap), [focused scrolling checks](verification/v0.6.13-scroll-regressions.tap), [v0.6.12 comparison](verification/v0.6.12-scroll-regressions.tap) and [verification record](VERIFICATION.md) preserve the executed evidence. Background and popup JavaScript, CSS, permissions and prompt are unchanged. Stale v0.6.11 and v0.6.12 page code cannot arm the new monitor. The earlier [363-case v0.6.11 report](verification/v0.6.11-offline-tests.tap) is retained unchanged.
+**407/407 offline checks passed for v0.6.14**, including all **32 focused v0.6.14 cases**. The [current TAP report](verification/offline-tests.tap), [focused passing report](verification/v0.6.14-regressions.tap), [unchanged v0.6.13 comparison](verification/v0.6.13-streaming-comparison.tap) and [verification record](VERIFICATION.md) preserve the executed evidence. Popup JavaScript, CSS, permissions and the exact standing-approval prompt are unchanged. Stale v0.6.13 page code cannot arm the new monitor. The [374-case v0.6.13 report](verification/v0.6.13-offline-tests.tap) and earlier reports are retained unchanged.
 
 The same 22 new cases against the untouched v0.6.8 runtime produced **10 passes and 12 failures**. These include reproduced startup/continuation failures and new diagnostic/protection requirements; they are not 12 independently observed live incidents. The [comparison report](verification/v0.6.8-optional-regressions.tap), [original v0.6.8 full report](verification/v0.6.8-offline-tests.tap) and earlier evidence are retained.
 
-**The last supplied installed diagnostic identifies popup and page code v0.6.8**, one recognised composer, two toolbar rows and the valid latest sequence **copy/feedback/audio/share/more**, with no active monitor. An older visible row contains an extra control after Share. That positional defect was corrected in v0.6.9. Subsequent continuation turns do not establish the installed version or its complete send/Stop behaviour. No v0.6.13 installed result or measured improvement in NEX outcomes is claimed. The 18 December direct inspection attempt again found the target chat owned by another browser session; no live layout was read and no update was installed through that connection.
+**The latest supplied screenshot shows a successful continuation followed by “Conversation connection changed · Conversation changed.”** Its popup version is outside the visible area. It does not establish the cause of the route-change category or that v0.6.14 is installed. The 18 December direct inspection attempt found the target chat controlled by another Browser session; no live DOM inspection or update installation was performed. PR #1 remains draft pending the existing installed-browser check. No measured improvement in NEX outcomes is claimed.
 
 A complete live check must observe the installed version, one automatic continuation from a finished reply, a new reply followed by the next continuation, no repeat submission for the same reply, and a working stop. Actual check and send times should be visible in **Local activity**.
 
