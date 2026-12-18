@@ -1,0 +1,442 @@
+TAP version 13
+# Subtest: v0.6.14: the final streaming burst reaches bottom without another DOM event false
+not ok 1 - v0.6.14: the final streaming burst reaches bottom without another DOM event false
+  ---
+  duration_ms: 78.154127
+  type: 'test'
+  location: '/workspace/scratch/0e7c73c30be2/nex-bridge-v0.6.14-baseline-comparison/tests/automatic-content.test.cjs:1613:39'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    1200 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1200
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/0e7c73c30be2/nex-bridge-v0.6.14-baseline-comparison/tests/automatic-content.test.cjs:1620:5)
+    async Test.run (node:internal/test_runner/test:1439:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3)
+  ...
+# Subtest: v0.6.14: the final streaming burst reaches bottom without another DOM event true
+not ok 2 - v0.6.14: the final streaming burst reaches bottom without another DOM event true
+  ---
+  duration_ms: 28.304713
+  type: 'test'
+  location: '/workspace/scratch/0e7c73c30be2/nex-bridge-v0.6.14-baseline-comparison/tests/automatic-content.test.cjs:1613:39'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    1200 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1200
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/0e7c73c30be2/nex-bridge-v0.6.14-baseline-comparison/tests/automatic-content.test.cjs:1620:5)
+    async Test.run (node:internal/test_runner/test:1439:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:1004:7)
+  ...
+# Subtest: v0.6.14: resize-only reply growth reaches bottom false
+not ok 3 - v0.6.14: resize-only reply growth reaches bottom false
+  ---
+  duration_ms: 31.435882
+  type: 'test'
+  location: '/workspace/scratch/0e7c73c30be2/nex-bridge-v0.6.14-baseline-comparison/tests/automatic-content.test.cjs:1627:39'
+  failureType: 'testCodeFailure'
+  error: |-
+    layout growth must not require a DOM mutation
+    
+    0 !== 1200
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 1200
+  actual: 0
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/0e7c73c30be2/nex-bridge-v0.6.14-baseline-comparison/tests/automatic-content.test.cjs:1632:5)
+    async Test.run (node:internal/test_runner/test:1439:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:1004:7)
+  ...
+# Subtest: v0.6.14: resize-only reply growth reaches bottom true
+not ok 4 - v0.6.14: resize-only reply growth reaches bottom true
+  ---
+  duration_ms: 18.141423
+  type: 'test'
+  location: '/workspace/scratch/0e7c73c30be2/nex-bridge-v0.6.14-baseline-comparison/tests/automatic-content.test.cjs:1627:39'
+  failureType: 'testCodeFailure'
+  error: |-
+    layout growth must not require a DOM mutation
+    
+    0 !== 1200
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 1200
+  actual: 0
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/0e7c73c30be2/nex-bridge-v0.6.14-baseline-comparison/tests/automatic-content.test.cjs:1632:5)
+    async Test.run (node:internal/test_runner/test:1439:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:1004:7)
+  ...
+# Subtest: v0.6.14: following resumes when the user-scroll quiet period expires
+not ok 5 - v0.6.14: following resumes when the user-scroll quiet period expires
+  ---
+  duration_ms: 23.827048
+  type: 'test'
+  location: '/workspace/scratch/0e7c73c30be2/nex-bridge-v0.6.14-baseline-comparison/tests/automatic-content.test.cjs:1636:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    0 !== 1400
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 1400
+  actual: 0
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/0e7c73c30be2/nex-bridge-v0.6.14-baseline-comparison/tests/automatic-content.test.cjs:1642:29)
+    async Test.run (node:internal/test_runner/test:1439:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:1004:7)
+  ...
+# Subtest: v0.6.14: a queued streaming scroll rechecks Stop
+ok 6 - v0.6.14: a queued streaming scroll rechecks Stop
+  ---
+  duration_ms: 23.960234
+  type: 'test'
+  ...
+# Subtest: v0.6.14: a queued streaming scroll rechecks draft
+ok 7 - v0.6.14: a queued streaming scroll rechecks draft
+  ---
+  duration_ms: 25.153633
+  type: 'test'
+  ...
+# Subtest: v0.6.14: a queued streaming scroll rechecks whitespace draft
+ok 8 - v0.6.14: a queued streaming scroll rechecks whitespace draft
+  ---
+  duration_ms: 54.817403
+  type: 'test'
+  ...
+# Subtest: v0.6.14: a queued streaming scroll rechecks attachment
+ok 9 - v0.6.14: a queued streaming scroll rechecks attachment
+  ---
+  duration_ms: 19.601435
+  type: 'test'
+  ...
+# Subtest: v0.6.14: a queued streaming scroll rechecks composition
+ok 10 - v0.6.14: a queued streaming scroll rechecks composition
+  ---
+  duration_ms: 21.0119
+  type: 'test'
+  ...
+# Subtest: v0.6.14: a queued streaming scroll rechecks unfocused
+ok 11 - v0.6.14: a queued streaming scroll rechecks unfocused
+  ---
+  duration_ms: 21.092281
+  type: 'test'
+  ...
+# Subtest: v0.6.14: a queued streaming scroll rechecks hidden
+ok 12 - v0.6.14: a queued streaming scroll rechecks hidden
+  ---
+  duration_ms: 20.525818
+  type: 'test'
+  ...
+# Subtest: v0.6.14: a queued streaming scroll rechecks dialog
+ok 13 - v0.6.14: a queued streaming scroll rechecks dialog
+  ---
+  duration_ms: 20.022199
+  type: 'test'
+  ...
+# Subtest: v0.6.14: a queued streaming scroll rechecks route change
+ok 14 - v0.6.14: a queued streaming scroll rechecks route change
+  ---
+  duration_ms: 19.584438
+  type: 'test'
+  ...
+# Subtest: v0.6.14: missing tab URL during loading retains the running conversation
+not ok 15 - v0.6.14: missing tab URL during loading retains the running conversation
+  ---
+  duration_ms: 14.590542
+  type: 'test'
+  location: '/workspace/scratch/0e7c73c30be2/nex-bridge-v0.6.14-baseline-comparison/tests/automatic-content.test.cjs:1672:38'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    true !== false
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: false
+  actual: true
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/0e7c73c30be2/nex-bridge-v0.6.14-baseline-comparison/tests/automatic-content.test.cjs:1677:5)
+    async Test.run (node:internal/test_runner/test:1439:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:1004:7)
+  ...
+# Subtest: v0.6.14: empty tab URL during loading retains the running conversation
+not ok 16 - v0.6.14: empty tab URL during loading retains the running conversation
+  ---
+  duration_ms: 13.524014
+  type: 'test'
+  location: '/workspace/scratch/0e7c73c30be2/nex-bridge-v0.6.14-baseline-comparison/tests/automatic-content.test.cjs:1672:38'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    true !== false
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: false
+  actual: true
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/0e7c73c30be2/nex-bridge-v0.6.14-baseline-comparison/tests/automatic-content.test.cjs:1677:5)
+    async Test.run (node:internal/test_runner/test:1439:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:1004:7)
+  ...
+# Subtest: v0.6.14: a new document after an unknown loading URL cannot inherit the existing monitor
+not ok 17 - v0.6.14: a new document after an unknown loading URL cannot inherit the existing monitor
+  ---
+  duration_ms: 12.900504
+  type: 'test'
+  location: '/workspace/scratch/0e7c73c30be2/nex-bridge-v0.6.14-baseline-comparison/tests/automatic-content.test.cjs:1696:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    true !== false
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: false
+  actual: true
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/0e7c73c30be2/nex-bridge-v0.6.14-baseline-comparison/tests/automatic-content.test.cjs:1700:5)
+    async Test.run (node:internal/test_runner/test:1439:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:1004:7)
+  ...
+# Subtest: v0.6.14: Stop during an unknown loading URL remains stopped after metadata recovers
+not ok 18 - v0.6.14: Stop during an unknown loading URL remains stopped after metadata recovers
+  ---
+  duration_ms: 14.022646
+  type: 'test'
+  location: '/workspace/scratch/0e7c73c30be2/nex-bridge-v0.6.14-baseline-comparison/tests/automatic-content.test.cjs:1709:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    true !== false
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: false
+  actual: true
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/0e7c73c30be2/nex-bridge-v0.6.14-baseline-comparison/tests/automatic-content.test.cjs:1712:5)
+    async Test.run (node:internal/test_runner/test:1439:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:1004:7)
+  ...
+# Subtest: v0.6.14: trailing scroll exposes two late completions without another two-minute wait false
+ok 19 - v0.6.14: trailing scroll exposes two late completions without another two-minute wait false
+  ---
+  duration_ms: 69.832921
+  type: 'test'
+  ...
+# Subtest: v0.6.14: trailing scroll exposes two late completions without another two-minute wait true
+ok 20 - v0.6.14: trailing scroll exposes two late completions without another two-minute wait true
+  ---
+  duration_ms: 60.274479
+  type: 'test'
+  ...
+# Subtest: v0.6.14: an inner pane already at bottom does not prevent the outer conversation from following
+not ok 21 - v0.6.14: an inner pane already at bottom does not prevent the outer conversation from following
+  ---
+  duration_ms: 19.593122
+  type: 'test'
+  location: '/workspace/scratch/0e7c73c30be2/nex-bridge-v0.6.14-baseline-comparison/tests/automatic-content.test.cjs:1745:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    1200 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1200
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/0e7c73c30be2/nex-bridge-v0.6.14-baseline-comparison/tests/automatic-content.test.cjs:1752:5)
+    async Test.run (node:internal/test_runner/test:1439:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:1004:7)
+  ...
+# Subtest: v0.6.14: follows the document scrolling element BODY
+not ok 22 - v0.6.14: follows the document scrolling element BODY
+  ---
+  duration_ms: 18.148234
+  type: 'test'
+  location: '/workspace/scratch/0e7c73c30be2/nex-bridge-v0.6.14-baseline-comparison/tests/automatic-content.test.cjs:1756:34'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    1200 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1200
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/0e7c73c30be2/nex-bridge-v0.6.14-baseline-comparison/tests/automatic-content.test.cjs:1765:5)
+    async Test.run (node:internal/test_runner/test:1439:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:1004:7)
+  ...
+# Subtest: v0.6.14: follows the document scrolling element HTML
+not ok 23 - v0.6.14: follows the document scrolling element HTML
+  ---
+  duration_ms: 19.827255
+  type: 'test'
+  location: '/workspace/scratch/0e7c73c30be2/nex-bridge-v0.6.14-baseline-comparison/tests/automatic-content.test.cjs:1756:34'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    1200 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1200
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/0e7c73c30be2/nex-bridge-v0.6.14-baseline-comparison/tests/automatic-content.test.cjs:1765:5)
+    async Test.run (node:internal/test_runner/test:1439:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:1004:7)
+  ...
+# Subtest: v0.6.14: removing the prior toolbar group during streaming retains only presentation following
+not ok 24 - v0.6.14: removing the prior toolbar group during streaming retains only presentation following
+  ---
+  duration_ms: 20.002449
+  type: 'test'
+  location: '/workspace/scratch/0e7c73c30be2/nex-bridge-v0.6.14-baseline-comparison/tests/automatic-content.test.cjs:1769:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    1000 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1000
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/0e7c73c30be2/nex-bridge-v0.6.14-baseline-comparison/tests/automatic-content.test.cjs:1778:5)
+    async Test.run (node:internal/test_runner/test:1439:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:1004:7)
+  ...
+# Subtest: v0.6.14: sample-only loading with no committed tab URL waits for the original document proof
+not ok 25 - v0.6.14: sample-only loading with no committed tab URL waits for the original document proof
+  ---
+  duration_ms: 13.334167
+  type: 'test'
+  location: '/workspace/scratch/0e7c73c30be2/nex-bridge-v0.6.14-baseline-comparison/tests/automatic-state.test.cjs:479:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    false !== true
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/0e7c73c30be2/nex-bridge-v0.6.14-baseline-comparison/tests/automatic-state.test.cjs:484:10)
+    async Test.run (node:internal/test_runner/test:1439:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3)
+  ...
+# Subtest: v0.6.14: a loading URL gap after identity was requested cannot turn its late reply into a route change
+not ok 26 - v0.6.14: a loading URL gap after identity was requested cannot turn its late reply into a route change
+  ---
+  duration_ms: 10.77449
+  type: 'test'
+  location: '/workspace/scratch/0e7c73c30be2/nex-bridge-v0.6.14-baseline-comparison/tests/automatic-state.test.cjs:503:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    true !== false
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: false
+  actual: true
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/0e7c73c30be2/nex-bridge-v0.6.14-baseline-comparison/tests/automatic-state.test.cjs:514:10)
+    async Test.run (node:internal/test_runner/test:1439:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:1004:7)
+  ...
+# Subtest: v0.6.14: loading URL recovery cannot adopt a different conversation
+ok 27 - v0.6.14: loading URL recovery cannot adopt a different conversation
+  ---
+  duration_ms: 9.876716
+  type: 'test'
+  ...
+# Subtest: v0.6.14: loading URL recovery cannot adopt a known non-conversation route
+ok 28 - v0.6.14: loading URL recovery cannot adopt a known non-conversation route
+  ---
+  duration_ms: 2.984478
+  type: 'test'
+  ...
+# Subtest: v0.6.14: loading URL recovery cannot adopt a different origin
+ok 29 - v0.6.14: loading URL recovery cannot adopt a different origin
+  ---
+  duration_ms: 3.358251
+  type: 'test'
+  ...
+# Subtest: v0.6.14: loading URL recovery cannot adopt a different pending conversation
+ok 30 - v0.6.14: loading URL recovery cannot adopt a different pending conversation
+  ---
+  duration_ms: 2.851148
+  type: 'test'
+  ...
+# Subtest: v0.6.14: a loading URL gap preserves a reserved send token as uncertain
+ok 31 - v0.6.14: a loading URL gap preserves a reserved send token as uncertain
+  ---
+  duration_ms: 3.362448
+  type: 'test'
+  ...
+# Subtest: v0.6.14: a loading URL gap preserves a used send token as uncertain
+ok 32 - v0.6.14: a loading URL gap preserves a used send token as uncertain
+  ---
+  duration_ms: 2.962815
+  type: 'test'
+  ...
+1..32
+# tests 32
+# suites 0
+# pass 17
+# fail 15
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 876.309

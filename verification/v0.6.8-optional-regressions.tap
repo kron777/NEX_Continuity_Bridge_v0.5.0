@@ -1,0 +1,385 @@
+TAP version 13
+# Subtest: v0.6.9: the valid latest five-action row starts even when an older six-action row contains an opaque extra
+ok 1 - v0.6.9: the valid latest five-action row starts even when an older six-action row contains an opaque extra
+  ---
+  duration_ms: 60.593504
+  type: 'test'
+  ...
+# Subtest: v0.6.9: startup on a grouped six-action toolbar accepts an unlabelled extra only between known Share and More
+not ok 2 - v0.6.9: startup on a grouped six-action toolbar accepts an unlabelled extra only between known Share and More
+  ---
+  duration_ms: 4.522903
+  type: 'test'
+  location: '/workspace/scratch/0e7c73c30be2/isolated-toolbar-analysis/v068/tests/integrated-optional-regressions.test.cjs:1386:49'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+      [
+        'copy',
+        'feedback',
+        'audio',
+        'share',
+    +   'unlabelled',
+    -   'optional',
+        'more'
+      ]
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0: 'copy'
+    1: 'feedback'
+    2: 'audio'
+    3: 'share'
+    4: 'optional'
+    5: 'more'
+  actual:
+    0: 'copy'
+    1: 'feedback'
+    2: 'audio'
+    3: 'share'
+    4: 'unlabelled'
+    5: 'more'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/0e7c73c30be2/isolated-toolbar-analysis/v068/tests/integrated-optional-regressions.test.cjs:1389:5)
+    async Test.run (node:internal/test_runner/test:1439:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:1004:7)
+  ...
+# Subtest: v0.6.9: startup on a grouped six-action toolbar accepts an opaque label extra only between known Share and More
+not ok 3 - v0.6.9: startup on a grouped six-action toolbar accepts an opaque label extra only between known Share and More
+  ---
+  duration_ms: 2.960039
+  type: 'test'
+  location: '/workspace/scratch/0e7c73c30be2/isolated-toolbar-analysis/v068/tests/integrated-optional-regressions.test.cjs:1386:49'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+      [
+        'copy',
+        'feedback',
+        'audio',
+        'share',
+    +   'unknown',
+    -   'optional',
+        'more'
+      ]
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0: 'copy'
+    1: 'feedback'
+    2: 'audio'
+    3: 'share'
+    4: 'optional'
+    5: 'more'
+  actual:
+    0: 'copy'
+    1: 'feedback'
+    2: 'audio'
+    3: 'share'
+    4: 'unknown'
+    5: 'more'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/0e7c73c30be2/isolated-toolbar-analysis/v068/tests/integrated-optional-regressions.test.cjs:1389:5)
+    async Test.run (node:internal/test_runner/test:1439:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:1004:7)
+  ...
+# Subtest: v0.6.9: five-to-six-to-five automatic cycles find the actual Share anchor around an unlabelled extra
+not ok 4 - v0.6.9: five-to-six-to-five automatic cycles find the actual Share anchor around an unlabelled extra
+  ---
+  duration_ms: 15.40058
+  type: 'test'
+  location: '/workspace/scratch/0e7c73c30be2/isolated-toolbar-analysis/v068/tests/integrated-optional-regressions.test.cjs:1398:49'
+  failureType: 'testCodeFailure'
+  error: |-
+    Unexpected continuation state {"kind":"tracking","reason":"toolbar-unmatched","sent":1,"paused":false}
+    
+    1 !== 2
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 2
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    toolbarSent (/workspace/scratch/0e7c73c30be2/isolated-toolbar-analysis/v068/tests/integrated-optional-regressions.test.cjs:1123:5)
+    async TestContext.<anonymous> (/workspace/scratch/0e7c73c30be2/isolated-toolbar-analysis/v068/tests/integrated-optional-regressions.test.cjs:1402:3)
+    async Test.run (node:internal/test_runner/test:1439:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:1004:7)
+  ...
+# Subtest: v0.6.9: five-to-six-to-five automatic cycles find the actual Share anchor around an opaque label extra
+not ok 5 - v0.6.9: five-to-six-to-five automatic cycles find the actual Share anchor around an opaque label extra
+  ---
+  duration_ms: 14.160522
+  type: 'test'
+  location: '/workspace/scratch/0e7c73c30be2/isolated-toolbar-analysis/v068/tests/integrated-optional-regressions.test.cjs:1398:49'
+  failureType: 'testCodeFailure'
+  error: |-
+    Unexpected continuation state {"kind":"tracking","reason":"toolbar-unmatched","sent":1,"paused":false}
+    
+    1 !== 2
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 2
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    toolbarSent (/workspace/scratch/0e7c73c30be2/isolated-toolbar-analysis/v068/tests/integrated-optional-regressions.test.cjs:1123:5)
+    async TestContext.<anonymous> (/workspace/scratch/0e7c73c30be2/isolated-toolbar-analysis/v068/tests/integrated-optional-regressions.test.cjs:1402:3)
+    async Test.run (node:internal/test_runner/test:1439:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:1004:7)
+  ...
+# Subtest: v0.6.9: optional controls appear and disappear across four replies without becoming another continuation key
+not ok 6 - v0.6.9: optional controls appear and disappear across four replies without becoming another continuation key
+  ---
+  duration_ms: 19.071851
+  type: 'test'
+  location: '/workspace/scratch/0e7c73c30be2/isolated-toolbar-analysis/v068/tests/integrated-optional-regressions.test.cjs:1407:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Unexpected continuation state {"kind":"tracking","reason":"toolbar-unmatched","sent":1,"paused":false}
+    
+    1 !== 2
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 2
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    toolbarSent (/workspace/scratch/0e7c73c30be2/isolated-toolbar-analysis/v068/tests/integrated-optional-regressions.test.cjs:1123:5)
+    async TestContext.<anonymous> (/workspace/scratch/0e7c73c30be2/isolated-toolbar-analysis/v068/tests/integrated-optional-regressions.test.cjs:1410:3)
+    async Test.run (node:internal/test_runner/test:1439:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:1004:7)
+  ...
+# Subtest: v0.6.9: semantic anchors in the wrong order cannot authorise the next reply
+ok 7 - v0.6.9: semantic anchors in the wrong order cannot authorise the next reply
+  ---
+  duration_ms: 12.868576
+  type: 'test'
+  ...
+# Subtest: v0.6.9: an optional position cannot hide a duplicate Copy anchor
+ok 8 - v0.6.9: an optional position cannot hide a duplicate Copy anchor
+  ---
+  duration_ms: 13.913821
+  type: 'test'
+  ...
+# Subtest: v0.6.9: an optional position cannot hide a duplicate Share anchor
+ok 9 - v0.6.9: an optional position cannot hide a duplicate Share anchor
+  ---
+  duration_ms: 14.242085
+  type: 'test'
+  ...
+# Subtest: v0.6.9: an optional position cannot hide a duplicate More actions anchor
+ok 10 - v0.6.9: an optional position cannot hide a duplicate More actions anchor
+  ---
+  duration_ms: 12.955467
+  type: 'test'
+  ...
+# Subtest: v0.6.9: conflicting known identities stay invalid inside the optional region
+ok 11 - v0.6.9: conflicting known identities stay invalid inside the optional region
+  ---
+  duration_ms: 10.893781
+  type: 'test'
+  ...
+# Subtest: v0.6.9: an opaque primary label cannot hide a known testid-title conflict inside the optional region
+not ok 12 - v0.6.9: an opaque primary label cannot hide a known testid-title conflict inside the optional region
+  ---
+  duration_ms: 12.986324
+  type: 'test'
+  location: '/workspace/scratch/0e7c73c30be2/isolated-toolbar-analysis/v068/tests/integrated-optional-regressions.test.cjs:1441:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+    
+    + 'unknown'
+    - 'conflict'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'conflict'
+  actual: 'unknown'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/0e7c73c30be2/isolated-toolbar-analysis/v068/tests/integrated-optional-regressions.test.cjs:1448:5)
+    async Test.run (node:internal/test_runner/test:1439:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:1004:7)
+  ...
+# Subtest: v0.6.9: an opaque primary label cannot hide a recognised duplicate Copy testid inside the optional region
+not ok 13 - v0.6.9: an opaque primary label cannot hide a recognised duplicate Copy testid inside the optional region
+  ---
+  duration_ms: 11.812846
+  type: 'test'
+  location: '/workspace/scratch/0e7c73c30be2/isolated-toolbar-analysis/v068/tests/integrated-optional-regressions.test.cjs:1441:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+    
+    + 'unknown'
+    - 'ambiguous'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'ambiguous'
+  actual: 'unknown'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/0e7c73c30be2/isolated-toolbar-analysis/v068/tests/integrated-optional-regressions.test.cjs:1448:5)
+    async Test.run (node:internal/test_runner/test:1439:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:1004:7)
+  ...
+# Subtest: v0.6.9: optional extras without a bounded common group retain strict fallback matching
+ok 14 - v0.6.9: optional extras without a bounded common group retain strict fallback matching
+  ---
+  duration_ms: 10.764546
+  type: 'test'
+  ...
+# Subtest: v0.6.9: unknown actions before Share cannot use the optional-extra allowance
+ok 15 - v0.6.9: unknown actions before Share cannot use the optional-extra allowance
+  ---
+  duration_ms: 17.341915
+  type: 'test'
+  ...
+# Subtest: v0.6.9: optional control remount after authorization blocks Send without retrying the reserved key
+not ok 16 - v0.6.9: optional control remount after authorization blocks Send without retrying the reserved key
+  ---
+  duration_ms: 3.777451
+  type: 'test'
+  location: '/workspace/scratch/0e7c73c30be2/isolated-toolbar-analysis/v068/tests/integrated-optional-regressions.test.cjs:1472:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    false !== true
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/0e7c73c30be2/isolated-toolbar-analysis/v068/tests/integrated-optional-regressions.test.cjs:1474:5)
+    async Test.run (node:internal/test_runner/test:1439:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:1004:7)
+  ...
+# Subtest: v0.6.9: actual Share artwork outside the old edge positions after authorization blocks Send without retrying the reserved key
+not ok 17 - v0.6.9: actual Share artwork outside the old edge positions after authorization blocks Send without retrying the reserved key
+  ---
+  duration_ms: 7.407279
+  type: 'test'
+  location: '/workspace/scratch/0e7c73c30be2/isolated-toolbar-analysis/v068/tests/integrated-optional-regressions.test.cjs:1472:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    false !== true
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/0e7c73c30be2/isolated-toolbar-analysis/v068/tests/integrated-optional-regressions.test.cjs:1474:5)
+    async Test.run (node:internal/test_runner/test:1439:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:1004:7)
+  ...
+# Subtest: v0.6.9: optional control artwork after authorization blocks Send without retrying the reserved key
+not ok 18 - v0.6.9: optional control artwork after authorization blocks Send without retrying the reserved key
+  ---
+  duration_ms: 3.865032
+  type: 'test'
+  location: '/workspace/scratch/0e7c73c30be2/isolated-toolbar-analysis/v068/tests/integrated-optional-regressions.test.cjs:1472:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    false !== true
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/0e7c73c30be2/isolated-toolbar-analysis/v068/tests/integrated-optional-regressions.test.cjs:1474:5)
+    async Test.run (node:internal/test_runner/test:1439:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:1004:7)
+  ...
+# Subtest: v0.6.9: recognised Copy aria-label takes precedence over an unclassified auxiliary title
+not ok 19 - v0.6.9: recognised Copy aria-label takes precedence over an unclassified auxiliary title
+  ---
+  duration_ms: 3.13995
+  type: 'test'
+  location: '/workspace/scratch/0e7c73c30be2/isolated-toolbar-analysis/v068/tests/integrated-optional-regressions.test.cjs:1490:46'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    false !== true
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: 'strictEqual'
+  stack: |-
+    firstToolbarSend (/workspace/scratch/0e7c73c30be2/isolated-toolbar-analysis/v068/tests/integrated-optional-regressions.test.cjs:1117:31)
+    async TestContext.<anonymous> (/workspace/scratch/0e7c73c30be2/isolated-toolbar-analysis/v068/tests/integrated-optional-regressions.test.cjs:1492:3)
+    async Test.run (node:internal/test_runner/test:1439:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:1004:7)
+  ...
+# Subtest: v0.6.9: recognised Copy testid takes precedence over an unclassified auxiliary title
+not ok 20 - v0.6.9: recognised Copy testid takes precedence over an unclassified auxiliary title
+  ---
+  duration_ms: 4.013947
+  type: 'test'
+  location: '/workspace/scratch/0e7c73c30be2/isolated-toolbar-analysis/v068/tests/integrated-optional-regressions.test.cjs:1490:46'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    false !== true
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: 'strictEqual'
+  stack: |-
+    firstToolbarSend (/workspace/scratch/0e7c73c30be2/isolated-toolbar-analysis/v068/tests/integrated-optional-regressions.test.cjs:1117:31)
+    async TestContext.<anonymous> (/workspace/scratch/0e7c73c30be2/isolated-toolbar-analysis/v068/tests/integrated-optional-regressions.test.cjs:1492:3)
+    async Test.run (node:internal/test_runner/test:1439:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:1004:7)
+  ...
+# Subtest: v0.6.9: an unknown primary aria-label remains invalid even with a recognised Copy testid
+ok 21 - v0.6.9: an unknown primary aria-label remains invalid even with a recognised Copy testid
+  ---
+  duration_ms: 19.432885
+  type: 'test'
+  ...
+# Subtest: v0.6.9: an unknown title without any recognised primary identity cannot be ignored
+ok 22 - v0.6.9: an unknown title without any recognised primary identity cannot be ignored
+  ---
+  duration_ms: 15.832651
+  type: 'test'
+  ...
+1..22
+# tests 22
+# suites 0
+# pass 10
+# fail 12
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 399.619051

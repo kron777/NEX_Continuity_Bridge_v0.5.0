@@ -1,0 +1,61 @@
+{
+  "root": "/workspace/scratch/0e7c73c30be2/nex-bridge-v0.6.15-work",
+  "content_sha256": "9b46a532c025dda86f5dad59e94d2aa4ff67ec720859ab25b4239f17c5372711",
+  "results": [
+    {
+      "scenario": "two sends then dialog, hidden tab, passive main focus",
+      "source_event_limits": "Browser DOM/clock/transport are simulated; actual extension scripts run unchanged.",
+      "before": {
+        "sends": 2
+      },
+      "dialog": {
+        "kind": "dialog",
+        "paused": false
+      },
+      "hidden": {
+        "kind": "hidden",
+        "paused": false
+      },
+      "after_restore": {
+        "sends": 3,
+        "kind": "sent",
+        "next_due": 603002
+      },
+      "after_additional_checks": {
+        "sends": 3,
+        "kind": "running",
+        "paused": false,
+        "uncertain": false,
+        "keys": 3,
+        "next_due": 603002
+      },
+      "recovered": true
+    },
+    {
+      "scenario": "competing control blurs to page body without new focusin",
+      "held": {
+        "kind": "control-focus",
+        "sends": 2,
+        "next_due": 360000
+      },
+      "focusout_listener": true,
+      "after": {
+        "kind": "sent",
+        "sends": 3,
+        "next_due": 480101
+      },
+      "recovered": true
+    },
+    {
+      "scenario": "closed document preview restores focus to an assistant saved-file link",
+      "after": {
+        "kind": "sent",
+        "sends": 3,
+        "paused": false,
+        "next_due": 483001,
+        "keys": 3
+      },
+      "recovered": true
+    }
+  ]
+}

@@ -1,0 +1,117 @@
+{
+  "version": "0.6.15",
+  "date": "2026-12-18",
+  "timezone": "Africa/Johannesburg",
+  "owner": "Existing Web extension-maintenance lane, PR #1",
+  "baseline": {
+    "commit": "99777443b73f03d96d618af9bd29f16ef3f582a1",
+    "tree": "5ce5569b80641ec41634133786419d90e8937ba6",
+    "files_verified": 43,
+    "version": "0.6.14"
+  },
+  "installed_evidence": {
+    "source": "User screenshots",
+    "version": "0.6.14",
+    "sent": 2,
+    "prepared": 2,
+    "checks": 89,
+    "continuation_due": true,
+    "latest_reason": "Another control has focus",
+    "prior_reasons": [
+      "Dialog open",
+      "Chat tab is hidden"
+    ],
+    "exact_focused_element_observed": false,
+    "document_preview_trigger": "Plausible from screenshots; reproduced in controlled actual-script tests"
+  },
+  "changes": [
+    "Recognise bounded passive conversation focus and known saved-file/Page links",
+    "Bind witnessed preview/tab opener return to exact node, main, composer, arm and route",
+    "Defer and coalesce focusout recovery; observe native open changes",
+    "Recognise genuine native/ARIA dialogs even inside assistant articles",
+    "Retain active widgets, editing ancestry, expanded menu controls and unknown roles as holds",
+    "Expose bounded focus category/tag/role/scope diagnostic"
+  ],
+  "tests": {
+    "command": "node --test --test-reporter=tap tests/*.test.cjs",
+    "full": {
+      "tests": 447,
+      "pass": 447,
+      "fail": 0,
+      "skipped": 0,
+      "cancelled": 0
+    },
+    "new_integrated_focus_cases": 35,
+    "new_popup_diagnostic_cases": 4,
+    "new_stale_page_version_case": 1,
+    "baseline_same_focus_fixtures": {
+      "tests": 35,
+      "pass": 19,
+      "fail": 16,
+      "skipped": 0,
+      "cancelled": 0
+    },
+    "baseline_comparison_command": "node --test --test-reporter=tap --test-name-pattern='^v0\\.6\\.15:' tests/automatic-content.test.cjs",
+    "baseline_comparison_note": "The same new fixtures execute unchanged baseline runtime. Failures include new diagnostic/guard expectations and newly reachable paths; they are not 16 independently observed live incidents. The old draft-focus case blocks before the focus handler runs, not after deleting text.",
+    "report": "offline-tests.tap",
+    "comparison_report": "v0.6.14-focus-comparison.tap",
+    "syntax": {
+      "background.js": "pass",
+      "content.js": "pass",
+      "core.js": "pass",
+      "popup.js": "pass"
+    },
+    "documentation_local_links": "pass",
+    "simulation_limit": "Actual runtime scripts execute with simulated browser DOM, geometry, time and transport; installed operation is not established."
+  },
+  "independent_review": {
+    "report": "v0.6.15-focus-review/focus_protocol_audit.json",
+    "baseline_recovery_stalls": 3,
+    "corrected_recovery_passes": 3,
+    "corrected_guard_passes": 4,
+    "verdict": "No remaining must-fix in reviewed scope",
+    "tested_content_sha256": "9b46a532c025dda86f5dad59e94d2aa4ff67ec720859ab25b4239f17c5372711",
+    "release_content_sha256": "15a76e41c8c6bcfc91bd5ba99f81966b8503e793d731af6a6d4d14ff318eded0",
+    "subsequent_change": "Two injection-guard version identifier occurrences only; full suite uses final release source"
+  },
+  "preserved": {
+    "background_identical": true,
+    "manifest_permissions_and_load_order": true,
+    "popup_css_identical": true,
+    "prompt": {
+      "equal": true,
+      "length": 994,
+      "poll_ms": 120000,
+      "prompt_sha256": "f1c4cde0eb0dfe6713e197d8b3027862aa1cc67cf7547fcbea2cf86df4de3fa1"
+    },
+    "old_407_test_report_identical": true,
+    "core_logic": "Only version and diagnostic label changed",
+    "stop_escape_and_literal_pagehide": true,
+    "existing_drafts_and_attachments": true,
+    "reply_completion_quiet_and_settlement": true,
+    "one_use_authorization_and_uncertain_send": true
+  },
+  "source_sha256": {
+    "manifest.json": "1b2cb4ce4fbaacd247ee7f544b8d0a4172c3e402c62d49b735f90ba0af065cdc",
+    "background.js": "89bb0b3614fcb7fc5234c13361882ce22509bcb70a2aca65f0d8842bc2fae0dc",
+    "content.js": "15a76e41c8c6bcfc91bd5ba99f81966b8503e793d731af6a6d4d14ff318eded0",
+    "core.js": "7c06b73856867245da7abea7d97d0a0097d1c138ae443c2d07b57edd708fca82",
+    "popup.js": "30fd4c89d02cc28eeea44396c72cc4a2186f9c0c0d69a439ddf521ce27970769",
+    "popup.html": "13a29dda8249f49d6971780fbdbb4929bac7ab325b055d09f063031cba28588e",
+    "popup.css": "a8d5b08b72b31082c5dfe9480e1742983a8f047b8fcbc5dd537aa157e1e9e77b",
+    "tests/automatic-content.test.cjs": "7c99d7c497e0e9bda42289fa362fc3a6b0dc6570a629ccb23d854a5f466a04b7",
+    "tests/automatic-state.test.cjs": "5e951e850c84f9080a173ad9b7056b0c981ff68dd5c3654bc8034c70d4d29dae",
+    "tests/popup-focus.test.cjs": "dc446458aa506281d8872b593a69455cd015012c03b2bb4105a82a0f7c7c81dd"
+  },
+  "live_status": {
+    "inspected": false,
+    "installed": false,
+    "verified_send": false,
+    "blocker": "Target Brave chat is controlled by another Browser session; no bypass attempted",
+    "next_action": "Existing extension-maintenance owner verifies matching popup/page0.6.15, successive confirmed sends, document-close recovery, streamed bottom following, preserved drafts, no duplicate/overlap, and Stop",
+    "pr_draft_retained": true
+  },
+  "prompt_assessment": "Retain unchanged; evidence concerns page readiness, not instruction wording.",
+  "nex_scientific_credit": false,
+  "gate_0": "pending"
+}

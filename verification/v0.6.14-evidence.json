@@ -1,0 +1,98 @@
+{
+  "version": "0.6.14",
+  "date_sast": "2026-12-18",
+  "owner": "existing Web extension-maintenance lane; PR #1",
+  "baseline": {
+    "commit": "9edd6ff25a827e248099af5cc517938900486148",
+    "tree": "672516c2763b226a3cdd250fb4efc7914e5780f8",
+    "verified_files": 35
+  },
+  "latest_screenshot": {
+    "visible_log": "Continuation sent; reply in progress; Conversation connection changed / Conversation changed",
+    "installed_version_visible": false,
+    "exact_hold_cause_proven": false
+  },
+  "comparison": {
+    "setting": "Actual extension scripts, simulated browser UI/geometry and extension transport",
+    "baseline": {
+      "tests": 32,
+      "pass": 17,
+      "fail": 15,
+      "skipped": 0
+    },
+    "candidate_focused": {
+      "tests": 32,
+      "pass": 32,
+      "fail": 0,
+      "skipped": 0
+    },
+    "candidate_full": {
+      "tests": 407,
+      "pass": 407,
+      "fail": 0,
+      "skipped": 0
+    }
+  },
+  "changed_behaviour": [
+    "Coalesced 250ms trailing visual follow after streaming mutations",
+    "Resize-only content growth and quiet-expiry wake",
+    "Follow nested conversation ancestors and document scroll root",
+    "Retain same-main/same-composer presentation ancestor chain when toolbar is removed",
+    "Wait through absent/empty committed URL only during loading, with no conflicting known pending destination, then require original identity proof"
+  ],
+  "preserved_contracts": [
+    "120-second send deadline",
+    "3-second completed-reply settlement",
+    "12-second user-input quiet period",
+    "exact prepared reply and composer binding",
+    "durable consumed key and one-use send authorization",
+    "uncertain send cannot replay",
+    "Stop and real navigation/document replacement",
+    "draft bytes and attachments",
+    "popup JS/CSS",
+    "manifest permissions and loading order",
+    "exact standing-approval prompt; 994 characters",
+    "Gate 0 pending; no scientific credit"
+  ],
+  "runtime_sha256": {
+    "content.js": "11db9e28fa824b8ae5979abf6ede60ffd5f170870f383f09c1be6ca4fc868151",
+    "background.js": "89bb0b3614fcb7fc5234c13361882ce22509bcb70a2aca65f0d8842bc2fae0dc",
+    "core.js": "84ae5be4783ca261468b8fccdf2f4aaeb7adf219207de4d22707aa422a123fd7",
+    "manifest.json": "4e8d0f704d029b26d57ceb793e9d9ad3f4501ff8b8a09d9b52305ddb9fc8c721",
+    "popup.js": "64d77c52aa1481ce93e052ad791c95c443863801f842eb8721a0aa1a5e416a6a",
+    "popup.html": "7e8cfd408d15854ad0f325a53536e39dd82ff13c69a47519af3f56a78617cbe3"
+  },
+  "baseline_runtime_sha256": {
+    "content.js": "e7eb94a8f57b66e00a9ea53351805bf5bf5b7403a2da322f4b5d44a3b1df473f",
+    "background.js": "464e1041b5e03f10cc9913a06ef6f5250a30d5cba1a770f495b166eea0d639b3",
+    "core.js": "99a98be6c6d85d221539bd2eeb6f33d572babdfda623c9575ac4b257fffa10f7",
+    "manifest.json": "fb479dc21582972b51d118416a93a169db6c1d0c5cffbef72b15828646a562f3"
+  },
+  "independent_reviews": {
+    "geometry": "PASS: 3/3 cases reach zero remaining gap, zero sidebar attempts, no overlap",
+    "resize_lifecycle": "PASS: initial delivery settles; Stop clears all targets and timers; late callback inert",
+    "source_and_protocol": "PASS: no remaining must-fix issue; independent32/32 focused run",
+    "protected_scientific_review": false
+  },
+  "live_verification": {
+    "status": "unverified",
+    "access_blocker": "Target Brave tab controlled by another Browser session",
+    "no_live_dom_read": true,
+    "installed_update_performed": false,
+    "resume_evidence": [
+      "matching popup/page0.6.14",
+      "bottom follows incremental and late-growth content",
+      "three successive continuations, sent1->2->3",
+      "no overlap or duplicate",
+      "preserved draft",
+      "Stop prevents next send"
+    ],
+    "pr_state": "retain draft until existing installed check is recorded"
+  },
+  "prompt_assessment": "Retain current prompt; evidence supports mechanism repairs, not wording changes.",
+  "probe_commands": [
+    "node --test --test-reporter=tap tests/*.test.cjs",
+    "node verification/geometry-probes.cjs . /tmp/nex-geometry-report.json",
+    "node verification/resize-cleanup-probe.cjs . /tmp/nex-resize-report.json"
+  ]
+}

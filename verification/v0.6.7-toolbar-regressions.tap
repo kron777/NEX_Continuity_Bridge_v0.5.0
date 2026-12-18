@@ -1,0 +1,598 @@
+TAP version 13
+# Subtest: v0.6.8: ordinary unlabelled six-to-five-to-six replies continue without overriding edge artwork
+not ok 1 - v0.6.8: ordinary unlabelled six-to-five-to-six replies continue without overriding edge artwork
+  ---
+  duration_ms: 39.855812
+  type: 'test'
+  location: '/workspace/scratch/0e7c73c30be2/isolated-toolbar-analysis/v067/tests/integrated-toolbar-regressions.test.cjs:1128:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Unexpected continuation state {"kind":"tracking","reason":"toolbar-unmatched","sent":1,"paused":false}
+    
+    1 !== 2
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 2
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    toolbarSent (/workspace/scratch/0e7c73c30be2/isolated-toolbar-analysis/v067/tests/integrated-toolbar-regressions.test.cjs:1123:5)
+    async TestContext.<anonymous> (/workspace/scratch/0e7c73c30be2/isolated-toolbar-analysis/v067/tests/integrated-toolbar-regressions.test.cjs:1132:3)
+    async Test.run (node:internal/test_runner/test:1439:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3)
+  ...
+# Subtest: v0.6.8: a Copy control with copied checkmark artwork belongs to the next completed reply
+not ok 2 - v0.6.8: a Copy control with copied checkmark artwork belongs to the next completed reply
+  ---
+  duration_ms: 16.361909
+  type: 'test'
+  location: '/workspace/scratch/0e7c73c30be2/isolated-toolbar-analysis/v067/tests/integrated-toolbar-regressions.test.cjs:1138:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Unexpected continuation state {"kind":"tracking","reason":"toolbar-unmatched","sent":1,"paused":false}
+    
+    1 !== 2
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 2
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    toolbarSent (/workspace/scratch/0e7c73c30be2/isolated-toolbar-analysis/v067/tests/integrated-toolbar-regressions.test.cjs:1123:5)
+    async TestContext.<anonymous> (/workspace/scratch/0e7c73c30be2/isolated-toolbar-analysis/v067/tests/integrated-toolbar-regressions.test.cjs:1141:3)
+    async Test.run (node:internal/test_runner/test:1439:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:1004:7)
+  ...
+# Subtest: v0.6.8: selected Good response artwork and combined votes do not become reply identity
+not ok 3 - v0.6.8: selected Good response artwork and combined votes do not become reply identity
+  ---
+  duration_ms: 22.081504
+  type: 'test'
+  location: '/workspace/scratch/0e7c73c30be2/isolated-toolbar-analysis/v067/tests/integrated-toolbar-regressions.test.cjs:1146:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Unexpected continuation state {"kind":"tracking","reason":"toolbar-unmatched","sent":1,"paused":false}
+    
+    1 !== 2
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 2
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    toolbarSent (/workspace/scratch/0e7c73c30be2/isolated-toolbar-analysis/v067/tests/integrated-toolbar-regressions.test.cjs:1123:5)
+    async TestContext.<anonymous> (/workspace/scratch/0e7c73c30be2/isolated-toolbar-analysis/v067/tests/integrated-toolbar-regressions.test.cjs:1149:3)
+    async Test.run (node:internal/test_runner/test:1439:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:1004:7)
+  ...
+# Subtest: v0.6.8: semantic Copy identity survives inline paths on the next reply
+not ok 4 - v0.6.8: semantic Copy identity survives inline paths on the next reply
+  ---
+  duration_ms: 13.961632
+  type: 'test'
+  location: '/workspace/scratch/0e7c73c30be2/isolated-toolbar-analysis/v067/tests/integrated-toolbar-regressions.test.cjs:1157:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    Unexpected continuation state {"kind":"tracking","reason":"toolbar-unmatched","sent":1,"paused":false}
+    
+    1 !== 2
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 2
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    toolbarSent (/workspace/scratch/0e7c73c30be2/isolated-toolbar-analysis/v067/tests/integrated-toolbar-regressions.test.cjs:1123:5)
+    async TestContext.<anonymous> (/workspace/scratch/0e7c73c30be2/isolated-toolbar-analysis/v067/tests/integrated-toolbar-regressions.test.cjs:1160:3)
+    async Test.run (node:internal/test_runner/test:1439:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:1004:7)
+  ...
+# Subtest: v0.6.8: semantic Copy identity survives a changed SVG resource ID on the next reply
+not ok 5 - v0.6.8: semantic Copy identity survives a changed SVG resource ID on the next reply
+  ---
+  duration_ms: 13.018342
+  type: 'test'
+  location: '/workspace/scratch/0e7c73c30be2/isolated-toolbar-analysis/v067/tests/integrated-toolbar-regressions.test.cjs:1157:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    Unexpected continuation state {"kind":"tracking","reason":"toolbar-unmatched","sent":1,"paused":false}
+    
+    1 !== 2
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 2
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    toolbarSent (/workspace/scratch/0e7c73c30be2/isolated-toolbar-analysis/v067/tests/integrated-toolbar-regressions.test.cjs:1123:5)
+    async TestContext.<anonymous> (/workspace/scratch/0e7c73c30be2/isolated-toolbar-analysis/v067/tests/integrated-toolbar-regressions.test.cjs:1160:3)
+    async Test.run (node:internal/test_runner/test:1439:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:1004:7)
+  ...
+# Subtest: v0.6.8: nested SVG wrappers with the same descendant fragments still match
+ok 6 - v0.6.8: nested SVG wrappers with the same descendant fragments still match
+  ---
+  duration_ms: 21.091474
+  type: 'test'
+  ...
+# Subtest: v0.6.8: aria-label metadata recognises changing copy, share and more artwork across three continuations
+not ok 7 - v0.6.8: aria-label metadata recognises changing copy, share and more artwork across three continuations
+  ---
+  duration_ms: 11.387555
+  type: 'test'
+  location: '/workspace/scratch/0e7c73c30be2/isolated-toolbar-analysis/v067/tests/integrated-toolbar-regressions.test.cjs:1171:53'
+  failureType: 'testCodeFailure'
+  error: |-
+    Unexpected continuation state {"kind":"tracking","reason":"toolbar-unmatched","sent":1,"paused":false}
+    
+    1 !== 2
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 2
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    toolbarSent (/workspace/scratch/0e7c73c30be2/isolated-toolbar-analysis/v067/tests/integrated-toolbar-regressions.test.cjs:1123:5)
+    async TestContext.<anonymous> (/workspace/scratch/0e7c73c30be2/isolated-toolbar-analysis/v067/tests/integrated-toolbar-regressions.test.cjs:1176:3)
+    async Test.run (node:internal/test_runner/test:1439:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:1004:7)
+  ...
+# Subtest: v0.6.8: title metadata recognises changing copy, share and more artwork across three continuations
+not ok 8 - v0.6.8: title metadata recognises changing copy, share and more artwork across three continuations
+  ---
+  duration_ms: 10.336812
+  type: 'test'
+  location: '/workspace/scratch/0e7c73c30be2/isolated-toolbar-analysis/v067/tests/integrated-toolbar-regressions.test.cjs:1171:53'
+  failureType: 'testCodeFailure'
+  error: |-
+    Unexpected continuation state {"kind":"tracking","reason":"toolbar-unmatched","sent":1,"paused":false}
+    
+    1 !== 2
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 2
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    toolbarSent (/workspace/scratch/0e7c73c30be2/isolated-toolbar-analysis/v067/tests/integrated-toolbar-regressions.test.cjs:1123:5)
+    async TestContext.<anonymous> (/workspace/scratch/0e7c73c30be2/isolated-toolbar-analysis/v067/tests/integrated-toolbar-regressions.test.cjs:1176:3)
+    async Test.run (node:internal/test_runner/test:1439:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:1004:7)
+  ...
+# Subtest: v0.6.8: mixed metadata recognises changing copy, share and more artwork across three continuations
+not ok 9 - v0.6.8: mixed metadata recognises changing copy, share and more artwork across three continuations
+  ---
+  duration_ms: 15.899516
+  type: 'test'
+  location: '/workspace/scratch/0e7c73c30be2/isolated-toolbar-analysis/v067/tests/integrated-toolbar-regressions.test.cjs:1171:53'
+  failureType: 'testCodeFailure'
+  error: |-
+    Unexpected continuation state {"kind":"tracking","reason":"toolbar-unmatched","sent":1,"paused":false}
+    
+    1 !== 2
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 2
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    toolbarSent (/workspace/scratch/0e7c73c30be2/isolated-toolbar-analysis/v067/tests/integrated-toolbar-regressions.test.cjs:1123:5)
+    async TestContext.<anonymous> (/workspace/scratch/0e7c73c30be2/isolated-toolbar-analysis/v067/tests/integrated-toolbar-regressions.test.cjs:1176:3)
+    async Test.run (node:internal/test_runner/test:1439:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:1004:7)
+  ...
+# Subtest: v0.6.8: mixed labelled and unlabelled anchors require exact artwork for each unlabelled role
+not ok 10 - v0.6.8: mixed labelled and unlabelled anchors require exact artwork for each unlabelled role
+  ---
+  duration_ms: 25.595258
+  type: 'test'
+  location: '/workspace/scratch/0e7c73c30be2/isolated-toolbar-analysis/v067/tests/integrated-toolbar-regressions.test.cjs:1183:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Unexpected continuation state {"kind":"tracking","reason":"toolbar-unmatched","sent":1,"paused":false}
+    
+    1 !== 2
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 2
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    toolbarSent (/workspace/scratch/0e7c73c30be2/isolated-toolbar-analysis/v067/tests/integrated-toolbar-regressions.test.cjs:1123:5)
+    async TestContext.<anonymous> (/workspace/scratch/0e7c73c30be2/isolated-toolbar-analysis/v067/tests/integrated-toolbar-regressions.test.cjs:1190:3)
+    async Test.run (node:internal/test_runner/test:1439:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:1004:7)
+  ...
+# Subtest: v0.6.8: unknown Copy label rejects the newer reply even when all SVG artwork matches
+not ok 11 - v0.6.8: unknown Copy label rejects the newer reply even when all SVG artwork matches
+  ---
+  duration_ms: 21.223253
+  type: 'test'
+  location: '/workspace/scratch/0e7c73c30be2/isolated-toolbar-analysis/v067/tests/integrated-toolbar-regressions.test.cjs:1204:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    2 !== 1
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 1
+  actual: 2
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/0e7c73c30be2/isolated-toolbar-analysis/v067/tests/integrated-toolbar-regressions.test.cjs:1208:5)
+    async Test.run (node:internal/test_runner/test:1439:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:1004:7)
+  ...
+# Subtest: v0.6.8: contradictory known labels rejects the newer reply even when all SVG artwork matches
+not ok 12 - v0.6.8: contradictory known labels rejects the newer reply even when all SVG artwork matches
+  ---
+  duration_ms: 21.030962
+  type: 'test'
+  location: '/workspace/scratch/0e7c73c30be2/isolated-toolbar-analysis/v067/tests/integrated-toolbar-regressions.test.cjs:1204:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    2 !== 1
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 1
+  actual: 2
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/0e7c73c30be2/isolated-toolbar-analysis/v067/tests/integrated-toolbar-regressions.test.cjs:1208:5)
+    async Test.run (node:internal/test_runner/test:1439:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:1004:7)
+  ...
+# Subtest: v0.6.8: known label with unknown title rejects the newer reply even when all SVG artwork matches
+not ok 13 - v0.6.8: known label with unknown title rejects the newer reply even when all SVG artwork matches
+  ---
+  duration_ms: 16.762823
+  type: 'test'
+  location: '/workspace/scratch/0e7c73c30be2/isolated-toolbar-analysis/v067/tests/integrated-toolbar-regressions.test.cjs:1204:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    2 !== 1
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 1
+  actual: 2
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/0e7c73c30be2/isolated-toolbar-analysis/v067/tests/integrated-toolbar-regressions.test.cjs:1208:5)
+    async Test.run (node:internal/test_runner/test:1439:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:1004:7)
+  ...
+# Subtest: v0.6.8: known label with contradictory recognised testid rejects the newer reply even when all SVG artwork matches
+not ok 14 - v0.6.8: known label with contradictory recognised testid rejects the newer reply even when all SVG artwork matches
+  ---
+  duration_ms: 16.651573
+  type: 'test'
+  location: '/workspace/scratch/0e7c73c30be2/isolated-toolbar-analysis/v067/tests/integrated-toolbar-regressions.test.cjs:1204:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    2 !== 1
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 1
+  actual: 2
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/0e7c73c30be2/isolated-toolbar-analysis/v067/tests/integrated-toolbar-regressions.test.cjs:1208:5)
+    async Test.run (node:internal/test_runner/test:1439:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:1004:7)
+  ...
+# Subtest: v0.6.8: removing Copy metadata cannot authorise unfamiliar unlabelled artwork
+ok 15 - v0.6.8: removing Copy metadata cannot authorise unfamiliar unlabelled artwork
+  ---
+  duration_ms: 11.595082
+  type: 'test'
+  ...
+# Subtest: v0.6.8: a newer unknown labelled row blocks fallback to a matching completed row
+not ok 16 - v0.6.8: a newer unknown labelled row blocks fallback to a matching completed row
+  ---
+  duration_ms: 12.384311
+  type: 'test'
+  location: '/workspace/scratch/0e7c73c30be2/isolated-toolbar-analysis/v067/tests/integrated-toolbar-regressions.test.cjs:1219:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+    
+    + 'toolbar-settling'
+    - 'toolbar-unmatched'
+               ^
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'toolbar-unmatched'
+  actual: 'toolbar-settling'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/0e7c73c30be2/isolated-toolbar-analysis/v067/tests/integrated-toolbar-regressions.test.cjs:1223:46)
+    async Test.run (node:internal/test_runner/test:1439:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:1004:7)
+  ...
+# Subtest: v0.6.8: a changed semantic family cannot replay the consumed old reply without a new completed toolbar
+ok 17 - v0.6.8: a changed semantic family cannot replay the consumed old reply without a new completed toolbar
+  ---
+  duration_ms: 15.045235
+  type: 'test'
+  ...
+# Subtest: v0.6.8: changing frozen Copy artwork after authorization blocks Send and cannot retry the key
+ok 18 - v0.6.8: changing frozen Copy artwork after authorization blocks Send and cannot retry the key
+  ---
+  duration_ms: 8.60154
+  type: 'test'
+  ...
+# Subtest: v0.6.8: changing frozen Copy control identity with unchanged artwork after authorization blocks Send and cannot retry the key
+not ok 19 - v0.6.8: changing frozen Copy control identity with unchanged artwork after authorization blocks Send and cannot retry the key
+  ---
+  duration_ms: 9.599254
+  type: 'test'
+  location: '/workspace/scratch/0e7c73c30be2/isolated-toolbar-analysis/v067/tests/integrated-toolbar-regressions.test.cjs:1238:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/0e7c73c30be2/isolated-toolbar-analysis/v067/tests/integrated-toolbar-regressions.test.cjs:1242:5)
+    async Test.run (node:internal/test_runner/test:1439:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:1004:7)
+  ...
+# Subtest: v0.6.8: four-action toolbars with unlabelled roles keep exact artwork matching
+ok 20 - v0.6.8: four-action toolbars with unlabelled roles keep exact artwork matching
+  ---
+  duration_ms: 18.958126
+  type: 'test'
+  ...
+# Subtest: v0.6.8: four-action grouped toolbars may change artwork when all four known roles still match
+not ok 21 - v0.6.8: four-action grouped toolbars may change artwork when all four known roles still match
+  ---
+  duration_ms: 9.721358
+  type: 'test'
+  location: '/workspace/scratch/0e7c73c30be2/isolated-toolbar-analysis/v067/tests/integrated-toolbar-regressions.test.cjs:1255:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Unexpected continuation state {"kind":"tracking","reason":"toolbar-unmatched","sent":1,"paused":false}
+    
+    1 !== 2
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 2
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    toolbarSent (/workspace/scratch/0e7c73c30be2/isolated-toolbar-analysis/v067/tests/integrated-toolbar-regressions.test.cjs:1123:5)
+    async TestContext.<anonymous> (/workspace/scratch/0e7c73c30be2/isolated-toolbar-analysis/v067/tests/integrated-toolbar-regressions.test.cjs:1258:3)
+    async Test.run (node:internal/test_runner/test:1439:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:1004:7)
+  ...
+# Subtest: v0.6.8: four-action family rejects changed known interior role despite identical artwork
+not ok 22 - v0.6.8: four-action family rejects changed known interior role despite identical artwork
+  ---
+  duration_ms: 15.634839
+  type: 'test'
+  location: '/workspace/scratch/0e7c73c30be2/isolated-toolbar-analysis/v067/tests/integrated-toolbar-regressions.test.cjs:1264:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    2 !== 1
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 1
+  actual: 2
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/0e7c73c30be2/isolated-toolbar-analysis/v067/tests/integrated-toolbar-regressions.test.cjs:1267:24)
+    async Test.run (node:internal/test_runner/test:1439:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:1004:7)
+  ...
+# Subtest: v0.6.8: four-action family rejects changed action count despite identical edge artwork
+not ok 23 - v0.6.8: four-action family rejects changed action count despite identical edge artwork
+  ---
+  duration_ms: 15.100053
+  type: 'test'
+  location: '/workspace/scratch/0e7c73c30be2/isolated-toolbar-analysis/v067/tests/integrated-toolbar-regressions.test.cjs:1264:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    2 !== 1
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 1
+  actual: 2
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/0e7c73c30be2/isolated-toolbar-analysis/v067/tests/integrated-toolbar-regressions.test.cjs:1267:24)
+    async Test.run (node:internal/test_runner/test:1439:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:1004:7)
+  ...
+# Subtest: v0.6.8: an opaque structural testid does not contradict a recognised Copy label
+not ok 24 - v0.6.8: an opaque structural testid does not contradict a recognised Copy label
+  ---
+  duration_ms: 10.635566
+  type: 'test'
+  location: '/workspace/scratch/0e7c73c30be2/isolated-toolbar-analysis/v067/tests/integrated-toolbar-regressions.test.cjs:1271:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Unexpected continuation state {"kind":"tracking","reason":"toolbar-unmatched","sent":1,"paused":false}
+    
+    1 !== 2
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 2
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    toolbarSent (/workspace/scratch/0e7c73c30be2/isolated-toolbar-analysis/v067/tests/integrated-toolbar-regressions.test.cjs:1123:5)
+    async TestContext.<anonymous> (/workspace/scratch/0e7c73c30be2/isolated-toolbar-analysis/v067/tests/integrated-toolbar-regressions.test.cjs:1274:3)
+    async Test.run (node:internal/test_runner/test:1439:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:1004:7)
+  ...
+# Subtest: v0.6.8: five automatic prompts survive changing reply families, playback, focus and a dialog without overlapping
+not ok 25 - v0.6.8: five automatic prompts survive changing reply families, playback, focus and a dialog without overlapping
+  ---
+  duration_ms: 12.986919
+  type: 'test'
+  location: '/workspace/scratch/0e7c73c30be2/isolated-toolbar-analysis/v067/tests/integrated-toolbar-regressions.test.cjs:1277:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Unexpected continuation state {"kind":"tracking","reason":"toolbar-unmatched","sent":1,"paused":false}
+    
+    1 !== 2
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 2
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    toolbarSent (/workspace/scratch/0e7c73c30be2/isolated-toolbar-analysis/v067/tests/integrated-toolbar-regressions.test.cjs:1123:5)
+    async TestContext.<anonymous> (/workspace/scratch/0e7c73c30be2/isolated-toolbar-analysis/v067/tests/integrated-toolbar-regressions.test.cjs:1282:3)
+    async Test.run (node:internal/test_runner/test:1439:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:1004:7)
+  ...
+# Subtest: v0.6.8: ungrouped six-to-five actions retain strict original artwork matching
+ok 26 - v0.6.8: ungrouped six-to-five actions retain strict original artwork matching
+  ---
+  duration_ms: 11.051752
+  type: 'test'
+  ...
+# Subtest: v0.6.8: changing only a frozen toolbar group parent after authorization blocks Send
+not ok 27 - v0.6.8: changing only a frozen toolbar group parent after authorization blocks Send
+  ---
+  duration_ms: 11.508485
+  type: 'test'
+  location: '/workspace/scratch/0e7c73c30be2/isolated-toolbar-analysis/v067/tests/integrated-toolbar-regressions.test.cjs:1306:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/0e7c73c30be2/isolated-toolbar-analysis/v067/tests/integrated-toolbar-regressions.test.cjs:1314:5)
+    async Test.run (node:internal/test_runner/test:1439:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:1004:7)
+  ...
+# Subtest: v0.6.8: an explicitly unknown interior action cannot hide between compatible anchors
+not ok 28 - v0.6.8: an explicitly unknown interior action cannot hide between compatible anchors
+  ---
+  duration_ms: 22.545011
+  type: 'test'
+  location: '/workspace/scratch/0e7c73c30be2/isolated-toolbar-analysis/v067/tests/integrated-toolbar-regressions.test.cjs:1318:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    2 !== 1
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 1
+  actual: 2
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/0e7c73c30be2/isolated-toolbar-analysis/v067/tests/integrated-toolbar-regressions.test.cjs:1321:24)
+    async Test.run (node:internal/test_runner/test:1439:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:1004:7)
+  ...
+# Subtest: v0.6.8: Check input describes matching six-to-five action families without changing send state
+not ok 29 - v0.6.8: Check input describes matching six-to-five action families without changing send state
+  ---
+  duration_ms: 14.917327
+  type: 'test'
+  location: '/workspace/scratch/0e7c73c30be2/isolated-toolbar-analysis/v067/tests/integrated-toolbar-regressions.test.cjs:1325:1'
+  failureType: 'testCodeFailure'
+  error: '"undefined" is not valid JSON'
+  code: 'ERR_TEST_FAILURE'
+  name: 'SyntaxError'
+  stack: |-
+    JSON.parse (<anonymous>)
+    TestContext.<anonymous> (/workspace/scratch/0e7c73c30be2/isolated-toolbar-analysis/v067/tests/integrated-toolbar-regressions.test.cjs:1330:20)
+    async Test.run (node:internal/test_runner/test:1439:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:1004:7)
+  ...
+# Subtest: v0.6.8: toolbar diagnostics expose only categories and never raw labels, SVG, draft or markup
+not ok 30 - v0.6.8: toolbar diagnostics expose only categories and never raw labels, SVG, draft or markup
+  ---
+  duration_ms: 14.949315
+  type: 'test'
+  location: '/workspace/scratch/0e7c73c30be2/isolated-toolbar-analysis/v067/tests/integrated-toolbar-regressions.test.cjs:1338:1'
+  failureType: 'testCodeFailure'
+  error: "Cannot read properties of undefined (reading 'comparison')"
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/0e7c73c30be2/isolated-toolbar-analysis/v067/tests/integrated-toolbar-regressions.test.cjs:1347:22)
+    async Test.run (node:internal/test_runner/test:1439:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:1004:7)
+  ...
+# Subtest: v0.6.8: an explicitly invalid initial toolbar is rejected before the monitor arms
+not ok 31 - v0.6.8: an explicitly invalid initial toolbar is rejected before the monitor arms
+  ---
+  duration_ms: 6.529289
+  type: 'test'
+  location: '/workspace/scratch/0e7c73c30be2/isolated-toolbar-analysis/v067/tests/integrated-toolbar-regressions.test.cjs:1359:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    true !== false
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: false
+  actual: true
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/0e7c73c30be2/isolated-toolbar-analysis/v067/tests/integrated-toolbar-regressions.test.cjs:1361:32)
+    async Test.run (node:internal/test_runner/test:1439:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:1004:7)
+  ...
+1..31
+# tests 31
+# suites 0
+# pass 6
+# fail 25
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 616.06816

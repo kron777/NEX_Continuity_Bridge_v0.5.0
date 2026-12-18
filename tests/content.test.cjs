@@ -4,7 +4,8 @@ const read=f=>fs.readFileSync(path.join(__dirname,'..',f),'utf8');
 async function tab(){
   let watch,timer,sent=[],sp={},events={},ch='first000',arm='armed',doc,hidden=false,busy=false,done=true,role='assistant';
   const current={href:'https://chatgpt.com/c/example'},route='/c/example';
-  const base={getClientRects:()=>[1],closest:()=>null,getAttribute:()=>null,matches:()=>false,querySelectorAll:()=>[],querySelector:()=>null};
+  const base={nodeType:1,childNodes:[],getClientRects:()=>[1],closest:()=>null,getAttribute:()=>null,matches:()=>false,querySelectorAll:()=>[],querySelector:()=>null,
+    contains(node){for(let current=node;current;current=current.parentElement)if(current===this)return true;return false;}};
   const form={...base,querySelectorAll:q=>q.includes('attachment')&&sp.file?[base]:[]};
   class TextArea{set value(v){this.v=v;}get value(){return this.v||'';}}
   const editor=Object.assign(new TextArea(),base,{tagName:'TEXTAREA',matches:q=>q.startsWith('textarea'),closest:q=>q==='form'?form:null,
@@ -16,8 +17,9 @@ async function tab(){
     querySelectorAll:q=>q==='button,[role="button"]'?sp.icons||[]:q.startsWith('button[data-testid="good-response')?sp.pairs||[]:q.startsWith('article[data-turn-id]')&&sp.container?[sp.container]:
     q.startsWith('#prompt-textarea')&&sp.unmarked?[]:q.startsWith('main ')?(sp.blank?[]:[turn]):q.startsWith('#prompt-textarea')||q.startsWith('textarea')?(sp.hideInput?[]:sp.dual?[editor,{...editor}]:[editor]):
     q.startsWith('button[data-testid="stop-button"]')&&busy?[base]:
-    q.startsWith('[role="alert"]')&&sp.warning?[{...base,textContent:sp.warning}]:[]};
-  editor.ownerDocument=document;editor.isConnected=true;
+    q.startsWith('[role="alert"]')&&sp.warning?[warningNode()]:[]};
+  const warningNode=()=>{const node={...base,textContent:sp.warning};node.childNodes=[{nodeType:3,nodeValue:sp.warning,parentElement:node}];return node;};
+  editor.ownerDocument=document;editor.isConnected=true;editor.parentElement=form;
   editor.getBoundingClientRect=()=>({bottom:sp.top?120:840});
   editor.getAttribute=k=>sp.attrs?.[k]||null;
   document.createRange=()=>({selectNodeContents(){},collapse(){}});
@@ -237,4 +239,74 @@ test('Work with ChatGPT contenteditable and trusted Enter, no IDs or labels on b
  Object.assign(h.editor,{tagName:'DIV',isContentEditable:true,textContent:'test'});
  h.start();h.editor.textContent='';h.row(875);h.end();h.sp.issue=()=>{};
  await h.tick();a.equal(h.sent[1].status,'filled');a.equal(h.editor.textContent,C.prompt());
+});
+
+test('visually empty rich-text line break can arm automatic toolbar detection',async()=>{
+ const h=await toolbar();
+ // An empty contenteditable paragraph can render a line break through innerText
+ // while containing no text node. It is still an empty composer.
+ Object.assign(h.editor,{tagName:'DIV',isContentEditable:true,textContent:'',innerText:'\n'});
+ const check=await h.call({type:'inspect'});
+ a.equal(check.inputs,1);a.equal(check.rows,1);a.equal(check.turn,false);
+ a.notEqual(check.reason,'draft-present');
+ const baseline=await h.call({type:'baseline',autoSend:true});
+ a.equal(baseline.ok,true);a.equal(baseline.rowMode,true);a.equal(baseline.local,true);
+ a.ok(C.validKey(baseline.key));
+});
+
+for(const [label,value] of [['space',' '],['newline','\n'],['tab','\t']]){
+ test('real rich-text '+label+' is preserved and diagnosed as a draft',async()=>{
+  const h=await toolbar();
+  Object.assign(h.editor,{tagName:'DIV',isContentEditable:true,textContent:value,innerText:value});
+  a.equal((await h.call({type:'inspect'})).reason,'draft-present');
+  const baseline=await h.call({type:'baseline',autoSend:true});
+  a.equal(baseline.ok,false);a.equal(baseline.reason,'draft-present');
+  a.equal(h.editor.textContent,value);a.equal(h.sent.length,0);
+ });
+}
+
+test('a textarea containing only a user newline cannot be mistaken for empty rich text',async()=>{
+ const h=await toolbar();h.editor.value='\n';
+ const baseline=await h.call({type:'baseline',autoSend:true});
+ a.equal(baseline.ok,false);a.equal(baseline.reason,'draft-present');
+ a.equal(h.editor.value,'\n');a.equal(h.sent.length,0);
+});
+
+test('recent interaction reports typing, then the same toolbar arms after the quiet period',async()=>{
+ const h=await toolbar();
+ h.events.pointerdown({type:'pointerdown',isTrusted:true,target:h.editor});
+ const check=await h.call({type:'inspect'});
+ a.equal(check.reason,'typing');a.equal(check.rows,1);
+ const waiting=await h.call({type:'baseline',autoSend:true});
+ a.equal(waiting.ok,false);a.equal(waiting.reason,'typing');
+ h.sp.now=13000;
+ const ready=await h.call({type:'baseline',autoSend:true});
+ a.equal(ready.ok,true);a.equal(ready.rowMode,true);
+ a.equal(h.editor.value,'');a.equal(h.sent.length,0);
+});
+
+test('an attachment with an empty composer reports a draft instead of a missing turn',async()=>{
+ const h=await toolbar();h.sp.file=true;
+ a.equal((await h.call({type:'inspect'})).reason,'draft-present');
+ const baseline=await h.call({type:'baseline',autoSend:true});
+ a.equal(baseline.ok,false);a.equal(baseline.reason,'draft-present');
+ a.equal(h.editor.value,'');a.equal(h.sent.length,0);
+});
+
+test('visible generation is reported directly even with a previous completed toolbar',async()=>{
+ const h=await toolbar();h.busy();
+ const check=await h.call({type:'inspect'});
+ a.equal(check.reason,'generation-control');a.equal(check.rows,1);
+ const baseline=await h.call({type:'baseline',autoSend:true});
+ a.equal(baseline.ok,true);a.equal(baseline.waiting,true);a.equal(baseline.key,null);
+ a.equal(h.editor.value,'');a.equal(h.sent.length,0);
+});
+
+test('a second input still blocks arming despite an identifiable reply toolbar',async()=>{
+ const h=await toolbar();h.sp.dual=true;
+ const check=await h.call({type:'inspect'});
+ a.equal(check.inputs,2);a.equal(check.reason,'editor-ambiguous');a.equal(check.rows,1);
+ const baseline=await h.call({type:'baseline',autoSend:true});
+ a.equal(baseline.ok,false);a.equal(baseline.reason,'editor-ambiguous');
+ a.equal(h.editor.value,'');a.equal(h.sent.length,0);
 });

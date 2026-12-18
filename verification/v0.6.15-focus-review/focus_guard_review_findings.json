@@ -1,0 +1,37 @@
+{
+  "root": "/workspace/scratch/0e7c73c30be2/nex-bridge-v0.6.15-work",
+  "results": [
+    {
+      "kind": "unknown active role",
+      "sends": 3,
+      "state": "sent",
+      "paused": false,
+      "keys": 3,
+      "blocked_as_required": false
+    },
+    {
+      "kind": "application ancestor",
+      "sends": 3,
+      "state": "sent",
+      "paused": false,
+      "keys": 3,
+      "blocked_as_required": false
+    },
+    {
+      "kind": "expanded reply More",
+      "sends": 3,
+      "state": "sent",
+      "paused": false,
+      "keys": 3,
+      "blocked_as_required": false
+    },
+    {
+      "kind": "nested visible document dialog",
+      "sends": 3,
+      "state": "sent",
+      "paused": false,
+      "keys": 3,
+      "blocked_as_required": false
+    }
+  ]
+}

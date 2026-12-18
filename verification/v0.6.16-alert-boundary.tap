@@ -1,0 +1,190 @@
+TAP version 13
+# Subtest: alert boundary: native message-only wrapper permits two sends without reading the transcript
+ok 1 - alert boundary: native message-only wrapper permits two sends without reading the transcript
+  ---
+  duration_ms: 37.368116
+  type: 'test'
+  ...
+# Subtest: alert boundary: native current rich-text draft is preserved without becoming a length warning
+ok 2 - alert boundary: native current rich-text draft is preserved without becoming a length warning
+  ---
+  duration_ms: 4.038106
+  type: 'test'
+  ...
+# Subtest: alert boundary: native mixed message wrapper retains genuine length warning
+ok 3 - alert boundary: native mixed message wrapper retains genuine length warning
+  ---
+  duration_ms: 2.738268
+  type: 'test'
+  ...
+# Subtest: alert boundary: native genuine warning inside composer remains a length warning
+ok 4 - alert boundary: native genuine warning inside composer remains a length warning
+  ---
+  duration_ms: 4.939705
+  type: 'test'
+  ...
+# Subtest: alert boundary: native independent warning survives a private-only wrapper
+ok 5 - alert boundary: native independent warning survives a private-only wrapper
+  ---
+  duration_ms: 3.834248
+  type: 'test'
+  ...
+# Subtest: alert boundary: toolbar message-only wrapper permits two sends without reading the transcript
+ok 6 - alert boundary: toolbar message-only wrapper permits two sends without reading the transcript
+  ---
+  duration_ms: 50.10001
+  type: 'test'
+  ...
+# Subtest: alert boundary: toolbar current rich-text draft is preserved without becoming a length warning
+ok 7 - alert boundary: toolbar current rich-text draft is preserved without becoming a length warning
+  ---
+  duration_ms: 4.471159
+  type: 'test'
+  ...
+# Subtest: alert boundary: toolbar mixed message wrapper retains genuine length warning
+ok 8 - alert boundary: toolbar mixed message wrapper retains genuine length warning
+  ---
+  duration_ms: 3.989202
+  type: 'test'
+  ...
+# Subtest: alert boundary: toolbar genuine warning inside composer remains a length warning
+ok 9 - alert boundary: toolbar genuine warning inside composer remains a length warning
+  ---
+  duration_ms: 3.58977
+  type: 'test'
+  ...
+# Subtest: alert boundary: toolbar independent warning survives a private-only wrapper
+ok 10 - alert boundary: toolbar independent warning survives a private-only wrapper
+  ---
+  duration_ms: 3.758676
+  type: 'test'
+  ...
+# Subtest: alert boundary: hidden subtree is pruned before text access
+ok 11 - alert boundary: hidden subtree is pruned before text access
+  ---
+  duration_ms: 14.446984
+  type: 'test'
+  ...
+# Subtest: alert boundary: aria-hidden subtree is pruned before text access
+ok 12 - alert boundary: aria-hidden subtree is pruned before text access
+  ---
+  duration_ms: 10.251562
+  type: 'test'
+  ...
+# Subtest: alert boundary: inert subtree is pruned before text access
+ok 13 - alert boundary: inert subtree is pruned before text access
+  ---
+  duration_ms: 11.79735
+  type: 'test'
+  ...
+# Subtest: alert boundary: display none subtree is pruned before text access
+ok 14 - alert boundary: display none subtree is pruned before text access
+  ---
+  duration_ms: 33.720884
+  type: 'test'
+  ...
+# Subtest: alert boundary: content visibility hidden subtree is pruned before text access
+ok 15 - alert boundary: content visibility hidden subtree is pruned before text access
+  ---
+  duration_ms: 9.399987
+  type: 'test'
+  ...
+# Subtest: alert boundary: visibility-hidden own text is ignored but visible child warning survives
+ok 16 - alert boundary: visibility-hidden own text is ignored but visible child warning survives
+  ---
+  duration_ms: 3.094705
+  type: 'test'
+  ...
+# Subtest: alert boundary: display-contents wrapper retains rendered warning text
+ok 17 - alert boundary: display-contents wrapper retains rendered warning text
+  ---
+  duration_ms: 2.063309
+  type: 'test'
+  ...
+# Subtest: alert boundary: text limit blocks without inventing a conversation-length diagnosis
+ok 18 - alert boundary: text limit blocks without inventing a conversation-length diagnosis
+  ---
+  duration_ms: 1.720964
+  type: 'test'
+  ...
+# Subtest: alert boundary: node limit blocks without inventing a conversation-length diagnosis
+ok 19 - alert boundary: node limit blocks without inventing a conversation-length diagnosis
+  ---
+  duration_ms: 1.828156
+  type: 'test'
+  ...
+# Subtest: alert boundary: unknown node blocks without inventing a conversation-length diagnosis
+ok 20 - alert boundary: unknown node blocks without inventing a conversation-length diagnosis
+  ---
+  duration_ms: 1.343615
+  type: 'test'
+  ...
+# Subtest: alert boundary: unreadable text blocks without inventing a conversation-length diagnosis
+ok 21 - alert boundary: unreadable text blocks without inventing a conversation-length diagnosis
+  ---
+  duration_ms: 1.534993
+  type: 'test'
+  ...
+# Subtest: alert boundary: shadow content blocks without inventing a conversation-length diagnosis
+ok 22 - alert boundary: shadow content blocks without inventing a conversation-length diagnosis
+  ---
+  duration_ms: 1.481132
+  type: 'test'
+  ...
+# Subtest: alert boundary: too many alerts block without sending
+ok 23 - alert boundary: too many alerts block without sending
+  ---
+  duration_ms: 2.717756
+  type: 'test'
+  ...
+# Subtest: alert boundary: genuine length pause remains after warning disappears and needs explicit rearm
+ok 24 - alert boundary: genuine length pause remains after warning disappears and needs explicit rearm
+  ---
+  duration_ms: 9.165214
+  type: 'test'
+  ...
+# Subtest: alert boundary: clearing irrelevant wrapper does not undo explicit Stop
+ok 25 - alert boundary: clearing irrelevant wrapper does not undo explicit Stop
+  ---
+  duration_ms: 4.223305
+  type: 'test'
+  ...
+# Subtest: alert boundary: recognized section turn {"data-turn-id":"assistant-turn-001"} is pruned before text access
+ok 26 - alert boundary: recognized section turn {"data-turn-id":"assistant-turn-001"} is pruned before text access
+  ---
+  duration_ms: 20.473287
+  type: 'test'
+  ...
+# Subtest: alert boundary: recognized section turn {"data-turn":"assistant"} is pruned before text access
+ok 27 - alert boundary: recognized section turn {"data-turn":"assistant"} is pruned before text access
+  ---
+  duration_ms: 13.64795
+  type: 'test'
+  ...
+# Subtest: alert boundary: recognized section turn {"data-turn":"user","data-turn-id":"user-turn-001"} is pruned before text access
+ok 28 - alert boundary: recognized section turn {"data-turn":"user","data-turn-id":"user-turn-001"} is pruned before text access
+  ---
+  duration_ms: 11.953766
+  type: 'test'
+  ...
+# Subtest: alert boundary: many message-owned alerts do not consume the interface alert limit
+ok 29 - alert boundary: many message-owned alerts do not consume the interface alert limit
+  ---
+  duration_ms: 20.41513
+  type: 'test'
+  ...
+# Subtest: alert boundary: many hidden alerts do not consume the interface alert limit
+ok 30 - alert boundary: many hidden alerts do not consume the interface alert limit
+  ---
+  duration_ms: 18.737931
+  type: 'test'
+  ...
+1..30
+# tests 30
+# suites 0
+# pass 30
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 464.316882

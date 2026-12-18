@@ -1,0 +1,251 @@
+[
+  {
+    "name": "mixed warning and article",
+    "expected": "length",
+    "reason": "length",
+    "ok": false,
+    "error": "Conversation full. Save your checkpoint.",
+    "reads": {
+      "aggregate": 0,
+      "private": 0,
+      "public": 1
+    },
+    "pass": true
+  },
+  {
+    "name": "mixed warning and composer",
+    "expected": "limit",
+    "reason": "limit",
+    "ok": false,
+    "error": "Usage limit. Wait for access.",
+    "reads": {
+      "aggregate": 0,
+      "private": 0,
+      "public": 1
+    },
+    "pass": true
+  },
+  {
+    "name": "warning inside composer outside editor",
+    "expected": "length",
+    "reason": "length",
+    "ok": false,
+    "error": "Conversation full. Save your checkpoint.",
+    "reads": {
+      "aggregate": 0,
+      "private": 0,
+      "public": 1
+    },
+    "pass": true
+  },
+  {
+    "name": "message subtree only",
+    "expected": null,
+    "reason": null,
+    "ok": true,
+    "reads": {
+      "aggregate": 0,
+      "private": 0,
+      "public": 0
+    },
+    "pass": true
+  },
+  {
+    "name": "section turn subtree only",
+    "expected": null,
+    "reason": null,
+    "ok": true,
+    "reads": {
+      "aggregate": 0,
+      "private": 0,
+      "public": 0
+    },
+    "pass": true
+  },
+  {
+    "name": "many message-owned alerts stay excluded",
+    "expected": null,
+    "reason": null,
+    "ok": true,
+    "reads": {
+      "aggregate": 0,
+      "private": 0,
+      "public": 0
+    },
+    "pass": true
+  },
+  {
+    "name": "hidden subtree only",
+    "expected": null,
+    "reason": null,
+    "ok": true,
+    "reads": {
+      "aggregate": 0,
+      "private": 0,
+      "public": 0
+    },
+    "pass": true
+  },
+  {
+    "name": "editable subtree only",
+    "expected": null,
+    "reason": null,
+    "ok": true,
+    "reads": {
+      "aggregate": 0,
+      "private": 0,
+      "public": 0
+    },
+    "pass": true
+  },
+  {
+    "name": "split visible warning",
+    "expected": "length",
+    "reason": "length",
+    "ok": false,
+    "error": "Conversation full. Save your checkpoint.",
+    "reads": {
+      "aggregate": 0,
+      "private": 0,
+      "public": 2
+    },
+    "pass": true
+  },
+  {
+    "name": "hidden subtree plus visible error",
+    "expected": "error",
+    "reason": "error",
+    "ok": false,
+    "error": "Check the warning in ChatGPT before arming.",
+    "reads": {
+      "aggregate": 0,
+      "private": 0,
+      "public": 1
+    },
+    "pass": true
+  },
+  {
+    "name": "midword split warning",
+    "expected": "length",
+    "reason": "length",
+    "ok": false,
+    "error": "Conversation full. Save your checkpoint.",
+    "reads": {
+      "aggregate": 0,
+      "private": 0,
+      "public": 2
+    },
+    "pass": true
+  },
+  {
+    "name": "display contents alert root",
+    "expected": "length",
+    "reason": "length",
+    "ok": false,
+    "error": "Conversation full. Save your checkpoint.",
+    "reads": {
+      "aggregate": 0,
+      "private": 0,
+      "public": 1
+    },
+    "pass": true
+  },
+  {
+    "name": "display contents wrapper",
+    "expected": "length",
+    "reason": "length",
+    "ok": false,
+    "error": "Conversation full. Save your checkpoint.",
+    "reads": {
+      "aggregate": 0,
+      "private": 0,
+      "public": 1
+    },
+    "pass": true
+  },
+  {
+    "name": "script only",
+    "expected": null,
+    "reason": null,
+    "ok": true,
+    "reads": {
+      "aggregate": 0,
+      "private": 0,
+      "public": 0
+    },
+    "pass": true
+  },
+  {
+    "name": "style only",
+    "expected": null,
+    "reason": null,
+    "ok": true,
+    "reads": {
+      "aggregate": 0,
+      "private": 0,
+      "public": 0
+    },
+    "pass": true
+  },
+  {
+    "name": "template only",
+    "expected": null,
+    "reason": null,
+    "ok": true,
+    "reads": {
+      "aggregate": 0,
+      "private": 0,
+      "public": 0
+    },
+    "pass": true
+  },
+  {
+    "name": "inert subtree only",
+    "expected": null,
+    "reason": null,
+    "ok": true,
+    "reads": {
+      "aggregate": 0,
+      "private": 0,
+      "public": 0
+    },
+    "pass": true
+  },
+  {
+    "name": "CSS hidden subtree only",
+    "expected": null,
+    "reason": null,
+    "ok": true,
+    "reads": {
+      "aggregate": 0,
+      "private": 0,
+      "public": 0
+    },
+    "pass": true
+  },
+  {
+    "name": "comment node only",
+    "expected": null,
+    "reason": null,
+    "ok": true,
+    "reads": {
+      "aggregate": 0,
+      "private": 0,
+      "public": 0
+    },
+    "pass": true
+  },
+  {
+    "name": "many empty visible nodes fail closed",
+    "expected": "inspection-error",
+    "reason": "inspection-error",
+    "ok": false,
+    "error": "Chat controls unavailable. Check the main conversation.",
+    "reads": {
+      "aggregate": 0,
+      "private": 0,
+      "public": 0
+    },
+    "pass": true
+  }
+]

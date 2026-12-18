@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>NEX Continuity Bridge</title><link rel="stylesheet" href="popup.css"></head>
 <body><main>
-<header><div class="mark">N</div><div><h1>NEX Continuity Bridge</h1><p class="sub">v0.5.0 &nbsp; / &nbsp; Phase 0 &nbsp; / &nbsp; Gate 0 pending</p></div><span class="clock">120 s</span></header>
+<header><div class="mark">N</div><div><h1>NEX Continuity Bridge</h1><p class="sub">v0.6.16 &nbsp; / &nbsp; Phase 0 &nbsp; / &nbsp; Gate 0 pending</p></div><span class="clock">120 s</span></header>
 <section class="status-box">
 <div id="mode">CONNECTING</div><p id="status">Checking this tab…</p>
 <progress id="progress" max="120" value="0" aria-label="Time to next check"></progress>
@@ -12,14 +12,18 @@
 <label>Direction<select id="intent"><option value="🔍">Review</option><option value="▶">Continue</option></select></label>
 <label>Result<select id="delta"><option value="?">? Open</option><option value="✓">✓ Pass</option><option value="✗">✗ Fail</option></select></label>
 </div>
+<label class="toggle"><input type="checkbox" id="autoSend"> Automatically send the next continuation</label>
 <label class="toggle"><input type="checkbox" id="autoFill" checked> Prepare a draft after a fresh reply</label>
-<div class="buttons"><button id="arm" class="primary" disabled>Arm this chat</button><button id="stop" disabled>Stop monitor</button></div>
+<p id="modeHelp" class="small">Checks every 120 seconds and waits for a finished reply.</p>
+<div class="buttons"><button id="arm" class="primary" disabled>Arm this chat</button><button id="stop">Stop monitor</button></div>
+<button id="returnToChat" class="primary" hidden>Close popup · keep running</button>
+<p id="popupNote" class="small" hidden>Close this popup and return to the chat. A due continuation resumes when the chat is ready.</p>
 <div class="buttons"><button id="pick">Pick input</button><button id="inspect">Check input</button></div>
 <button id="resolve" class="secondary" hidden>Review uncertain draft</button>
 <p id="feedback" role="status"></p>
-<div class="row"><h2>Phase 0 prompt</h2><button id="copy" class="copy">Copy JSON</button></div>
+<div class="row"><h2 id="promptTitle">Phase 0 prompt</h2><button id="copy" class="copy">Copy JSON</button></div>
 <textarea id="prompt" rows="3" readonly aria-label="Prompt preview" spellcheck="false"></textarea>
 <button id="newChat" class="secondary" hidden>Copy G-0 and open a new chat</button>
-<p class="note">Keep this chat visible. Check the work before you press Send. Stop if progress stalls or a hold applies.</p>
+<p id="modeNote" class="note">Keep this chat visible and focused. Automatic mode sends the continuation shown above after a finished reply. It waits while a reply is running.</p>
 <details><summary>Local activity</summary><ol id="log"></ol></details>
 </main><script src="core.js"></script><script src="popup.js"></script></body></html>

@@ -1,0 +1,202 @@
+TAP version 13
+# Subtest: v0.6.14: the final streaming burst reaches bottom without another DOM event false
+ok 1 - v0.6.14: the final streaming burst reaches bottom without another DOM event false
+  ---
+  duration_ms: 99.852137
+  type: 'test'
+  ...
+# Subtest: v0.6.14: the final streaming burst reaches bottom without another DOM event true
+ok 2 - v0.6.14: the final streaming burst reaches bottom without another DOM event true
+  ---
+  duration_ms: 15.515552
+  type: 'test'
+  ...
+# Subtest: v0.6.14: resize-only reply growth reaches bottom false
+ok 3 - v0.6.14: resize-only reply growth reaches bottom false
+  ---
+  duration_ms: 13.698302
+  type: 'test'
+  ...
+# Subtest: v0.6.14: resize-only reply growth reaches bottom true
+ok 4 - v0.6.14: resize-only reply growth reaches bottom true
+  ---
+  duration_ms: 12.111112
+  type: 'test'
+  ...
+# Subtest: v0.6.14: following resumes when the user-scroll quiet period expires
+ok 5 - v0.6.14: following resumes when the user-scroll quiet period expires
+  ---
+  duration_ms: 12.789263
+  type: 'test'
+  ...
+# Subtest: v0.6.14: a queued streaming scroll rechecks Stop
+ok 6 - v0.6.14: a queued streaming scroll rechecks Stop
+  ---
+  duration_ms: 12.606745
+  type: 'test'
+  ...
+# Subtest: v0.6.14: a queued streaming scroll rechecks draft
+ok 7 - v0.6.14: a queued streaming scroll rechecks draft
+  ---
+  duration_ms: 13.967468
+  type: 'test'
+  ...
+# Subtest: v0.6.14: a queued streaming scroll rechecks whitespace draft
+ok 8 - v0.6.14: a queued streaming scroll rechecks whitespace draft
+  ---
+  duration_ms: 17.656102
+  type: 'test'
+  ...
+# Subtest: v0.6.14: a queued streaming scroll rechecks attachment
+ok 9 - v0.6.14: a queued streaming scroll rechecks attachment
+  ---
+  duration_ms: 46.608083
+  type: 'test'
+  ...
+# Subtest: v0.6.14: a queued streaming scroll rechecks composition
+ok 10 - v0.6.14: a queued streaming scroll rechecks composition
+  ---
+  duration_ms: 13.579464
+  type: 'test'
+  ...
+# Subtest: v0.6.14: a queued streaming scroll rechecks unfocused
+ok 11 - v0.6.14: a queued streaming scroll rechecks unfocused
+  ---
+  duration_ms: 15.274408
+  type: 'test'
+  ...
+# Subtest: v0.6.14: a queued streaming scroll rechecks hidden
+ok 12 - v0.6.14: a queued streaming scroll rechecks hidden
+  ---
+  duration_ms: 13.557792
+  type: 'test'
+  ...
+# Subtest: v0.6.14: a queued streaming scroll rechecks dialog
+ok 13 - v0.6.14: a queued streaming scroll rechecks dialog
+  ---
+  duration_ms: 13.90258
+  type: 'test'
+  ...
+# Subtest: v0.6.14: a queued streaming scroll rechecks route change
+ok 14 - v0.6.14: a queued streaming scroll rechecks route change
+  ---
+  duration_ms: 13.86135
+  type: 'test'
+  ...
+# Subtest: v0.6.14: missing tab URL during loading retains the running conversation
+ok 15 - v0.6.14: missing tab URL during loading retains the running conversation
+  ---
+  duration_ms: 41.583951
+  type: 'test'
+  ...
+# Subtest: v0.6.14: empty tab URL during loading retains the running conversation
+ok 16 - v0.6.14: empty tab URL during loading retains the running conversation
+  ---
+  duration_ms: 41.67186
+  type: 'test'
+  ...
+# Subtest: v0.6.14: a new document after an unknown loading URL cannot inherit the existing monitor
+ok 17 - v0.6.14: a new document after an unknown loading URL cannot inherit the existing monitor
+  ---
+  duration_ms: 12.650694
+  type: 'test'
+  ...
+# Subtest: v0.6.14: Stop during an unknown loading URL remains stopped after metadata recovers
+ok 18 - v0.6.14: Stop during an unknown loading URL remains stopped after metadata recovers
+  ---
+  duration_ms: 14.048788
+  type: 'test'
+  ...
+# Subtest: v0.6.14: trailing scroll exposes two late completions without another two-minute wait false
+ok 19 - v0.6.14: trailing scroll exposes two late completions without another two-minute wait false
+  ---
+  duration_ms: 61.923138
+  type: 'test'
+  ...
+# Subtest: v0.6.14: trailing scroll exposes two late completions without another two-minute wait true
+ok 20 - v0.6.14: trailing scroll exposes two late completions without another two-minute wait true
+  ---
+  duration_ms: 46.197989
+  type: 'test'
+  ...
+# Subtest: v0.6.14: an inner pane already at bottom does not prevent the outer conversation from following
+ok 21 - v0.6.14: an inner pane already at bottom does not prevent the outer conversation from following
+  ---
+  duration_ms: 14.497879
+  type: 'test'
+  ...
+# Subtest: v0.6.14: follows the document scrolling element BODY
+ok 22 - v0.6.14: follows the document scrolling element BODY
+  ---
+  duration_ms: 18.812922
+  type: 'test'
+  ...
+# Subtest: v0.6.14: follows the document scrolling element HTML
+ok 23 - v0.6.14: follows the document scrolling element HTML
+  ---
+  duration_ms: 21.448613
+  type: 'test'
+  ...
+# Subtest: v0.6.14: removing the prior toolbar group during streaming retains only presentation following
+ok 24 - v0.6.14: removing the prior toolbar group during streaming retains only presentation following
+  ---
+  duration_ms: 17.52901
+  type: 'test'
+  ...
+# Subtest: v0.6.14: sample-only loading with no committed tab URL waits for the original document proof
+ok 25 - v0.6.14: sample-only loading with no committed tab URL waits for the original document proof
+  ---
+  duration_ms: 23.91859
+  type: 'test'
+  ...
+# Subtest: v0.6.14: a loading URL gap after identity was requested cannot turn its late reply into a route change
+ok 26 - v0.6.14: a loading URL gap after identity was requested cannot turn its late reply into a route change
+  ---
+  duration_ms: 13.107624
+  type: 'test'
+  ...
+# Subtest: v0.6.14: loading URL recovery cannot adopt a different conversation
+ok 27 - v0.6.14: loading URL recovery cannot adopt a different conversation
+  ---
+  duration_ms: 5.787351
+  type: 'test'
+  ...
+# Subtest: v0.6.14: loading URL recovery cannot adopt a known non-conversation route
+ok 28 - v0.6.14: loading URL recovery cannot adopt a known non-conversation route
+  ---
+  duration_ms: 4.95089
+  type: 'test'
+  ...
+# Subtest: v0.6.14: loading URL recovery cannot adopt a different origin
+ok 29 - v0.6.14: loading URL recovery cannot adopt a different origin
+  ---
+  duration_ms: 4.081581
+  type: 'test'
+  ...
+# Subtest: v0.6.14: loading URL recovery cannot adopt a different pending conversation
+ok 30 - v0.6.14: loading URL recovery cannot adopt a different pending conversation
+  ---
+  duration_ms: 5.313307
+  type: 'test'
+  ...
+# Subtest: v0.6.14: a loading URL gap preserves a reserved send token as uncertain
+ok 31 - v0.6.14: a loading URL gap preserves a reserved send token as uncertain
+  ---
+  duration_ms: 5.00355
+  type: 'test'
+  ...
+# Subtest: v0.6.14: a loading URL gap preserves a used send token as uncertain
+ok 32 - v0.6.14: a loading URL gap preserves a used send token as uncertain
+  ---
+  duration_ms: 6.394346
+  type: 'test'
+  ...
+1..32
+# tests 32
+# suites 0
+# pass 32
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 784.376573

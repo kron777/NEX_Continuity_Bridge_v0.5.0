@@ -1,0 +1,47 @@
+{
+  "task": "NEX extension alert boundary independent review",
+  "baseline": "1d37ab64cd6d3a229701c862dc57672e47a63e84",
+  "candidate_content_sha256": "6c3a222b4ef16abd101c3984837a963bf18bb72204ccc09a9e1e9effd920b6e6",
+  "source_scope": "interfaceWarnings and its three call sites in content.js; baseline pause policy retained",
+  "independent_actual_script_cases": {
+    "passed": 20,
+    "total": 20,
+    "aggregate_text_reads": 0,
+    "private_text_reads": 0
+  },
+  "review_findings": [
+    {
+      "finding": "Recognized section[data-turn-id]/section[data-turn] transcript containers were not initially excluded",
+      "result": "Fixed; guard getter never read and message-only alert wrapper remains eligible"
+    },
+    {
+      "finding": "32-alert cap initially counted message-owned alert roots before exclusion",
+      "result": "Fixed; 40 message-owned alerts leave no UI alert and allow arming"
+    }
+  ],
+  "verified_guards": [
+    "Genuine warnings beside message/editable descendants retained",
+    "Genuine warning inside composer outside editor retained",
+    "Hidden/inert/script/style/template and comment content excluded before text reads",
+    "display:contents alert root and wrapper keep rendered warning text",
+    "Inline and midword text splits preserve warning classification",
+    "Node-cap exhaustion blocks with inspection-error",
+    "No aggregate alert textContent reads",
+    "No private text-node value access"
+  ],
+  "unchanged_files": {
+    "background.js": true,
+    "core.js": true,
+    "manifest.json": true,
+    "popup.js": true,
+    "popup.html": true
+  },
+  "remaining_must_fix": [],
+  "limits": [
+    "Simulated DOM/time/transport, actual extension scripts",
+    "No installed browser evidence; original screenshot trigger unproven",
+    "Pending genuine/STOP pauses are not cleared automatically",
+    "Existing draft PR and installed-check ownership stay intact",
+    "No NEX scientific credit; Gate 0 remains pending"
+  ]
+}
