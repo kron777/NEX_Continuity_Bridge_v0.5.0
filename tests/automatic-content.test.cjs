@@ -54,7 +54,7 @@ async function browser(mode='native',actionCount=6,edgeShapes=null){
   let editor=Object.assign(new TextArea(),base,{tagName:'TEXTAREA',
     matches:q=>q.startsWith('textarea'),closest(query){return closest(this,query);},
     getBoundingClientRect:()=>({...editorBox}),
-    focus(){document.activeElement=this;},dispatchEvent(e){m.onInput?.(e);return true;},contains:()=>false});
+    focus(){document.activeElement=this;m.onFocus?.();},dispatchEvent(e){m.onInput?.(e);return true;},contains:()=>false});
   const startGeneration=()=>{
     editor.value='';editor.textContent='';m.attachment=false;m.busy=true;m.done=false;
     mutate();
@@ -83,6 +83,7 @@ async function browser(mode='native',actionCount=6,edgeShapes=null){
   for(const child of [editor,send,composerStop,attachment])child.parentElement=form;
   const turn={...base,getAttribute:k=>k==='data-message-id'?m.reply:k==='data-message-author-role'?m.role:null,
     querySelector:q=>q.includes('copy-turn')&&m.done?base:null};
+  const nativeTurn=turn;
   Object.defineProperty(turn,'textContent',{get(){throw Error('Transcript must not be read');}});
   const modalDialog=element('DIV',{'role':'dialog','aria-modal':'true'});
   const icons=[],pairs=[],toolbarRows=[];
@@ -123,7 +124,7 @@ async function browser(mode='native',actionCount=6,edgeShapes=null){
     createElement:tag=>({...element(tag.toUpperCase()),style:{},remove(){this.isConnected=false;}}),
     querySelectorAll:q=>{
       if(q==='main,[role="main"]'&&scrollFixture)return scrollFixture.panels;
-      if(q==='[role="dialog"],[role="alertdialog"],[aria-modal="true"]')return m.dialog?[modalDialog]:[];
+      if(q.startsWith('[role="dialog"],'))return m.dialog&&matches(modalDialog,q)?[modalDialog]:[];
       if(q==='button,[role="button"]')return [...icons,...enabledSends(),...(m.busy?[composerStop]:[])];
       if(q.startsWith('button[data-testid="good-response'))return pairs;
       if(q.startsWith('main '))return m.mode==='native'?[turn]:[];
@@ -144,7 +145,11 @@ async function browser(mode='native',actionCount=6,edgeShapes=null){
   let batching=false;
   const mutate=()=>{if(!batching)for(const ob of [...observers])if(ob.active)ob.fn();};
   const batch=fn=>{batching=true;try{fn();}finally{batching=false;mutate();}};
-  class Observer{constructor(fn){this.fn=fn;}observe(){this.active=true;observers.add(this);}disconnect(){this.active=false;observers.delete(this);}}
+  class Observer{constructor(fn){this.fn=fn;}observe(_target,options){this.options=options;this.active=true;observers.add(this);}disconnect(){this.active=false;observers.delete(this);}}
+  const mutateAttribute=name=>{
+    for(const observer of [...observers])if(observer.active&&observer.options?.attributes&&
+      (!observer.options.attributeFilter||observer.options.attributeFilter.includes(name)))observer.fn([{type:'attributes',attributeName:name}]);
+  };
   class SizeObserver{
     constructor(fn){this.fn=fn;this.targets=new Set();sizeObservers.add(this);}
     observe(node){this.targets.add(node);}
@@ -255,14 +260,20 @@ async function browser(mode='native',actionCount=6,edgeShapes=null){
     const turn=element('ARTICLE',{'data-turn-id':'scroll-turn-000'});turn.parentElement=contentRoot;
     Object.defineProperty(turn,'textContent',{get(){throw Error('Scrolling must not read the transcript');}});
     scrollFixture={calls,sidebarCalls,main,scroller,sidebar,contentRoot,panels:[main],turns:turnMarkers?[turn]:[]};
+    if(mode==='native')nativeTurn.parentElement=contentRoot;
     main.querySelectorAll=query=>query.startsWith('article[data-turn-id]')?scrollFixture.turns:
+      query==='[data-message-author-role]'&&mode==='native'?[nativeTurn]:
       query==='main,[role="main"]'?[]:document.querySelectorAll(query);
     return scrollFixture;
   };
   const visibility=visible=>{
     m.hidden=!visible;m.focus=visible;events.visibilitychange?.({type:'visibilitychange'});mutate();
   };
-  const dialog=(open,warning='')=>{m.dialog=open;modalDialog.attrs.role=warning?'alertdialog':'dialog';modalDialog.textContent=warning;mutate();};
+  const dialog=(open,warning='',native=false,notify=true)=>{
+    m.dialog=open;modalDialog.tagName=native?'DIALOG':'DIV';
+    modalDialog.attrs=native?(open?{open:''}:{}):{role:warning?'alertdialog':'dialog','aria-modal':'true'};
+    modalDialog.textContent=warning;if(notify)mutate();
+  };
   const focus=focused=>{
     m.focus=focused;
     windowEvents[focused?'focus':'blur']?.({type:focused?'focus':'blur'});
@@ -298,7 +309,7 @@ async function browser(mode='native',actionCount=6,edgeShapes=null){
     else startGeneration();
     await settle();
   };
-  return {m,get editor(){return editor;},get send(){return send;},location,tab,events,at,advance,arm,finish,settle,mutate,batch,resize,local,document,toolbarRows,composerStop,
+  return {m,get editor(){return editor;},get send(){return send;},location,tab,events,at,advance,arm,finish,settle,mutate,mutateAttribute,batch,resize,local,document,toolbarRows,composerStop,modalDialog,
     setPlayback,audioControl,humanClick,humanSend,startGeneration,appendToolbar,remountComposer,remountToolbar,remountToolbarButton,remountSend,setEditorBox,placeToolbar,enableScrollLayout,visibility,focus,dialog,tabUpdate,replaceDocument,
     pagehide:()=>windowEvents.pagehide?.({type:'pagehide',persisted:false}),contentRequest:contentCall,foreignControl:element('BUTTON',{'aria-label':'Search chats'}),
     get:()=>bgCall({type:'get'}),stop:()=>bgCall({type:'stop'}),expire:async()=>at(m.now+15000)};
@@ -1779,4 +1790,151 @@ test('v0.6.14: removing the prior toolbar group during streaming retains only pr
   await h.advance(360000);
   const state=await h.get();a.equal(h.m.clicks,1);a.equal(state.sentCount,1);a.equal(state.uncertain,false);
   a.equal(scroll.sidebarCalls.length,0);a.equal(h.local.nex040History.keys.length,1);
+});
+
+function focusNode(h,scroll,tag='div',attrs={}){
+  const node=h.document.createElement(tag);node.parentElement=scroll.contentRoot;
+  for(const [key,value] of Object.entries(attrs))node.setAttribute(key,value);
+  return node;
+}
+async function twoSendsAndFinishedReply(h){
+  a.equal((await h.arm()).ok,true);
+  await h.advance(120000);a.equal(h.m.clicks,1);
+  h.m.now=130000;h.finish();await h.advance(240000);a.equal(h.m.clicks,2);
+  h.m.now=250000;h.finish();
+}
+
+test('v0.6.15: dialog and tab return to a passive conversation surface resume third and fourth sends',async()=>{
+  const h=await browser('toolbar'),scroll=h.enableScrollLayout();
+  await twoSendsAndFinishedReply(h);
+  h.dialog(true);await h.advance(360000);a.equal(h.m.clicks,2);
+  h.visibility(false);h.dialog(false);h.document.activeElement=scroll.main;
+  scroll.main.setAttribute('tabindex','-1');
+  await h.advance(370000);a.equal(h.m.clicks,2);
+  h.visibility(true);await h.advance(385000);a.equal(h.m.clicks,3);
+  h.m.now=400000;h.finish();await h.advance(520000);a.equal(h.m.clicks,4);
+  a.equal((await h.get()).uncertain,false);a.equal(h.local.nex040History.keys.length,4);
+});
+
+for(const mode of ['toolbar','native'])for(const native of [false,true])test('v0.6.15: '+mode+' witnessed document opener recovers after '+(native?'native':'ARIA')+' dialog closes',async()=>{
+  const h=await browser(mode),scroll=h.enableScrollLayout();
+  const opener=focusNode(h,scroll,'button',{'aria-label':'a private filename that must not leave the page'});
+  await twoSendsAndFinishedReply(h);await h.humanClick(opener);
+  h.dialog(true,'',native);await h.advance(360000);a.equal(h.m.clicks,2,'an open preview cannot send');
+  h.m.now=370000;h.dialog(false,'',native);h.document.activeElement=opener;
+  h.events.focusin?.({type:'focusin',isTrusted:true,target:opener});
+  await h.advance(385000);a.equal(h.m.clicks,3,'returned opener focus is not an unfinished edit');
+  h.m.now=400000;h.finish();await h.advance(520000);a.equal(h.m.clicks,4);
+  a.equal((await h.get()).uncertain,false);
+});
+
+test('v0.6.15: witnessed document opener survives a hidden tab without sending there',async()=>{
+  const h=await browser('toolbar'),scroll=h.enableScrollLayout(),opener=focusNode(h,scroll,'button');
+  await twoSendsAndFinishedReply(h);await h.humanClick(opener);h.visibility(false);
+  await h.advance(370000);a.equal(h.m.clicks,2);
+  h.visibility(true);await h.advance(385000);a.equal(h.m.clicks,3);
+});
+
+for(const href of ['/library?file_id=libfile_fixture','/space/page_aabbcc','/api/library/files/libfile_fixture/download'])
+test('v0.6.15: a known saved document link does not indefinitely hold an overdue continuation '+href.split('?')[0],async()=>{
+  const h=await browser('toolbar'),scroll=h.enableScrollLayout(),link=focusNode(h,scroll,'a',{href});
+  await twoSendsAndFinishedReply(h);h.document.activeElement=link;
+  await h.advance(375000);a.equal(h.m.clicks,3);a.equal((await h.get()).sentCount,3);
+});
+
+for(const [name,configure] of [
+  ['unwitnessed button',(h,s)=>focusNode(h,s,'button')],
+  ['unknown link',(h,s)=>focusNode(h,s,'a',{href:'https://example.test/unrelated'})],
+  ['nested editable',(h,s)=>{const parent=focusNode(h,s,'div',{contenteditable:'true'}),node=focusNode(h,s);node.parentElement=parent;return node;}],
+  ['menu',(h,s)=>{const parent=focusNode(h,s,'div',{role:'menu'}),node=focusNode(h,s);node.parentElement=parent;return node;}],
+  ['native popover',(h,s)=>{const parent=focusNode(h,s,'div',{popover:'auto'}),node=focusNode(h,s);node.parentElement=parent;return node;}],
+  ['expanded control',(h,s)=>focusNode(h,s,'div',{'aria-expanded':'true'})],
+  ['unknown widget role',(h,s)=>focusNode(h,s,'div',{role:'unknown-widget'})],
+  ['application ancestor',(h,s)=>{const parent=focusNode(h,s,'div',{role:'application'}),node=focusNode(h,s);node.parentElement=parent;return node;}],
+  ['shadow widget',(h,s)=>Object.assign(focusNode(h,s),{shadowRoot:{activeElement:{tagName:'INPUT'}}})],
+  ['foreign form',(h,s)=>{const parent=focusNode(h,s,'form'),node=focusNode(h,s);node.parentElement=parent;return node;}],
+  ['sidebar',(h,s)=>{const node=focusNode(h,s);node.parentElement=s.sidebar;return node;}],
+  ['disconnected input',(h,s)=>Object.assign(focusNode(h,s,'input'),{isConnected:false})]
+])test('v0.6.15: passive focus recovery protects '+name,async()=>{
+  const h=await browser('toolbar'),scroll=h.enableScrollLayout();await twoSendsAndFinishedReply(h);
+  h.document.activeElement=configure(h,scroll);await h.advance(500000);
+  const state=await h.get();a.equal(h.m.clicks,2);a.equal(state.t.kind,'control-focus');
+  a.equal(state.uncertain,false);a.equal(h.local.nex040History.keys.length,2);
+});
+
+test('v0.6.15: focusout wakes an overdue continuation after activeElement settles to body',async()=>{
+  const h=await browser('toolbar');await twoSendsAndFinishedReply(h);
+  h.document.activeElement=h.foreignControl;await h.advance(360000);a.equal(h.m.clicks,2);
+  h.m.now=370000;h.events.focusout?.({type:'focusout',isTrusted:true,target:h.foreignControl});
+  h.document.activeElement=h.document.body;
+  await h.advance(385000);a.equal(h.m.clicks,3,'focusout-only must not wait another two minutes');
+});
+
+for(const changed of ['Stop','another interaction','opener replacement','editor replacement','route change','expanded opener'])
+test('v0.6.15: a witnessed opener cannot transfer recovery after '+changed,async()=>{
+  const h=await browser('toolbar'),scroll=h.enableScrollLayout(),opener=focusNode(h,scroll,'button');
+  await twoSendsAndFinishedReply(h);await h.humanClick(opener);h.dialog(true);await h.advance(360000);
+  h.m.now=370000;h.dialog(false);h.document.activeElement=opener;
+  if(changed==='Stop')await h.stop();
+  if(changed==='another interaction'){
+    await h.humanClick(h.foreignControl);h.document.activeElement=opener;
+  }
+  if(changed==='opener replacement'){
+    opener.isConnected=false;h.document.activeElement=focusNode(h,scroll,'button');
+  }
+  if(changed==='editor replacement')h.remountComposer();
+  if(changed==='route change')h.tabUpdate({url:'https://chatgpt.com/c/another-conversation'});
+  if(changed==='expanded opener')opener.setAttribute('aria-expanded','true');
+  h.events.focusin?.({type:'focusin',isTrusted:true,target:h.document.activeElement});
+  await h.advance(520000);a.equal(h.m.clicks,2);a.equal(h.local.nex040History.keys.length,2);
+});
+
+test('v0.6.15: returned document focus cannot overwrite a draft inserted by a focus handler',async()=>{
+  const h=await browser('toolbar'),scroll=h.enableScrollLayout(),opener=focusNode(h,scroll,'button');
+  await twoSendsAndFinishedReply(h);await h.humanClick(opener);h.dialog(true);await h.advance(360000);
+  h.m.now=370000;h.m.onFocus=()=>{h.editor.value='My words must survive';};h.dialog(false);
+  h.events.focusin?.({type:'focusin',isTrusted:true,target:opener});await h.advance(385000);
+  a.equal(h.m.clicks,2);a.equal(h.editor.value,'My words must survive');
+});
+
+test('v0.6.15: Stop cancels the deferred focusout observation',async()=>{
+  const h=await browser('toolbar');await twoSendsAndFinishedReply(h);
+  h.document.activeElement=h.foreignControl;await h.advance(360000);
+  h.m.now=370000;h.events.focusout?.({type:'focusout',isTrusted:true,target:h.foreignControl});
+  h.document.activeElement=h.document.body;await h.stop();await h.advance(520000);
+  a.equal(h.m.clicks,2);a.equal((await h.get()).t,null);
+});
+
+test('v0.6.15: focus diagnostics return only bounded control categories',async()=>{
+  const h=await browser('toolbar'),scroll=h.enableScrollLayout();
+  const node=focusNode(h,scroll,'button',{'aria-label':'private filename','role':'secret-role','data-secret':'private value'});
+  h.document.activeElement=node;
+  const result=await h.contentRequest({type:'inspect',path:'/c/automatic-test'});
+  a.deepEqual(JSON.parse(JSON.stringify(result.focusSummary)),{kind:'other',tag:'BUTTON',role:'other',scope:'conversation'});
+  a.ok(!JSON.stringify(result).includes('private'));a.ok(!JSON.stringify(result).includes('secret-role'));
+});
+
+for(const mode of ['toolbar','native'])test('v0.6.15: '+mode+' native preview closing by open-attribute change wakes the due continuation',async()=>{
+  const h=await browser(mode),scroll=h.enableScrollLayout(),opener=focusNode(h,scroll,'button');
+  await twoSendsAndFinishedReply(h);await h.humanClick(opener);
+  h.dialog(true,'',true);await h.advance(360000);a.equal(h.m.clicks,2);
+  h.m.now=370000;h.dialog(false,'',true,false);h.document.activeElement=opener;
+  // No child mutation or focusin event: the existing dialog only lost open.
+  h.mutateAttribute('open');await h.advance(385000);a.equal(h.m.clicks,3);
+});
+
+test('v0.6.15: an expanded recognized reply action remains an active control hold',async()=>{
+  const h=await browser('toolbar');await twoSendsAndFinishedReply(h);
+  const more=h.toolbarRows.at(-1).at(-1);more.setAttribute('aria-expanded','true');h.document.activeElement=more;
+  await h.advance(375000);a.equal(h.m.clicks,2);a.equal((await h.get()).t.kind,'control-focus');
+  h.m.now=380000;more.setAttribute('aria-expanded','false');h.mutateAttribute('aria-expanded');
+  await h.advance(395000);a.equal(h.m.clicks,3);
+});
+
+test('v0.6.15: an actual preview inside an assistant article blocks until closed',async()=>{
+  const h=await browser('toolbar'),scroll=h.enableScrollLayout(),article=focusNode(h,scroll,'article');
+  article.setAttribute('data-message-author-role','assistant');h.modalDialog.parentElement=article;
+  await twoSendsAndFinishedReply(h);h.dialog(true);await h.advance(375000);
+  a.equal(h.m.clicks,2);a.equal((await h.get()).t.kind,'dialog');
+  h.m.now=380000;h.dialog(false);await h.advance(395000);a.equal(h.m.clicks,3);
 });

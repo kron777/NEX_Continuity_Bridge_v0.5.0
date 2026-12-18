@@ -1,7 +1,7 @@
 (() => {
   'use strict';
-  if (globalThis.__nexBridgeV0614) return;
-  globalThis.__nexBridgeV0614 = true;
+  if (globalThis.__nexBridgeV0615) return;
+  globalThis.__nexBridgeV0615 = true;
   const core = globalThis.NexBridgeCore;
   let armed = false;
   let armedPath = null;
@@ -10,6 +10,7 @@
   let timer, arm=null, staged=null, autoMode=false, kickoffMarker=null;
   let nextDue=0,recoveryTimer=null,recoveryAt=0,recoveryRequested=false;
   let initialPending=null,initialCandidate=null,sendBarrier=false,trackingReason=null;
+  let focusReturn=null,focusWake=null;
   const doc=crypto.randomUUID();
   for(const event of ['keydown','paste','beforeinput','drop','pointerdown'])document.addEventListener(event,e=>{
     if(!e.isTrusted)return;
@@ -21,6 +22,7 @@
     if(e.type==='keydown'&&e.key==='Escape'&&picking){picking=null;hintText('Selection cancelled.');return;}
     if(e.type==='pointerdown'&&isGenerationTarget(e.target)&&armed){stopped=true;interrupt('stopped');}
     if(e.type==='keydown'&&e.key==='Escape'&&armed){stopped=true;interrupt('stopped');}
+    rememberFocusOpener(e);
     beginCycle(e);
     quietUntil=Date.now()+12000;
     requestRecovery();
@@ -29,7 +31,7 @@
   document.addEventListener('compositionend', () => { composing = false; requestRecovery(); }, true);
   document.addEventListener('input', () => requestRecovery(), true);
   const messageScope = 'article,[data-message-author-role],[data-testid^="conversation-turn-"]';
-  const modalScope = '[role="dialog"],[role="alertdialog"],[aria-modal="true"]';
+  const modalScope = '[role="dialog"],[role="alertdialog"],[aria-modal="true"],dialog[open]';
   const composerLandmark = '[data-type="unified-composer"],[data-testid="composer"],[data-testid="composer-container"],[data-testid="composer-form"],[data-testid="composer-background"],[data-testid="composer-root"],#composer,#composer-container,#thread-bottom';
   const composerScope = `form,${composerLandmark},[data-testid="chat-input"],[data-testid="composer-input"]`;
   const editable = 'textarea,[contenteditable="true" i],[contenteditable=""],[contenteditable="plaintext-only" i]';
@@ -47,6 +49,9 @@
   const visibleAll = (root, selectors) => [...root.querySelectorAll(selectors)].filter(visible);
   const controls = (root, selectors) => visibleAll(root, selectors).filter(outsideMessage);
   const one = selectors => controls(document, selectors)[0] || null;
+  // An actual overlay remains a UI barrier even when a document component
+  // renders it inside an assistant article rather than in a body portal.
+  const activeDialog=()=>visibleAll(document,modalScope)[0]||null;
   const composerRegion=editor=>editor?.closest('form')||editor?.closest(composerLandmark)||editor?.closest(composerScope)||null;
   function generationControls(){
     const found=controls(document,generationSelector);
@@ -91,7 +96,7 @@
     const el=e.composedPath().find(x=>x?.matches?.(editable));
     const list=visibleAll(document,editable).filter(candidate);
     if(expected.path!==route()||Date.now()>expected.until||document.visibilityState!=='visible'||armed||
-       list.length!==1||list[0]!==el||!selectable(el)||one(modalScope)){
+       list.length!==1||list[0]!==el||!selectable(el)||activeDialog()){
       hintText('No selection. Close extra panels and pick the main typing area.');return;
     }
     picked={el,path:expected.path};
@@ -135,16 +140,86 @@
     const region=composerRegion(editor);
     return region?controls(region,sendSelector).filter(el=>!el.disabled&&el.getAttribute('aria-disabled')!=='true'):[];
   }
+  const focusWidgets='input,textarea,select,summary,iframe,object,embed,audio[controls],video[controls],[contenteditable],[role="textbox"],[role="searchbox"],[role="combobox"],[role="listbox"],[role="option"],[role="checkbox"],[role="radio"],[role="radiogroup"],[role="switch"],[role="slider"],[role="spinbutton"],[role="tab"],[role="tablist"],[role="tree"],[role="treeitem"],[role="treegrid"],[role="grid"],[role="gridcell"]';
+  const focusExcluded='header,aside,nav,[role="navigation"],[role="complementary"],[role="search"],[data-testid*="sidebar"],[data-testid*="canvas"],dialog,[role="dialog"],[role="alertdialog"],[aria-modal="true"],[popover],[role="menu"],[role="menubar"],[role="menuitem"],[role="menuitemcheckbox"],[role="menuitemradio"],[aria-expanded="true"]';
+  function focusMain(editor){
+    const mains=visibleAll(document,'main,[role="main"]').filter(el=>!el.parentElement?.closest('main,[role="main"]'));
+    return mains.length===1&&editor?.isConnected&&mains[0].contains(editor)?mains[0]:null;
+  }
+  function passiveFocusScope(node,editor,main=focusMain(editor)){
+    if(!main||!node?.isConnected||!main.contains(node))return false;
+    // Unknown/custom application roles may hide keyboard editing semantics.
+    // A passive surface must be positively noninteractive along its ancestry.
+    for(let el=node;el&&el!==main.parentElement;el=el.parentElement){
+      const role=el.getAttribute?.('role');
+      if(role&&!['main','region','group','article','document','paragraph','none','presentation','log','feed','list','listitem','heading','status','note','figure','img','caption'].includes(role)&&
+         !(el===node&&['button','link'].includes(role)))return false;
+    }
+    return visible(node)&&
+      !node.shadowRoot&&!node.isContentEditable&&!node.closest(focusWidgets+','+focusExcluded)&&
+      (!node.closest('form')||node.closest('form')===composerRegion(editor));
+  }
+  function documentLink(node){
+    if(node?.tagName!=='A')return false;
+    try{
+      const target=new URL(node.getAttribute('href'),location.href);
+      if(target.origin!==new URL(location.href).origin)return false;
+      return (target.pathname==='/library'&&!!target.searchParams.get('file_id'))||
+        /^\/space\/page_[a-z0-9]+\/?$/i.test(target.pathname)||
+        /^\/api\/library\/files\/[a-z0-9_-]+\/download\/?$/i.test(target.pathname);
+    }catch{return false;}
+  }
+  function validFocusReturn(editor){
+    const ticket=focusReturn;
+    if(!ticket||ticket.arm!==arm||ticket.path!==route()||ticket.editor!==editor||
+       ticket.main!==focusMain(editor)||!passiveFocusScope(ticket.opener,editor,ticket.main))return false;
+    return ticket.dialogSeen||ticket.hiddenSeen;
+  }
+  function rememberFocusOpener(event){
+    if(!armed||!autoMode||!['pointerdown','keydown'].includes(event.type))return;
+    // Closing a preview may be a trusted click inside it. Preserve the original
+    // opener through that interaction; an unrelated page interaction replaces it.
+    if(activeDialog()||event.target?.closest?.(modalScope))return;
+    focusReturn=null;
+    if(event.type==='pointerdown'?event.button!==0:
+       !['Enter',' '].includes(event.key)||event.repeat||event.isComposing)return;
+    const editor=findEditor().found[0],main=focusMain(editor);
+    const opener=event.target?.closest?.('button,a,[role="button"],[role="link"]');
+    if(!opener||opener.closest('form')||!passiveFocusScope(opener,editor,main))return;
+    focusReturn={opener,editor,main,arm,path:route(),dialogSeen:false,hiddenSeen:false};
+  }
   function activeControlKind(editor){
     const active=document.activeElement;
     if(!active||active===document.body||active===document.documentElement)return 'page';
     if(active===editor||editor?.contains?.(active))return 'composer';
+    if(active.shadowRoot||active.isContentEditable||active.closest?.(focusWidgets+','+focusExcluded))return 'other';
     // A reply action may retain focus long after a click. Its passive focus is
     // not an unfinished edit. Recent interaction is still held by quietUntil.
     if(rows(editor).some(row=>row.buttons.some(button=>button===active||button.contains?.(active))))return 'reply-toolbar';
+    // Only an observed preview/page-return may release an otherwise interactive
+    // opener. Merely focusing an arbitrary button never earns this exception.
+    if(active===focusReturn?.opener&&validFocusReturn(editor))return 'returned-control';
+    const control=active.closest?.('button,a,[role="button"],[role="link"],[aria-haspopup],[aria-expanded]');
+    if(control)return control===active&&documentLink(active)&&passiveFocusScope(active,editor)?'document-link':'other';
+    // Focus restoration can leave a plain tabindex surface selected. No field,
+    // link or button is activated; the final insertion still rechecks the editor.
+    if(!active.isConnected||!visible(active))return 'inactive';
+    if(['MAIN','DIV','SECTION','ARTICLE','P','SPAN','FORM'].includes(active.tagName)&&
+       passiveFocusScope(active,editor))return 'conversation';
     return 'other';
   }
   const editorFocusAllowed=editor=>activeControlKind(editor)!=='other';
+  function focusSummary(editor){
+    const active=document.activeElement,main=focusMain(editor);
+    const tags=new Set(['A','BUTTON','DIV','MAIN','SECTION','ARTICLE','P','SPAN','FORM','INPUT','TEXTAREA','SELECT','SUMMARY','DIALOG','IFRAME']);
+    const roles=new Set(['button','link','textbox','searchbox','combobox','listbox','menu','menuitem','option','dialog','alertdialog','main','region','group','tab','tablist','checkbox','radio','switch','slider','spinbutton','tree','treeitem','grid','gridcell','toolbar']);
+    const role=active?.getAttribute?.('role');
+    const scope=!active||active===document.body||active===document.documentElement?'page':
+      active===editor||editor?.contains?.(active)?'composer':active.closest?.(modalScope)?'dialog':
+      main?.contains?.(active)?'conversation':'outside';
+    return {kind:activeControlKind(editor),tag:tags.has(active?.tagName)?active.tagName:'OTHER',
+      role:role?(roles.has(role)?role:'other'):null,scope};
+  }
   function inspectUI(includeEditor = false, expectedDraft = null) {
     // Only inspect controls and bounded explicit interface alerts; never enumerate chat messages.
     const result = (kind, reason) => ({kind, reason});
@@ -154,7 +229,7 @@
     if (stopped) return result('stopped','stop');
     if (alerts.some(el=>(el.textContent||'').trim())) return result('error','alert');
     if (generationControl()) return result('running', 'generation-control');
-    if (one(modalScope)) return result('dialog', 'dialog-open');
+    if (activeDialog()) return result('dialog', 'dialog-open');
     if(one('[data-testid*="tool-progress"],[data-testid="composer-tool-running"],[data-testid="canvas-panel"],[data-testid="canvas-container"],[data-testid="login-button"],[data-testid="challenge"]')) return result('unknown','composer-busy');
     if(visibleAll(document,editable).filter(candidate).length>1)return result('unknown','editor-ambiguous');
 
@@ -611,7 +686,7 @@
     // Mutations only wake control inspection; their message text is never read.
     // Visibility can change through CSS or aria-hidden without adding a node.
     observer.observe(document.body,{childList:true,subtree:true,attributes:true,characterData:true,
-      attributeFilter:['aria-label','title','data-testid','hidden','aria-hidden','class','style','aria-busy','data-is-streaming']});
+      attributeFilter:['aria-label','title','data-testid','hidden','aria-hidden','class','style','aria-busy','data-is-streaming','open','role','aria-expanded','aria-modal','popover','inert','contenteditable']});
   }
   function hideCycle(){
     initialCandidate=null;
@@ -620,12 +695,16 @@
   }
   function observeBusy(){
     if(!armed||armedPath!==route()){resetCycle();return;}
-    if(!local&&!reminders)return;
     if(document.visibilityState!=='visible'){hideCycle();return;}
+    const modal=activeDialog();
+    if(modal&&focusReturn&&focusReturn.arm===arm&&focusReturn.path===route())focusReturn.dialogSeen=true;
+    // Focus return is a page/UI observation, including stable native-ID mode;
+    // only the reply-toolbar tracking below is restricted to local fallback.
+    if(!local&&!reminders)return;
     if(controls(document,'[role="alert"],[role="alertdialog"],[data-testid="toast"],[data-testid="error-message"]').some(x=>x.textContent?.trim())){
       resetCycle();initialCandidate=null;trackingReason='tracking-lost';return;
     }
-    if(one(modalScope)){
+    if(modal){
       // A transient dialog blocks sending, not the already observed reply.
       // Keep its original anchor, identity, generation evidence and reservation;
       // losing them here would strand every continuation after the first send.
@@ -706,10 +785,20 @@
   }
   document.addEventListener('click',e=>{beginCycle(e);requestRecovery();},true);
   document.addEventListener('visibilitychange',()=>{
-    if(document.visibilityState!=='visible')hideCycle();else if(armed)onUIChange();
+    if(document.visibilityState!=='visible'){
+      if(armed&&focusReturn&&focusReturn.arm===arm&&focusReturn.path===route())focusReturn.hiddenSeen=true;
+      hideCycle();
+    }else if(armed)onUIChange();
   });
   window.addEventListener('focus',()=>{if(armed)onUIChange();});
   document.addEventListener('focusin',()=>{if(armed)onUIChange();},true);
+  document.addEventListener('focusout',()=>{
+    if(!armed)return;
+    // activeElement changes after focusout. Coalesce one deferred observation,
+    // then let the existing due/quiet/settling machinery decide whether to wake.
+    clearTimeout(focusWake);const ticket=arm;
+    focusWake=setTimeout(()=>{focusWake=null;if(armed&&ticket===arm)onUIChange();},0);
+  },true);
   // Scroll only the active conversation, never click or focus a control.
   const FOLLOW_MS=250;
   let lastAutoScroll=-Infinity,followTimer=null,followAt=0,sizeObserver=null;
@@ -746,7 +835,7 @@
     try{
       if(!armed||!autoMode||stopped||route()!==armedPath||composing||
          document.visibilityState!=='visible'||!document.hasFocus()||
-         one(modalScope))return;
+         activeDialog())return;
       if(Date.now()<quietUntil){queueFollow(quietUntil);return;}
       if(!force&&Date.now()-lastAutoScroll<FOLLOW_MS){queueFollow(lastAutoScroll+FOLLOW_MS);return;}
       const panels=visibleAll(document,'main,[role="main"]').filter(el=>!el.parentElement?.closest('main,[role="main"]'));
@@ -869,6 +958,7 @@
   const route=()=>core.targetPath(location.href);
   function disarm(){
     clearFollowing();
+    clearTimeout(focusWake);focusWake=null;focusReturn=null;
     resetCycle(true);rowMode=false;template=null;reminders=false;local=false;autoMode=false;
     kickoffMarker=null;initialPending=null;initialCandidate=null;sendBarrier=false;trackingReason=null;
     clearTimeout(timer);clearTimeout(recoveryTimer);recoveryTimer=null;recoveryAt=0;
@@ -1001,13 +1091,13 @@
     if(m.type==='inspect'||m.type==='pick'){
       if(!m.path||m.path!==route()||document.visibilityState!=='visible'){reply({ok:false});return;}
       if(m.type==='pick'){
-        if(armed||one(modalScope)){reply({ok:false});return;}
+        if(armed||activeDialog()){reply({ok:false});return;}
         picked=null;picking={path:m.path,until:Date.now()+30000};
         hintText('Click inside the main chat input within 30 seconds. Esc cancels.',30000);
         reply({ok:true});return;
       }
       const ui=inspectUI();
-      reply({ok:true,version:core.VERSION,visible:document.visibilityState==='visible',focused:document.hasFocus(),activeControl:activeControlKind(findEditor().found[0])==='other',inputs:Math.min(2,visibleAll(document,editable).filter(candidate).length),
+      reply({ok:true,version:core.VERSION,visible:document.visibilityState==='visible',focused:document.hasFocus(),activeControl:activeControlKind(findEditor().found[0])==='other',focusSummary:focusSummary(findEditor().found[0]),inputs:Math.min(2,visibleAll(document,editable).filter(candidate).length),
         initialPending:!!initialPending,cycle:!!cycle,trackingReason:core.reasonCode(trackingReason),
         reason:core.reasonCode(ui.reason),rows:rows(findEditor().found[0]).filter(r=>r.y>0).length,
         toolbar:toolbarDiagnostic(findEditor().found[0]),rowMode,turn:!!marker(),pairs:pairs().length,local,observed:!!cycle?.busy});return;

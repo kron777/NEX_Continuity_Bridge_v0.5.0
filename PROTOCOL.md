@@ -8,7 +8,21 @@ The audited messages agree on their field names, identities and state transition
 
 The earlier mismatch screenshot did not display the version. The subsequent 22:31 SAST screenshot establishes matching popup/page code **0.6.8**, a valid latest five-action toolbar, and no active monitor. An older visible row has an extra control after Share. That supports investigating placement; it does not establish the extra control's accessible name or the exact earlier failed baseline.
 
-## Current v0.6.14 streaming and connection review
+## Current v0.6.15 focus and document-return review
+
+The shared core, manifest, popup header and injection guard identify **0.6.15**. The trace finds no popup/background/page message mismatch. The v0.6.14 control-focus hold occurs before reply reservation, while the worker retains the original expired deadline. A restored document link or plain conversation wrapper can therefore leave the monitor armed and due without ever reaching preparation.
+
+The page now distinguishes positively passive conversation surfaces, known saved-file/Page links, and the exact trusted opener witnessed through a preview or tab return. Scope binds the single main, connected composer, node, route and arm. Unknown widgets, editing ancestry, unrelated forms, sidebars, menus, expanded controls and open native/ARIA dialogs remain blocked. Genuine dialogs are checked independently of message ancestry. Native-ID mode records dialog transitions before the local-toolbar observer return. No synthetic reply identity, new arm, send retry, close click or permission message is added.
+
+A coalesced focusout observation runs after activeElement settles. It wakes only the existing readiness/settlement/due-time path; it does not reset the 120-second deadline or make focus a completion receipt. Native `open` changes are observed. Disarm clears the pending timer and opener record. Unrelated trusted activation and route/editor/opener replacement cannot transfer the return exception. Escape and literal pagehide retain their existing terminal behaviour.
+
+The existing `inspect` reply adds `focusSummary: {kind, tag, role, scope}` using fixed allowed categories. The popup reads those same fields, rejects unrecognised metadata, handles an absent summary from old page code and retains its version-mismatch diagnostic. No raw labels, hrefs, document names, values or reply text enter this diagnostic. A popup headline remains the last sampled state; Check input is the fresh inspection.
+
+Background logic is byte-identical to v0.6.14. Core changes only version and focus label; the exact 994-character standing-approval prompt, polling, judge logic, reservation history, single-use authorization and uncertainty handling are unchanged. Manifest permissions and script order are unchanged. Every actual insertion/send still passes existing draft, attachment, composition, quiet-period, completed-reply and exact binding checks.
+
+The complete release suite passes **447/447**. All **35 new integrated focus cases** pass; the same fixtures on unchanged v0.6.14 produce **19 passes and 16 failures**. Four popup diagnostic cases pass. The independent audit reproduces three baseline recovery stalls, verifies all three resume, and confirms four active-control/modal guards after candidate corrections. See [verification and limits](VERIFICATION.md) and [independent receipts](verification/v0.6.15-focus-review/focus_protocol_audit.json). The actual scripts execute with simulated browser UI/transport; exact installed DOM and sustained v0.6.15 operation remain unverified because the live chat is held by another Browser session.
+
+## Historical v0.6.14 streaming and connection review
 
 The shared core, manifest, popup header and injection guard identify **0.6.14**. The page adds a coalesced 250-millisecond presentation timer and ResizeObserver. Each delayed follow rechecks its original arm and the current route, draft, attachment, focus, visibility, composition, dialog and Stop guards. It observes only positively identified conversation ancestors and preserves the same-main/same-composer presentation chain across toolbar removal. It does not infer a completed reply, authorize a token or alter the 120-second deadline. Following may wake the existing completion observer and due-time recovery. Disarm clears the follow timer, size observer and cached presentation binding.
 

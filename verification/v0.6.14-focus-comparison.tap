@@ -1,0 +1,472 @@
+TAP version 13
+# Subtest: v0.6.15: dialog and tab return to a passive conversation surface resume third and fourth sends
+not ok 1 - v0.6.15: dialog and tab return to a passive conversation surface resume third and fourth sends
+  ---
+  duration_ms: 93.541238
+  type: 'test'
+  location: '/workspace/scratch/0e7c73c30be2/nex-bridge-v0.6.14-focus-comparison/tests/automatic-content.test.cjs:1807:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    2 !== 3
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 3
+  actual: 2
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/0e7c73c30be2/nex-bridge-v0.6.14-focus-comparison/tests/automatic-content.test.cjs:1814:48)
+    async Test.run (node:internal/test_runner/test:1439:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3)
+  ...
+# Subtest: v0.6.15: toolbar witnessed document opener recovers after ARIA dialog closes
+not ok 2 - v0.6.15: toolbar witnessed document opener recovers after ARIA dialog closes
+  ---
+  duration_ms: 46.497862
+  type: 'test'
+  location: '/workspace/scratch/0e7c73c30be2/nex-bridge-v0.6.14-focus-comparison/tests/automatic-content.test.cjs:1819:73'
+  failureType: 'testCodeFailure'
+  error: |-
+    returned opener focus is not an unfinished edit
+    
+    2 !== 3
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 3
+  actual: 2
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/0e7c73c30be2/nex-bridge-v0.6.14-focus-comparison/tests/automatic-content.test.cjs:1826:29)
+    async Test.run (node:internal/test_runner/test:1439:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:1004:7)
+  ...
+# Subtest: v0.6.15: toolbar witnessed document opener recovers after native dialog closes
+not ok 3 - v0.6.15: toolbar witnessed document opener recovers after native dialog closes
+  ---
+  duration_ms: 53.733036
+  type: 'test'
+  location: '/workspace/scratch/0e7c73c30be2/nex-bridge-v0.6.14-focus-comparison/tests/automatic-content.test.cjs:1819:73'
+  failureType: 'testCodeFailure'
+  error: |-
+    returned opener focus is not an unfinished edit
+    
+    2 !== 3
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 3
+  actual: 2
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/0e7c73c30be2/nex-bridge-v0.6.14-focus-comparison/tests/automatic-content.test.cjs:1826:29)
+    async Test.run (node:internal/test_runner/test:1439:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:1004:7)
+  ...
+# Subtest: v0.6.15: native witnessed document opener recovers after ARIA dialog closes
+not ok 4 - v0.6.15: native witnessed document opener recovers after ARIA dialog closes
+  ---
+  duration_ms: 8.493069
+  type: 'test'
+  location: '/workspace/scratch/0e7c73c30be2/nex-bridge-v0.6.14-focus-comparison/tests/automatic-content.test.cjs:1819:73'
+  failureType: 'testCodeFailure'
+  error: |-
+    returned opener focus is not an unfinished edit
+    
+    2 !== 3
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 3
+  actual: 2
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/0e7c73c30be2/nex-bridge-v0.6.14-focus-comparison/tests/automatic-content.test.cjs:1826:29)
+    async Test.run (node:internal/test_runner/test:1439:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:1004:7)
+  ...
+# Subtest: v0.6.15: native witnessed document opener recovers after native dialog closes
+not ok 5 - v0.6.15: native witnessed document opener recovers after native dialog closes
+  ---
+  duration_ms: 7.649938
+  type: 'test'
+  location: '/workspace/scratch/0e7c73c30be2/nex-bridge-v0.6.14-focus-comparison/tests/automatic-content.test.cjs:1819:73'
+  failureType: 'testCodeFailure'
+  error: |-
+    returned opener focus is not an unfinished edit
+    
+    2 !== 3
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 3
+  actual: 2
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/0e7c73c30be2/nex-bridge-v0.6.14-focus-comparison/tests/automatic-content.test.cjs:1826:29)
+    async Test.run (node:internal/test_runner/test:1439:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:1004:7)
+  ...
+# Subtest: v0.6.15: witnessed document opener survives a hidden tab without sending there
+not ok 6 - v0.6.15: witnessed document opener survives a hidden tab without sending there
+  ---
+  duration_ms: 41.473902
+  type: 'test'
+  location: '/workspace/scratch/0e7c73c30be2/nex-bridge-v0.6.14-focus-comparison/tests/automatic-content.test.cjs:1831:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    2 !== 3
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 3
+  actual: 2
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/0e7c73c30be2/nex-bridge-v0.6.14-focus-comparison/tests/automatic-content.test.cjs:1835:48)
+    async Test.run (node:internal/test_runner/test:1439:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:1004:7)
+  ...
+# Subtest: v0.6.15: a known saved document link does not indefinitely hold an overdue continuation /library
+not ok 7 - v0.6.15: a known saved document link does not indefinitely hold an overdue continuation /library
+  ---
+  duration_ms: 39.503632
+  type: 'test'
+  location: '/workspace/scratch/0e7c73c30be2/nex-bridge-v0.6.14-focus-comparison/tests/automatic-content.test.cjs:1839:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    2 !== 3
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 3
+  actual: 2
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/0e7c73c30be2/nex-bridge-v0.6.14-focus-comparison/tests/automatic-content.test.cjs:1842:29)
+    async Test.run (node:internal/test_runner/test:1439:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:1004:7)
+  ...
+# Subtest: v0.6.15: a known saved document link does not indefinitely hold an overdue continuation /space/page_aabbcc
+not ok 8 - v0.6.15: a known saved document link does not indefinitely hold an overdue continuation /space/page_aabbcc
+  ---
+  duration_ms: 50.074733
+  type: 'test'
+  location: '/workspace/scratch/0e7c73c30be2/nex-bridge-v0.6.14-focus-comparison/tests/automatic-content.test.cjs:1839:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    2 !== 3
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 3
+  actual: 2
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/0e7c73c30be2/nex-bridge-v0.6.14-focus-comparison/tests/automatic-content.test.cjs:1842:29)
+    async Test.run (node:internal/test_runner/test:1439:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:1004:7)
+  ...
+# Subtest: v0.6.15: a known saved document link does not indefinitely hold an overdue continuation /api/library/files/libfile_fixture/download
+not ok 9 - v0.6.15: a known saved document link does not indefinitely hold an overdue continuation /api/library/files/libfile_fixture/download
+  ---
+  duration_ms: 34.709287
+  type: 'test'
+  location: '/workspace/scratch/0e7c73c30be2/nex-bridge-v0.6.14-focus-comparison/tests/automatic-content.test.cjs:1839:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    2 !== 3
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 3
+  actual: 2
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/0e7c73c30be2/nex-bridge-v0.6.14-focus-comparison/tests/automatic-content.test.cjs:1842:29)
+    async Test.run (node:internal/test_runner/test:1439:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:1004:7)
+  ...
+# Subtest: v0.6.15: passive focus recovery protects unwitnessed button
+ok 10 - v0.6.15: passive focus recovery protects unwitnessed button
+  ---
+  duration_ms: 41.653422
+  type: 'test'
+  ...
+# Subtest: v0.6.15: passive focus recovery protects unknown link
+ok 11 - v0.6.15: passive focus recovery protects unknown link
+  ---
+  duration_ms: 44.701841
+  type: 'test'
+  ...
+# Subtest: v0.6.15: passive focus recovery protects nested editable
+ok 12 - v0.6.15: passive focus recovery protects nested editable
+  ---
+  duration_ms: 53.110188
+  type: 'test'
+  ...
+# Subtest: v0.6.15: passive focus recovery protects menu
+ok 13 - v0.6.15: passive focus recovery protects menu
+  ---
+  duration_ms: 39.340887
+  type: 'test'
+  ...
+# Subtest: v0.6.15: passive focus recovery protects native popover
+ok 14 - v0.6.15: passive focus recovery protects native popover
+  ---
+  duration_ms: 43.491512
+  type: 'test'
+  ...
+# Subtest: v0.6.15: passive focus recovery protects expanded control
+ok 15 - v0.6.15: passive focus recovery protects expanded control
+  ---
+  duration_ms: 40.63397
+  type: 'test'
+  ...
+# Subtest: v0.6.15: passive focus recovery protects unknown widget role
+ok 16 - v0.6.15: passive focus recovery protects unknown widget role
+  ---
+  duration_ms: 37.558901
+  type: 'test'
+  ...
+# Subtest: v0.6.15: passive focus recovery protects application ancestor
+ok 17 - v0.6.15: passive focus recovery protects application ancestor
+  ---
+  duration_ms: 47.916586
+  type: 'test'
+  ...
+# Subtest: v0.6.15: passive focus recovery protects shadow widget
+ok 18 - v0.6.15: passive focus recovery protects shadow widget
+  ---
+  duration_ms: 43.903178
+  type: 'test'
+  ...
+# Subtest: v0.6.15: passive focus recovery protects foreign form
+ok 19 - v0.6.15: passive focus recovery protects foreign form
+  ---
+  duration_ms: 39.221347
+  type: 'test'
+  ...
+# Subtest: v0.6.15: passive focus recovery protects sidebar
+ok 20 - v0.6.15: passive focus recovery protects sidebar
+  ---
+  duration_ms: 39.287908
+  type: 'test'
+  ...
+# Subtest: v0.6.15: passive focus recovery protects disconnected input
+ok 21 - v0.6.15: passive focus recovery protects disconnected input
+  ---
+  duration_ms: 44.070791
+  type: 'test'
+  ...
+# Subtest: v0.6.15: focusout wakes an overdue continuation after activeElement settles to body
+not ok 22 - v0.6.15: focusout wakes an overdue continuation after activeElement settles to body
+  ---
+  duration_ms: 21.475504
+  type: 'test'
+  location: '/workspace/scratch/0e7c73c30be2/nex-bridge-v0.6.14-focus-comparison/tests/automatic-content.test.cjs:1865:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    focusout-only must not wait another two minutes
+    
+    2 !== 3
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 3
+  actual: 2
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/0e7c73c30be2/nex-bridge-v0.6.14-focus-comparison/tests/automatic-content.test.cjs:1870:29)
+    async Test.run (node:internal/test_runner/test:1439:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:1004:7)
+  ...
+# Subtest: v0.6.15: a witnessed opener cannot transfer recovery after Stop
+ok 23 - v0.6.15: a witnessed opener cannot transfer recovery after Stop
+  ---
+  duration_ms: 38.325056
+  type: 'test'
+  ...
+# Subtest: v0.6.15: a witnessed opener cannot transfer recovery after another interaction
+ok 24 - v0.6.15: a witnessed opener cannot transfer recovery after another interaction
+  ---
+  duration_ms: 47.460814
+  type: 'test'
+  ...
+# Subtest: v0.6.15: a witnessed opener cannot transfer recovery after opener replacement
+ok 25 - v0.6.15: a witnessed opener cannot transfer recovery after opener replacement
+  ---
+  duration_ms: 42.020615
+  type: 'test'
+  ...
+# Subtest: v0.6.15: a witnessed opener cannot transfer recovery after editor replacement
+ok 26 - v0.6.15: a witnessed opener cannot transfer recovery after editor replacement
+  ---
+  duration_ms: 43.508894
+  type: 'test'
+  ...
+# Subtest: v0.6.15: a witnessed opener cannot transfer recovery after route change
+ok 27 - v0.6.15: a witnessed opener cannot transfer recovery after route change
+  ---
+  duration_ms: 50.703761
+  type: 'test'
+  ...
+# Subtest: v0.6.15: a witnessed opener cannot transfer recovery after expanded opener
+ok 28 - v0.6.15: a witnessed opener cannot transfer recovery after expanded opener
+  ---
+  duration_ms: 52.393439
+  type: 'test'
+  ...
+# Subtest: v0.6.15: returned document focus cannot overwrite a draft inserted by a focus handler
+not ok 29 - v0.6.15: returned document focus cannot overwrite a draft inserted by a focus handler
+  ---
+  duration_ms: 42.603257
+  type: 'test'
+  location: '/workspace/scratch/0e7c73c30be2/nex-bridge-v0.6.14-focus-comparison/tests/automatic-content.test.cjs:1892:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+    
+    + ''
+    - 'My words must survive'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'My words must survive'
+  actual: ''
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/0e7c73c30be2/nex-bridge-v0.6.14-focus-comparison/tests/automatic-content.test.cjs:1897:27)
+    async Test.run (node:internal/test_runner/test:1439:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:1004:7)
+  ...
+# Subtest: v0.6.15: Stop cancels the deferred focusout observation
+ok 30 - v0.6.15: Stop cancels the deferred focusout observation
+  ---
+  duration_ms: 22.679329
+  type: 'test'
+  ...
+# Subtest: v0.6.15: focus diagnostics return only bounded control categories
+not ok 31 - v0.6.15: focus diagnostics return only bounded control categories
+  ---
+  duration_ms: 4.84994
+  type: 'test'
+  location: '/workspace/scratch/0e7c73c30be2/nex-bridge-v0.6.14-focus-comparison/tests/automatic-content.test.cjs:1908:1'
+  failureType: 'testCodeFailure'
+  error: '"undefined" is not valid JSON'
+  code: 'ERR_TEST_FAILURE'
+  name: 'SyntaxError'
+  stack: |-
+    JSON.parse (<anonymous>)
+    TestContext.<anonymous> (/workspace/scratch/0e7c73c30be2/nex-bridge-v0.6.14-focus-comparison/tests/automatic-content.test.cjs:1913:20)
+    async Test.run (node:internal/test_runner/test:1439:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:1004:7)
+  ...
+# Subtest: v0.6.15: toolbar native preview closing by open-attribute change wakes the due continuation
+not ok 32 - v0.6.15: toolbar native preview closing by open-attribute change wakes the due continuation
+  ---
+  duration_ms: 36.231053
+  type: 'test'
+  location: '/workspace/scratch/0e7c73c30be2/nex-bridge-v0.6.14-focus-comparison/tests/automatic-content.test.cjs:1917:40'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    2 !== 3
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 3
+  actual: 2
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/0e7c73c30be2/nex-bridge-v0.6.14-focus-comparison/tests/automatic-content.test.cjs:1923:55)
+    async Test.run (node:internal/test_runner/test:1439:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:1004:7)
+  ...
+# Subtest: v0.6.15: native native preview closing by open-attribute change wakes the due continuation
+not ok 33 - v0.6.15: native native preview closing by open-attribute change wakes the due continuation
+  ---
+  duration_ms: 9.13032
+  type: 'test'
+  location: '/workspace/scratch/0e7c73c30be2/nex-bridge-v0.6.14-focus-comparison/tests/automatic-content.test.cjs:1917:40'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    2 !== 3
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 3
+  actual: 2
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/0e7c73c30be2/nex-bridge-v0.6.14-focus-comparison/tests/automatic-content.test.cjs:1923:55)
+    async Test.run (node:internal/test_runner/test:1439:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:1004:7)
+  ...
+# Subtest: v0.6.15: an expanded recognized reply action remains an active control hold
+not ok 34 - v0.6.15: an expanded recognized reply action remains an active control hold
+  ---
+  duration_ms: 31.117056
+  type: 'test'
+  location: '/workspace/scratch/0e7c73c30be2/nex-bridge-v0.6.14-focus-comparison/tests/automatic-content.test.cjs:1926:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    3 !== 2
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 2
+  actual: 3
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/0e7c73c30be2/nex-bridge-v0.6.14-focus-comparison/tests/automatic-content.test.cjs:1929:29)
+    async Test.run (node:internal/test_runner/test:1439:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:1004:7)
+  ...
+# Subtest: v0.6.15: an actual preview inside an assistant article blocks until closed
+not ok 35 - v0.6.15: an actual preview inside an assistant article blocks until closed
+  ---
+  duration_ms: 59.291467
+  type: 'test'
+  location: '/workspace/scratch/0e7c73c30be2/nex-bridge-v0.6.14-focus-comparison/tests/automatic-content.test.cjs:1934:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    3 !== 2
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 2
+  actual: 3
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/0e7c73c30be2/nex-bridge-v0.6.14-focus-comparison/tests/automatic-content.test.cjs:1938:5)
+    async Test.run (node:internal/test_runner/test:1439:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:1004:7)
+  ...
+1..35
+# tests 35
+# suites 0
+# pass 19
+# fail 16
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1524.760888

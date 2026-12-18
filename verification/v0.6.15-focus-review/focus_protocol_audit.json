@@ -1,0 +1,159 @@
+{
+  "date": "2026-12-18",
+  "reviewer": "/root/focus_protocol_audit",
+  "scope": "Independent read-only source/protocol review and integrated actual-script focus-recovery probes",
+  "baseline_commit": "99777443b73f03d96d618af9bd29f16ef3f582a1",
+  "baseline_version": "0.6.14",
+  "baseline_content_sha256": "11db9e28fa824b8ae5979abf6ede60ffd5f170870f383f09c1be6ca4fc868151",
+  "source_files_reviewed": [
+    "core.js",
+    "background.js",
+    "popup.js",
+    "content.js",
+    "PROTOCOL.md",
+    "tests/automatic-content.test.cjs"
+  ],
+  "protocol_findings": {
+    "matching_contracts": "Popup configuration, baseline, watch, sample, reservation, authorize-send and result field names and consumers match. No transport command mismatch found in this trace.",
+    "temporary_holds": "control-focus, hidden and dialog are temporary before reservation. The worker preserves the expired nextDue; no token or reply key is consumed until a ready completed reply is reserved.",
+    "focus_failure": "The baseline permits only body/documentElement, composer and currently discovered reply-toolbar controls. A non-editable main conversation wrapper and a saved-file reference after preview close are both treated as competing controls indefinitely.",
+    "missing_wake": "The baseline listens to focusin and window focus but not focusout. Returning focus to the page body without a new focusin does not wake an overdue continuation before the normal polling fallback.",
+    "popup_status_limit": "The popup status is the latest background sample, not a live DOM observation. If recovery is blocked before a new sample, a prior Dialog or Hidden label can remain while the current blocker is focused-control classification.",
+    "post_reservation_rules": "The page rechecks exact draft, editor, composer, reply identity, visibility and page focus before and after authorization. The worker persists a single attempted token before clicking; uncertain sends are not replayed. This audit proposes no relaxation of those rules."
+  },
+  "baseline_probe": {
+    "script": "protocol_focus_probe.cjs",
+    "receipt": "protocol_focus_baseline.json",
+    "execution": "node ext615-validation/protocol_focus_probe.cjs nex-bridge-v0.6.14-work --expect-stalled",
+    "status": "Three requested recovery criteria reproduced as false; process exits 0 because --expect-stalled asserts the expected baseline failures.",
+    "scenarios": [
+      "Two verified sends, then dialog and hidden-tab holds, then visible page with focus on a non-editable main wrapper: remains at two sends, two consumed keys, original expired deadline.",
+      "Competing control blurs to body without new focusin: remains at two sends after fifteen seconds, with no focusout listener.",
+      "Closed document preview restores focus to an assistant saved-file reference: due continuation does not resume and latest logged status remains stale until the next timed sample."
+    ]
+  },
+  "candidate_review": {
+    "verdict": "No remaining must-fix found in the reviewed focus-recovery and transport scope. Release remains subject to parent full suite, package identity and installed-browser evidence.",
+    "positive_recovery_receipt": "protocol_focus_candidate.json",
+    "positive_recovery_cases_passed": 3,
+    "baseline_recovery_cases_stalled": 3,
+    "initial_guard_review_findings": "focus_guard_review_findings.json",
+    "guard_corrections_verified": "focus_guard_candidate.json",
+    "guard_cases_passed": 4,
+    "guard_review_summary": "First candidate allowed unknown semantic roles, application-role ancestry, expanded reply More and a modal nested in a message. The reviewed correction holds all four without consuming a third key or send.",
+    "modal_scope": "Visible ARIA and native open dialogs are now detected independent of message ancestry; native-ID mode witnesses opener/dialog transitions before local-toolbar tracking returns.",
+    "passive_scope": "Plain conversation surfaces require one main containing the same editor, visible connected nodes and benign semantic ancestry. Widgets, editing contexts, menus/popovers, expanded controls, sidebar/canvas and unrelated forms are excluded.",
+    "preview_opener": "A trusted opener transition is bound to the exact node, editor, unique main, arm and route. A witnessed dialog or visibility transition permits only the same returned opener; arbitrary focused buttons receive no exception.",
+    "wake_lifecycle": "Focusout coalesces a deferred observation after activeElement settles. It reuses existing due, quiet and reply-settling machinery; disarm cancels the timer and clears the opener record.",
+    "hard_guards": "Visible/focused selected page, existing drafts and attachments, composition/typing, exact reply/composer binding, one-use authorization, warning/uncertainty, explicit Stop, Escape and literal pagehide remain active.",
+    "current_diagnostics": "The inspect reply exposes only allowlisted focus kind, tag, role and scope. It does not transmit active-element labels, text, values or hrefs.",
+    "observed_recovery": [
+      {
+        "scenario": "two sends then dialog, hidden tab, passive main focus",
+        "source_event_limits": "Browser DOM/clock/transport are simulated; actual extension scripts run unchanged.",
+        "before": {
+          "sends": 2
+        },
+        "dialog": {
+          "kind": "dialog",
+          "paused": false
+        },
+        "hidden": {
+          "kind": "hidden",
+          "paused": false
+        },
+        "after_restore": {
+          "sends": 3,
+          "kind": "sent",
+          "next_due": 603002
+        },
+        "after_additional_checks": {
+          "sends": 3,
+          "kind": "running",
+          "paused": false,
+          "uncertain": false,
+          "keys": 3,
+          "next_due": 603002
+        },
+        "recovered": true
+      },
+      {
+        "scenario": "competing control blurs to page body without new focusin",
+        "held": {
+          "kind": "control-focus",
+          "sends": 2,
+          "next_due": 360000
+        },
+        "focusout_listener": true,
+        "after": {
+          "kind": "sent",
+          "sends": 3,
+          "next_due": 480101
+        },
+        "recovered": true
+      },
+      {
+        "scenario": "closed document preview restores focus to an assistant saved-file link",
+        "after": {
+          "kind": "sent",
+          "sends": 3,
+          "paused": false,
+          "next_due": 483001,
+          "keys": 3
+        },
+        "recovered": true
+      }
+    ],
+    "observed_guards": [
+      {
+        "kind": "unknown active role",
+        "sends": 2,
+        "state": "control-focus",
+        "paused": false,
+        "keys": 2,
+        "blocked_as_required": true
+      },
+      {
+        "kind": "application ancestor",
+        "sends": 2,
+        "state": "control-focus",
+        "paused": false,
+        "keys": 2,
+        "blocked_as_required": true
+      },
+      {
+        "kind": "expanded reply More",
+        "sends": 2,
+        "state": "control-focus",
+        "paused": false,
+        "keys": 2,
+        "blocked_as_required": true
+      },
+      {
+        "kind": "nested visible document dialog",
+        "sends": 2,
+        "state": "dialog",
+        "paused": false,
+        "keys": 2,
+        "blocked_as_required": true
+      }
+    ],
+    "tested_content_sha256": "9b46a532c025dda86f5dad59e94d2aa4ff67ec720859ab25b4239f17c5372711",
+    "final_content_sha256": "15a76e41c8c6bcfc91bd5ba99f81966b8503e793d731af6a6d4d14ff318eded0"
+  },
+  "evidence_limits": [
+    "Actual extension scripts run unchanged in the repository's integrated harness; DOM, browser transport and time are simulated.",
+    "The live user's active DOM element was not inspected. The screenshot sequence supports the focus/visibility/dialog path but does not identify the exact focused control.",
+    "No candidate runtime source or test was edited by this reviewer; only independent probe and receipt files were created.",
+    "No browser session, live conversation, credentials, document contents or NEX scientific state were read or modified by these probes.",
+    "Escape retains its pre-existing monitor STOP behavior; document-close recovery fixtures use the close control, not Escape."
+  ],
+  "preservation_checks": {
+    "background_byte_identical": true,
+    "core_restored_by_reverting_only_version_and_label": true,
+    "manifest_identical_except_version": true,
+    "prompt_and_polling_logic_unchanged": true,
+    "source_hash_note": "The independent probes executed content SHA2569b46a532c025dda86f5dad59e94d2aa4ff67ec720859ab25b4239f17c5372711. The final source differs only by the two injection-guard identifier occurrences __nexBridgeV0614 → __nexBridgeV0615; restoring those reproduces the tested source hash exactly.",
+    "final_source_equals_tested_after_only_injection_guard_rename": true
+  }
+}

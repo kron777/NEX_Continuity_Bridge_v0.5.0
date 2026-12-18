@@ -1,0 +1,38 @@
+{
+  "root": "/workspace/scratch/0e7c73c30be2/nex-bridge-v0.6.15-work",
+  "content_sha256": "9b46a532c025dda86f5dad59e94d2aa4ff67ec720859ab25b4239f17c5372711",
+  "results": [
+    {
+      "kind": "unknown active role",
+      "sends": 2,
+      "state": "control-focus",
+      "paused": false,
+      "keys": 2,
+      "blocked_as_required": true
+    },
+    {
+      "kind": "application ancestor",
+      "sends": 2,
+      "state": "control-focus",
+      "paused": false,
+      "keys": 2,
+      "blocked_as_required": true
+    },
+    {
+      "kind": "expanded reply More",
+      "sends": 2,
+      "state": "control-focus",
+      "paused": false,
+      "keys": 2,
+      "blocked_as_required": true
+    },
+    {
+      "kind": "nested visible document dialog",
+      "sends": 2,
+      "state": "dialog",
+      "paused": false,
+      "keys": 2,
+      "blocked_as_required": true
+    }
+  ]
+}

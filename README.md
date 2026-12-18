@@ -1,16 +1,26 @@
 ![NEX Continuity Bridge](assets/bridge.svg)
 
-# NEX Continuity Bridge · v0.6.14
+# NEX Continuity Bridge · v0.6.15
 
 A Brave extension that keeps one selected **NEX Phase 0** conversation moving. It checks roughly every **120 seconds** and can automatically prepare and send the next continuation after a reply finishes. The original draft and reminder modes remain available.
 
-**Status · 18 December 2026:** v0.6.14 follows the conversation as text and layout grow, including the last burst of a reply. It also repairs a reproduced false conversation-change hold when a loading tab briefly has no committed URL. **407/407 offline checks pass.** The 120-second continuation interval and standing-approval prompt are unchanged. Installed v0.6.14 behaviour remains unverified. See [the evidence record](VERIFICATION.md) and [protocol audit](PROTOCOL.md).
+**Status · 18 December 2026:** v0.6.15 repairs continuation stalls after a document preview closes or focus returns to the conversation. It retains streaming bottom-following and the two-minute deadline. **447/447 offline checks pass.** Check input now identifies the focused item using bounded categories. The standing-approval prompt is unchanged. Installed v0.6.15 operation remains unverified. See [the evidence record](VERIFICATION.md) and [protocol audit](PROTOCOL.md).
 
 **[Current source ZIP](https://github.com/kron777/NEX_Continuity_Bridge_v0.5.0/archive/refs/heads/auto-continuation-120s-v0.6.0.zip)** · [Install](#install-in-brave) · [Automatic continuation](#automatic-continuation) · [Manual modes](#manual-draft-and-reminder-modes) · [Troubleshooting](#troubleshooting) · [Tests](#tests-and-verification)
 
 > **Choose how this chat continues.** Enable **Automatically send the next continuation** to send the displayed prompt automatically. Leave it off to review and send each draft yourself. Automatic mode waits while a reply is running and does not start overlapping requests.
 
-## What v0.6.14 fixes
+## What v0.6.15 fixes
+
+The installed v0.6.14 screenshots show two sent prompts, 89 checks and an overdue continuation, with **Dialog open**, **Chat tab is hidden**, then **Another control has focus**. The user's suggestion that a document preview could trigger this was reproduced: closing a preview can return focus to its link or an ordinary conversation container, which the old classifier treated as a competing control indefinitely.
+
+The repair recognises passive surfaces in the selected conversation, known saved-file/Page links, and the exact opener observed through a preview or tab return. It does not activate a document or dismiss a preview. An open preview, menu, editing field, draft or running reply still waits. A deferred focusout check also notices focus returning to the page body without waiting for another polling interval. Recovery keeps the original due time and passes the normal quiet-period and reply-completion checks.
+
+**Check input** reports the focused item's category, tag, role and location. It does not expose document names, labels, URLs, input values or conversation text. The popup headline remains the last sampled monitor status; opening the popup can itself remove page focus.
+
+All **35 new integrated cases pass**, including sends **2 → 3 → 4** across completed replies, native and ARIA previews, toolbar and native-ID layouts, tab return, focusout recovery and protected draft/Stop cases. The same fixtures on unchanged v0.6.14 produce **19 passes and 16 failures**; those include new diagnostic and guard expectations, not 16 observed live incidents. Four popup diagnostic checks also pass. Independent review reproduces three recovery failures on v0.6.14, verifies their correction, and verifies four active-control/dialog guards. These run actual scripts with simulated browser UI and transport; the installed Brave check remains separate.
+
+## Retained v0.6.14 streaming and connection fixes
 
 The earlier follower could discard the last text updates inside its one-second throttle. It also missed content that grew without a DOM mutation and had no wake-up when the pause after manual scrolling expired. The new follower coalesces visual updates at 250 milliseconds, schedules a final check, and observes content size changes. It follows eligible conversation ancestors through nested panes and the document scroll root, and retains the previously identified content wrapper when a reply toolbar is replaced during streaming.
 
@@ -114,7 +124,7 @@ An empty rich-text input can render as a line break. Version 0.6.0 could mistake
 2. Open `brave://extensions`. If you are upgrading, stop the previous monitor and disable the old copy first.
 3. Enable **Developer mode**, choose **Load unpacked**, and select the folder containing [manifest.json](manifest.json). If you replaced files in an existing unpacked installation, use its **Reload** button.
 4. Pin the **N** icon. Save any unsent work, then refresh the ChatGPT tab once so it loads the updated extension code.
-5. Open the extension and confirm that its header says **v0.6.14** and **Check input** reports page code **0.6.14** before starting it again. If the old version left its continuation in the input, review it and remove only that extension-created draft before re-arming; keep any other unsent work.
+5. Open the extension and confirm that its header says **v0.6.15** and **Check input** reports page code **0.6.15** before starting it again. If the old version left its continuation in the input, review it and remove only that extension-created draft before re-arming; keep any other unsent work.
 
 No build step, API key, desktop helper or external server is required. Keep the computer and browser running and the selected ChatGPT tab visible and focused. Browser sleep, suspension and timer throttling can delay a check.
 
@@ -166,6 +176,8 @@ Known semantic labels currently use an exact English allowlist. A fully unlabell
 
 ## Troubleshooting
 
+- **Posting stops after viewing a document?** v0.6.15 recognises focus restored to a passive conversation surface, a known saved-file/Page link, or the same opener observed through the preview. Close the preview using its close control and return to the chat. An already-due continuation resumes after the existing quiet and reply-settling checks. Escape retains its existing Stop behaviour. A document link merely appearing in a reply is not, by itself, a dialog.
+- **Another input or control is active?** Use **Check input** to see the focused item's kind, tag, role and location. An active editing field, menu, sidebar, unknown control or open preview still blocks sending. The headline shows the last sampled state; the open popup can hold page focus while you inspect it. Close the popup to return to the chat.
 - **NOT ARMED, but Check input lists valid actions?** Check input only inspects the page. **Not tracking a toolbar yet** means no baseline has been armed. After the current reply finishes, choose **Start automatic continuation**. The open popup's focus note is expected while inspecting; it closes after a successful start so the chat can regain focus.
 - **An extra book-shaped or other button follows Share?** v0.6.9 supports an opaque optional slot in this position when the main actions are positively identified in a coherent group. The button's purpose is not inferred. Version 0.6.8's fixed-position rule can reject this arrangement even with a recognised Share.
 - **Latest reply controls do not match?** v0.6.8 corrects reproduced Copy/feedback artwork and six-to-five arrangement failures. After updating, confirm both popup and page code versions. **Check input** now shows the baseline/latest action counts and whether the action family matches, an action is unknown, the group is missing, or an outer action could not be matched. These diagnostics describe controls only. A new or unsupported layout can still require inspection.
@@ -194,7 +206,7 @@ The active tab and conversation path stay in session storage. Local storage hold
 
 ## Tests and verification
 
-This branch contains v0.6.14. See [VERIFICATION.md](VERIFICATION.md) for the tested scope, package identity and live status, [PROTOCOL.md](PROTOCOL.md) for the component contract audit, and [PROMPT_POLICY.md](PROMPT_POLICY.md) for the receiving workflow.
+This branch contains v0.6.15. See [VERIFICATION.md](VERIFICATION.md) for the tested scope, package identity and live status, [PROTOCOL.md](PROTOCOL.md) for the component contract audit, and [PROMPT_POLICY.md](PROMPT_POLICY.md) for the receiving workflow.
 
 With a recent Node.js version, run from the repository root:
 
@@ -202,12 +214,12 @@ With a recent Node.js version, run from the repository root:
 node --test --test-reporter=tap tests/*.test.cjs
 ```
 
-**407/407 offline checks passed for v0.6.14**, including all **32 focused v0.6.14 cases**. The [current TAP report](verification/offline-tests.tap), [focused passing report](verification/v0.6.14-regressions.tap), [unchanged v0.6.13 comparison](verification/v0.6.13-streaming-comparison.tap) and [verification record](VERIFICATION.md) preserve the executed evidence. Popup JavaScript, CSS, permissions and the exact standing-approval prompt are unchanged. Stale v0.6.13 page code cannot arm the new monitor. The [374-case v0.6.13 report](verification/v0.6.13-offline-tests.tap) and earlier reports are retained unchanged.
+**447/447 offline checks passed for v0.6.15**, including **35 new integrated focus cases**, **four popup diagnostic cases**, and rejection of stale v0.6.14 page code. The [current TAP report](verification/offline-tests.tap), [unchanged v0.6.14 comparison](verification/v0.6.14-focus-comparison.tap), [independent focus audit](verification/v0.6.15-focus-review/focus_protocol_audit.json) and [verification record](VERIFICATION.md) preserve the executed evidence. Background logic, CSS, permissions, polling and the exact standing-approval prompt are unchanged. The [407-case v0.6.14 report](verification/v0.6.14-offline-tests.tap), [374-case v0.6.13 report](verification/v0.6.13-offline-tests.tap) and earlier reports are retained unchanged.
 
 The same 22 new cases against the untouched v0.6.8 runtime produced **10 passes and 12 failures**. These include reproduced startup/continuation failures and new diagnostic/protection requirements; they are not 12 independently observed live incidents. The [comparison report](verification/v0.6.8-optional-regressions.tap), [original v0.6.8 full report](verification/v0.6.8-offline-tests.tap) and earlier evidence are retained.
 
-**The latest supplied screenshot shows a successful continuation followed by “Conversation connection changed · Conversation changed.”** Its popup version is outside the visible area. It does not establish the cause of the route-change category or that v0.6.14 is installed. The 18 December direct inspection attempt found the target chat controlled by another Browser session; no live DOM inspection or update installation was performed. PR #1 remains draft pending the existing installed-browser check. No measured improvement in NEX outcomes is claimed.
+**The latest supplied screenshots confirm installed v0.6.14, two sent prompts and an overdue focus hold after dialog/hidden-tab entries.** They do not identify the exact live focused element. The document-return failure was reproduced in the actual scripts, but the 18 December direct inspection attempt found the target chat controlled by another Browser session. No live DOM inspection or v0.6.15 installation was performed. PR #1 remains draft pending the existing installed-browser check. No measured improvement in NEX outcomes is claimed.
 
-A complete live check must observe the installed version, one automatic continuation from a finished reply, a new reply followed by the next continuation, no repeat submission for the same reply, and a working stop. Actual check and send times should be visible in **Local activity**.
+A complete live check must observe matching popup/page code v0.6.15, successive automatic continuations, recovery after opening and closing a document preview using its close control, no repeat submission for the same reply, preserved drafts, streaming bottom-following and a working Stop. Actual check and send times should be visible in **Local activity**.
 
 [Reply detection and continuation](content.js) · [Monitor and storage](background.js) · [Prompt and decision rules](core.js) · [Test cases](tests/)

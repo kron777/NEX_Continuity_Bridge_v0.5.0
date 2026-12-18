@@ -1,7 +1,7 @@
 /* Pure, testable monitor decisions. No page actions or network requests. */
 (function (root) {
   'use strict';
-  const VERSION = '0.6.14';
+  const VERSION = '0.6.15';
   const POLL_MS = 120000;
   const labels = {
     reminder:'Generation control cleared · review manually. No draft',
@@ -13,7 +13,7 @@
     changed: "Conversation connection changed", loading: "Tab loading · verifying the same conversation",
     hidden: "Chat tab is hidden · return to this tab", stopped: "Stop requested",
     unfocused: "Chat has no focus · close this popup and click the conversation",
-    'control-focus': "Another control has focus · click a blank area of the conversation",
+    'control-focus': "Another input or control is active · Check input for details",
     reconnecting: "Reconnecting to the finished reply",
     tracking: "Waiting for verified reply completion",
     repeat: "Already checked this reply", ready: "New reply · check progress", pending: "Waiting for draft confirmation",

@@ -84,6 +84,29 @@ async function editorAction(type){
 }
 action('pick',async()=>{await editorAction('pick');window.close();});
 $('returnToChat').onclick=()=>window.close();
+function focusDetail(summary){
+  if(!summary||typeof summary!=='object')return '';
+  // Keep this diagnostic structural: never echo labels, values, URLs or any
+  // unrecognised page string, even from an older or incompatible content script.
+  const kinds=new Map([
+    ['page','page'],['composer','chat input'],['reply-toolbar','reply action'],
+    ['conversation','conversation surface'],['document-link','saved document link'],
+    ['returned-control','returned preview or link control'],
+    ['inactive','inactive page surface'],['other','other interactive control']
+  ]);
+  const label=kinds.get(summary.kind);
+  if(!label)return '';
+  const tags=new Set(['A','BUTTON','DIV','MAIN','SECTION','ARTICLE','P','SPAN','FORM',
+    'INPUT','TEXTAREA','SELECT','SUMMARY','DIALOG','IFRAME','OTHER']);
+  const roles=new Set(['button','link','textbox','searchbox','combobox','listbox','menu',
+    'menuitem','option','dialog','alertdialog','main','region','group','tab','tablist',
+    'checkbox','radio','switch','slider','spinbutton','tree','treeitem','grid','gridcell','toolbar','other']);
+  const scopes=new Map([['page','page'],['composer','chat input'],
+    ['conversation','main conversation'],['dialog','dialog'],['outside','outside conversation'],['unknown','unknown location']]);
+  const details=[tags.has(summary.tag)?summary.tag:null,roles.has(summary.role)?summary.role:null,
+    scopes.get(summary.scope)].filter(Boolean);
+  return ' · Focused item: '+label+(details.length?' ('+details.join('; ')+')':'');
+}
 action('inspect',async()=>{
   const r=await editorAction('inspect');
   const automatic=last?.t?.cfg?.autoSend===true;
@@ -98,7 +121,7 @@ action('inspect',async()=>{
     ' ('+latest.actions.filter(action=>['copy','positive','negative','feedback','audio','share','more','optional','unlabelled','unknown','conflict','ambiguous'].includes(action)).join('/')+')'+
     ' · '+(toolbarNotes[toolbar.comparison]||'Check reply controls');
   const versionNote=r.version===C.VERSION?'':' · Popup '+C.VERSION+'; refresh this chat to match page code';
-  say('Page code '+(r.version||'older version; refresh this tab')+versionNote+' · Inputs '+(r.inputs===2?'2+':r.inputs)+' · '+(C.reasons[r.reason]||'Check the page')+' · '+focusNote+' · Toolbars '+r.rows+' · Turn ID '+(r.turn?'found':'unavailable')+' · Feedback pairs '+r.pairs+localNote+trackingNote+toolbarNote);
+  say('Page code '+(r.version||'older version; refresh this tab')+versionNote+' · Inputs '+(r.inputs===2?'2+':r.inputs)+' · '+(C.reasons[r.reason]||'Check the page')+' · '+focusNote+focusDetail(r.focusSummary)+' · Toolbars '+r.rows+' · Turn ID '+(r.turn?'found':'unavailable')+' · Feedback pairs '+r.pairs+localNote+trackingNote+toolbarNote);
 });
 action('arm',async()=>{
   const attempt=++armAttempt;
