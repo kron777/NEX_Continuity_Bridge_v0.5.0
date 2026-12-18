@@ -1,16 +1,24 @@
 ![NEX Continuity Bridge](assets/bridge.svg)
 
-# NEX Continuity Bridge · v0.6.11
+# NEX Continuity Bridge · v0.6.13
 
 A Brave extension that keeps one selected **NEX Phase 0** conversation moving. It checks roughly every **120 seconds** and can automatically prepare and send the next continuation after a reply finishes. The original draft and reminder modes remain available.
 
-**Status · 17 December 2026:** v0.6.11 carries Jon's standing approval for NEX and extension development, changes, Git, deployment and publication. It removes the previous automatic prompt's blanket refusal of new permissions and tells the receiving conversation to resolve routine blockers and advance other eligible unowned work. **363/363 offline checks pass.** The two-minute transport and prior reply-detection corrections are retained. Installed v0.6.11 operation and the effect on later work remain to be observed. See [the prompt policy](PROMPT_POLICY.md), [evidence record](VERIFICATION.md) and [protocol audit](PROTOCOL.md).
+**Status · 18 December 2026:** v0.6.13 repairs automatic scrolling for the supported toolbar-only reply layout. Long replies can now be brought into view before the next continuation, whether the conversation scrollpane sits inside or around the main region. A scrolling error cannot erase a verified send receipt, and unsent drafts retain their view. **374/374 offline checks pass.** The 120-second interval and standing-approval prompt are unchanged. Installed v0.6.13 behaviour remains unverified. See [the evidence record](VERIFICATION.md) and [protocol audit](PROTOCOL.md).
 
 **[Download the extension](https://github.com/kron777/NEX_Continuity_Bridge_v0.5.0/archive/refs/heads/auto-continuation-120s-v0.6.0.zip)** · [Install](#install-in-brave) · [Automatic continuation](#automatic-continuation) · [Manual modes](#manual-draft-and-reminder-modes) · [Troubleshooting](#troubleshooting) · [Tests](#tests-and-verification)
 
 > **Choose how this chat continues.** Enable **Automatically send the next continuation** to send the displayed prompt automatically. Leave it off to review and send each draft yourself. Automatic mode waits while a reply is running and does not start overlapping requests.
 
-## What v0.6.11 improves
+## What v0.6.13 fixes
+
+Version 0.6.12 introduced scrolling after a confirmed send and before scheduled checks. It looked for message identifiers even though the extension also supports conversations that expose only reply toolbars. In that layout, a long reply could stay below the fixed input box and prevent the next continuation.
+
+Scrolling now reuses the reply controls already tracked by the monitor to locate the conversation scrollpane. It can follow two successive long replies without changing the two-minute deadline or treating scrolling as proof that a reply has finished. It still requires one visible main conversation, one connected empty input, the selected route and page focus. Typing, a draft, a dialog, Stop and ambiguous controls retain their protections. Only an ancestor of the tracked reply is scrolled; sidebars are excluded. A failed scrolling operation cannot interrupt reply observation or replace a verified send receipt.
+
+The focused comparison reproduced four failures on v0.6.12: two toolbar-only layouts, scrolling over an unsent draft, and losing a successful send count after a scroll exception. The repaired version passes all nine focused checks and the full 374-case suite. These use simulated browser geometry; live Brave verification remains a separate check.
+
+## Retained v0.6.11 standing approval
 
 Every automatic prompt now carries standing approval to **implement, test, fix, install, integrate, commit, push, merge, deploy and publish** NEX and extension changes to existing project destinations at their current visibility. It explicitly says not to request that approval again for work in scope. This records Jon's latest instruction and supersedes older generic no-write or no-publication language.
 
@@ -176,7 +184,7 @@ The active tab and conversation path stay in session storage. Local storage hold
 
 ## Tests and verification
 
-This branch contains v0.6.11. See [VERIFICATION.md](VERIFICATION.md) for the tested scope, package identity and live status, [PROTOCOL.md](PROTOCOL.md) for the component contract audit, and [PROMPT_POLICY.md](PROMPT_POLICY.md) for the receiving workflow.
+This branch contains v0.6.13. See [VERIFICATION.md](VERIFICATION.md) for the tested scope, package identity and live status, [PROTOCOL.md](PROTOCOL.md) for the component contract audit, and [PROMPT_POLICY.md](PROMPT_POLICY.md) for the receiving workflow.
 
 With a recent Node.js version, run from the repository root:
 
@@ -184,11 +192,11 @@ With a recent Node.js version, run from the repository root:
 node --test --test-reporter=tap tests/*.test.cjs
 ```
 
-**363/363 offline checks passed for v0.6.11**, including **176/176 combined background/content cases** and **62/62 background state cases**. The [current full TAP report](verification/offline-tests.tap) and [verification record](VERIFICATION.md) preserve the executed results. The standing-approval prompt runs through the existing transport cases, and the release gate rejects stale v0.6.10 page code. The 994-character prompt remains within the existing 1,000-character limit. Background and popup JavaScript are byte-identical to v0.6.10; page logic changes only its version guard. Stop, warning, uncertain-send, draft, navigation, loading and dialog checks remain passing. The original [362-case v0.6.10 report](verification/v0.6.10-offline-tests.tap) is retained unchanged.
+**374/374 offline checks passed for v0.6.13**, including **185/185 combined background/content cases** and **64/64 background-state cases**. The [current TAP report](verification/offline-tests.tap), [focused scrolling checks](verification/v0.6.13-scroll-regressions.tap), [v0.6.12 comparison](verification/v0.6.12-scroll-regressions.tap) and [verification record](VERIFICATION.md) preserve the executed evidence. Background and popup JavaScript, CSS, permissions and prompt are unchanged. Stale v0.6.11 and v0.6.12 page code cannot arm the new monitor. The earlier [363-case v0.6.11 report](verification/v0.6.11-offline-tests.tap) is retained unchanged.
 
 The same 22 new cases against the untouched v0.6.8 runtime produced **10 passes and 12 failures**. These include reproduced startup/continuation failures and new diagnostic/protection requirements; they are not 12 independently observed live incidents. The [comparison report](verification/v0.6.8-optional-regressions.tap), [original v0.6.8 full report](verification/v0.6.8-offline-tests.tap) and earlier evidence are retained.
 
-**The last supplied installed diagnostic identifies popup and page code v0.6.8**, one recognised composer, two toolbar rows and the valid latest sequence **copy/feedback/audio/share/more**, with no active monitor. An older visible row contains an extra control after Share. That positional defect was corrected in v0.6.9. Subsequent continuation turns do not establish the installed version or its complete send/Stop behaviour. No v0.6.11 installed result or measured improvement in NEX outcomes is claimed. The last direct inspection attempt was blocked by another browser session owning the chat; this wording update did not retry that connection.
+**The last supplied installed diagnostic identifies popup and page code v0.6.8**, one recognised composer, two toolbar rows and the valid latest sequence **copy/feedback/audio/share/more**, with no active monitor. An older visible row contains an extra control after Share. That positional defect was corrected in v0.6.9. Subsequent continuation turns do not establish the installed version or its complete send/Stop behaviour. No v0.6.13 installed result or measured improvement in NEX outcomes is claimed. The 18 December direct inspection attempt again found the target chat owned by another browser session; no live layout was read and no update was installed through that connection.
 
 A complete live check must observe the installed version, one automatic continuation from a finished reply, a new reply followed by the next continuation, no repeat submission for the same reply, and a working stop. Actual check and send times should be visible in **Local activity**.
 

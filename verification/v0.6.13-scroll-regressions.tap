@@ -1,0 +1,64 @@
+TAP version 13
+# Subtest: v0.6.13: recognized turn container follows two long replies and preserves the continuation interval
+ok 1 - v0.6.13: recognized turn container follows two long replies and preserves the continuation interval
+  ---
+  duration_ms: 112.865665
+  type: 'test'
+  ...
+# Subtest: v0.6.13: toolbar-only conversation follows two long replies and preserves the continuation interval
+ok 2 - v0.6.13: toolbar-only conversation follows two long replies and preserves the continuation interval
+  ---
+  duration_ms: 58.1278
+  type: 'test'
+  ...
+# Subtest: v0.6.13: toolbar-only conversation inside an outer scrollpane follows two long replies and preserves the continuation interval
+ok 3 - v0.6.13: toolbar-only conversation inside an outer scrollpane follows two long replies and preserves the continuation interval
+  ---
+  duration_ms: 48.905897
+  type: 'test'
+  ...
+# Subtest: v0.6.13: scrolling respects unfocused
+ok 4 - v0.6.13: scrolling respects unfocused
+  ---
+  duration_ms: 5.144597
+  type: 'test'
+  ...
+# Subtest: v0.6.13: scrolling respects user draft
+ok 5 - v0.6.13: scrolling respects user draft
+  ---
+  duration_ms: 5.275955
+  type: 'test'
+  ...
+# Subtest: v0.6.13: scrolling respects whitespace-only draft
+ok 6 - v0.6.13: scrolling respects whitespace-only draft
+  ---
+  duration_ms: 5.545962
+  type: 'test'
+  ...
+# Subtest: v0.6.13: scrolling respects disarmed
+ok 7 - v0.6.13: scrolling respects disarmed
+  ---
+  duration_ms: 5.257798
+  type: 'test'
+  ...
+# Subtest: v0.6.13: scrolling respects ambiguous main
+ok 8 - v0.6.13: scrolling respects ambiguous main
+  ---
+  duration_ms: 6.437384
+  type: 'test'
+  ...
+# Subtest: v0.6.13: a post-send scroll exception cannot replace a verified send receipt
+ok 9 - v0.6.13: a post-send scroll exception cannot replace a verified send receipt
+  ---
+  duration_ms: 35.639909
+  type: 'test'
+  ...
+1..9
+# tests 9
+# suites 0
+# pass 9
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 438.055911

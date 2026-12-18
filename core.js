@@ -1,7 +1,7 @@
 /* Pure, testable monitor decisions. No page actions or network requests. */
 (function (root) {
   'use strict';
-  const VERSION = '0.6.12';
+  const VERSION = '0.6.13';
   const POLL_MS = 120000;
   const labels = {
     reminder:'Generation control cleared · review manually. No draft',

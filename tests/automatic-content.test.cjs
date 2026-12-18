@@ -86,12 +86,14 @@ async function browser(mode='native',actionCount=6,edgeShapes=null){
   Object.defineProperty(turn,'textContent',{get(){throw Error('Transcript must not be read');}});
   const modalDialog=element('DIV',{'role':'dialog','aria-modal':'true'});
   const icons=[],pairs=[],toolbarRows=[];
+  let scrollFixture=null;
   function addPair(){const b={...base};b.parentElement={querySelectorAll:()=>[b]};pairs.push(b);return b;}
   function addRow(y,count=actionCount,edges=edgeShapes){
     // Five- and six-action toolbars both put mutable Read Aloud in the middle.
     // These controls intentionally have no message/turn ancestor, as in the
     // fallback layout which requires toolbar detection in the first place.
     const row=element('DIV',{'role':'group'});
+    if(scrollFixture)row.parentElement=scrollFixture.contentRoot;
     const actions=Array.isArray(count)?[...count]:count===4?['copy','up','share','more']:count===5?['copy','votes','speaker','share','more']:['copy','up','down','speaker','share','more'];
     if(edges)[actions[0],actions[1],actions[actions.length-2],actions[actions.length-1]]=edges;
     // Default rows exercise the unlabelled fallback. Do not make synthetic SVG
@@ -100,7 +102,7 @@ async function browser(mode='native',actionCount=6,edgeShapes=null){
     const nodes=actions.map((shape,i)=>({...element('BUTTON',shape==='speaker'?{'aria-label':'Read aloud'}:{}),shape,action:shape==='speaker'?'audio':shape,parentElement:row,
       compareDocumentPosition(other){return icons.indexOf(other)>icons.indexOf(this)?4:2;},
       box:{left:500+i*32,right:532+i*32,width:32,height:32,top:y-16,bottom:y+16},
-      getBoundingClientRect(){return {...this.box};},
+      getBoundingClientRect(){const offset=scrollFixture?.scroller.scrollTop||0;return {...this.box,top:this.box.top-offset,bottom:this.box.bottom-offset};},
       querySelector(query){return query==='svg'?{querySelectorAll:selectors=>
         this.svgKind==='rect'&&!selectors.split(',').includes('rect')?[]:[{getAttribute:key=>key==='href'?'#'+this.shape:null}]}:null;}
     }));
@@ -120,6 +122,7 @@ async function browser(mode='native',actionCount=6,edgeShapes=null){
     get visibilityState(){return m.hidden?'hidden':'visible';},hasFocus:()=>m.focus,
     createElement:tag=>({...element(tag.toUpperCase()),style:{},remove(){this.isConnected=false;}}),
     querySelectorAll:q=>{
+      if(q==='main,[role="main"]'&&scrollFixture)return scrollFixture.panels;
       if(q==='[role="dialog"],[role="alertdialog"],[aria-modal="true"]')return m.dialog?[modalDialog]:[];
       if(q==='button,[role="button"]')return [...icons,...enabledSends(),...(m.busy?[composerStop]:[])];
       if(q.startsWith('button[data-testid="good-response'))return pairs;
@@ -171,7 +174,7 @@ async function browser(mode='native',actionCount=6,edgeShapes=null){
   const mountContent=()=>{
     const content=vm.createContext({document,location,chrome:contentChrome,URL,crypto,TextEncoder,
       Date:{now:()=>m.now},MutationObserver:Observer,HTMLTextAreaElement:TextArea,
-      InputEvent:class{constructor(type){this.type=type;}},getComputedStyle:()=>({}),
+      InputEvent:class{constructor(type){this.type=type;}},getComputedStyle:el=>el.computedStyle||({}),
       window:{addEventListener:addWindowListener,innerHeight:1000,getSelection:()=>({removeAllRanges(){},addRange(){}})},setTimeout:setTimer,clearTimeout:clearTimer});
     for(const file of ['core.js','content.js'])vm.runInContext(read(file),content);
   };
@@ -222,6 +225,31 @@ async function browser(mode='native',actionCount=6,edgeShapes=null){
     for(const button of nodes)button.box={...button.box,top:y-16,bottom:y+16};
     mutate();
   };
+  // Opt-in geometry for scroll regressions. Existing cases keep their original
+  // DOM. Toolbar coordinates are content positions; the composer stays fixed.
+  const enableScrollLayout=({turnMarkers=false,outsideMain=false}={})=>{
+    Object.assign(document.body,element('BODY'));
+    const calls=[],sidebarCalls=[],main=element('MAIN'),scroller=element('DIV'),sidebar=element('ASIDE');
+    Object.assign(scroller,{computedStyle:{overflowY:'auto'},scrollTop:0,scrollHeight:600,clientHeight:600,
+      scrollTo(options){
+        calls.push({...options,at:m.now});
+        if(this.throwScroll)throw Error('Presentation-only scroll failure');
+        this.scrollTop=Math.max(0,Math.min(options.top,this.scrollHeight-this.clientHeight));
+      }});
+    Object.assign(sidebar,{parentElement:document.body,computedStyle:{overflowY:'auto'},scrollTop:0,scrollHeight:3000,clientHeight:600,
+      scrollTo(options){sidebarCalls.push({...options,at:m.now});throw Error('The conversation must not scroll a sidebar');}});
+    if(outsideMain){scroller.parentElement=document.body;main.parentElement=scroller;}
+    else{main.parentElement=document.body;scroller.parentElement=main;}
+    const contentRoot=outsideMain?main:scroller;
+    form.parentElement=main;
+    for(const nodes of toolbarRows)nodes[0].parentElement.parentElement=contentRoot;
+    const turn=element('ARTICLE',{'data-turn-id':'scroll-turn-000'});turn.parentElement=contentRoot;
+    Object.defineProperty(turn,'textContent',{get(){throw Error('Scrolling must not read the transcript');}});
+    scrollFixture={calls,sidebarCalls,main,scroller,sidebar,contentRoot,panels:[main],turns:turnMarkers?[turn]:[]};
+    main.querySelectorAll=query=>query.startsWith('article[data-turn-id]')?scrollFixture.turns:
+      query==='main,[role="main"]'?[]:document.querySelectorAll(query);
+    return scrollFixture;
+  };
   const visibility=visible=>{
     m.hidden=!visible;m.focus=visible;events.visibilitychange?.({type:'visibilitychange'});mutate();
   };
@@ -262,7 +290,7 @@ async function browser(mode='native',actionCount=6,edgeShapes=null){
     await settle();
   };
   return {m,get editor(){return editor;},get send(){return send;},location,tab,events,at,advance,arm,finish,settle,mutate,batch,local,document,toolbarRows,composerStop,
-    setPlayback,audioControl,humanClick,humanSend,startGeneration,appendToolbar,remountComposer,remountToolbar,remountToolbarButton,remountSend,setEditorBox,placeToolbar,visibility,focus,dialog,tabUpdate,replaceDocument,
+    setPlayback,audioControl,humanClick,humanSend,startGeneration,appendToolbar,remountComposer,remountToolbar,remountToolbarButton,remountSend,setEditorBox,placeToolbar,enableScrollLayout,visibility,focus,dialog,tabUpdate,replaceDocument,
     pagehide:()=>windowEvents.pagehide?.({type:'pagehide',persisted:false}),contentRequest:contentCall,foreignControl:element('BUTTON',{'aria-label':'Search chats'}),
     get:()=>bgCall({type:'get'}),stop:()=>bgCall({type:'stop'}),expire:async()=>at(m.now+15000)};
 }
@@ -1506,4 +1534,69 @@ test('v0.6.9: an unknown title without any recognised primary identity cannot be
   h.m.now=130000;finishToolbar(h,5,'aria-label',row=>{delete row[0].attrs['aria-label'];row[0].attrs.title='Unclassified response action';});
   await h.at(240000);a.equal(h.m.clicks,1);a.equal((await h.get()).t.reason,'toolbar-unmatched');
   a.equal(h.local.nex040History.keys.length,1);
+});
+
+for(const [layout,options] of [
+  ['recognized turn container',{turnMarkers:true}],
+  ['toolbar-only conversation',{}],
+  ['toolbar-only conversation inside an outer scrollpane',{outsideMain:true}],
+])test('v0.6.13: '+layout+' follows two long replies and preserves the continuation interval',async()=>{
+  const h=await browser('toolbar',5),scroll=h.enableScrollLayout(options);
+  await firstToolbarSend(h);
+  const finishLong=(time,height)=>{
+    h.m.now=time;
+    h.batch(()=>{
+      scroll.scroller.scrollHeight=height;
+      h.finish(5);toolbarMetadata(h.toolbarRows.at(-1));
+      h.placeToolbar(height-150);
+    });
+  };
+  finishLong(130000,2000);
+  await h.advance(239999);a.equal(h.m.clicks,1,'scrolling must not advance the 120-second due time');
+  await toolbarSent(h,240000,2);
+  a.equal(scroll.scroller.scrollTop,1400,'the new reply controls must be brought above the fixed composer');
+  finishLong(250000,3400);
+  await h.advance(359999);a.equal(h.m.clicks,2);
+  await toolbarSent(h,360000,3);
+  a.equal(scroll.scroller.scrollTop,2800);
+  a.equal(scroll.calls.length,2,'each content growth requires one conversation scroll');
+  a.equal(scroll.sidebar.scrollTop,0);
+  a.equal(scroll.sidebarCalls.length,0,'a caught exception must not hide an attempted sidebar scroll');
+  await h.advance(480000);a.equal(h.m.clicks,3,'scrolling cannot resubmit the same reply or overlap generation');
+  a.equal(h.local.nex040History.keys.length,3);
+});
+
+for(const hold of ['unfocused','user draft','whitespace-only draft','disarmed','ambiguous main'])test('v0.6.13: scrolling respects '+hold,async()=>{
+  const h=await browser('toolbar',5),scroll=h.enableScrollLayout({turnMarkers:true});
+  toolbarMetadata(h.toolbarRows[0]);a.equal((await h.arm()).ok,true);
+  if(hold==='unfocused')h.focus(false);
+  if(hold==='user draft')h.editor.value='Keep my unsent work';
+  if(hold==='whitespace-only draft')h.editor.value=' \t\n ';
+  if(hold==='disarmed')await h.stop();
+  if(hold==='ambiguous main'){
+    const other=h.document.createElement('main');other.parentElement=h.document.body;scroll.panels.push(other);
+  }
+  h.m.now=5000;scroll.scroller.scrollHeight=1400;h.mutate();await h.settle();
+  a.equal(scroll.calls.length,0);
+  a.equal(scroll.scroller.scrollTop,0);
+  a.equal(scroll.sidebar.scrollTop,0);
+  a.equal(scroll.sidebarCalls.length,0);
+  a.equal(h.m.clicks,0);
+  if(hold==='user draft')a.equal(h.editor.value,'Keep my unsent work');
+  if(hold==='whitespace-only draft')a.equal(h.editor.value,' \t\n ');
+});
+
+test('v0.6.13: a post-send scroll exception cannot replace a verified send receipt',async()=>{
+  const h=await browser('toolbar',5),scroll=h.enableScrollLayout({turnMarkers:true});
+  toolbarMetadata(h.toolbarRows[0]);a.equal((await h.arm()).ok,true);
+  scroll.scroller.scrollHeight=800;
+  h.m.afterAuthorization=()=>{scroll.scroller.scrollHeight=1100;scroll.scroller.throwScroll=true;};
+  await h.at(120000);
+  a.equal(h.m.clicks,1,'Send itself succeeded and started observed generation');
+  a.equal(scroll.calls.length,2,'the first scroll succeeds and the forced post-send scroll throws');
+  const state=await h.get();
+  a.equal(state.sentCount,1,'a presentation failure must not erase a verified send');
+  a.equal(state.uncertain,false);a.equal(state.t.paused,false);
+  a.equal(h.local.nex040History.keys.length,1);
+  a.equal(scroll.sidebarCalls.length,0);
 });

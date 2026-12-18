@@ -8,7 +8,15 @@ The audited messages agree on their field names, identities and state transition
 
 The earlier mismatch screenshot did not display the version. The subsequent 22:31 SAST screenshot establishes matching popup/page code **0.6.8**, a valid latest five-action toolbar, and no active monitor. An older visible row has an extra control after Share. That supports investigating placement; it does not establish the extra control's accessible name or the exact earlier failed baseline.
 
-## Current v0.6.11 standing-approval review
+## Current v0.6.13 scrolling review
+
+The shared core, manifest, popup header and injection guard identify **0.6.13**. The new scroll path uses the same main conversation and already-bound reply controls as the toolbar-only detector; it no longer requires message IDs that this supported mode lacks. Only geometry and empty/nonempty composer state are inspected. No transcript, raw reply text or new permission message is added.
+
+The whole scroll helper is presentation-only: its failure cannot skip reply observation or overwrite a verified send receipt. It adds no command, reservation, timer, identity, retry or completion inference. Existing focus, quiet period, route, modal and Stop guards remain; it also preserves unsent drafts and excludes sidebars. The 120-second due time, one-use authorization, exact prepared reply, generation receipt and stored duplicate history are unchanged. Background and popup JavaScript, popup CSS, manifest permissions/loading order and the 994-character prompt are byte-identical to v0.6.12.
+
+The actual scripts pass **374/374** offline cases, including **9/9** focused scroll cases with three successive continuations and both inner and enclosing-main scrollpanes. The previous v0.6.12 scripts fail four of the original eight focused cases. These geometry/transport simulations are not installed Brave verification. A separate read-only source review found no blocking issue. See [the current evidence and next action](VERIFICATION.md) and [test report](verification/offline-tests.tap).
+
+## Retained v0.6.11 standing-approval review
 
 The shared core, manifest, popup header and injection guard identify **0.6.11**. The changed automatic instruction carries Jon's explicit standing approval for NEX and extension implementation, tests, fixes, installation, integration, commits, pushes, merges, deployment and publication to existing destinations at their current visibility. It removes the old blanket denial of new approval and instructs the receiving conversation not to request routine approval again. The [prompt policy](PROMPT_POLICY.md) records the supersession of older generic no-write language, the exact prompt and the separate handling of specific holds, owner claims and evidence requirements.
 
@@ -16,7 +24,7 @@ The prompt is **994 characters**, within the existing 1,000-character page limit
 
 Background and popup JavaScript are byte-identical to v0.6.10. Content changes only its injection guard; shared-core decisions outside the prompt and version are unchanged. Browser permissions, load order, manual JSON, the 120-second interval, exact-message binding, reservations, one-use send authorization, receipts, Stop and recovery remain intact. Those transport checks do not interpret or grant project-development approval. The release gate also rejects stale v0.6.10 page code.
 
-The executed suite passes **363/363**, including **176/176 integrated content/background cases** and **62/62 state cases**, with the revised prompt in place. The existing prompt contract assertion now checks standing approval and its actual scope instead of enforcing the superseded denial. These are offline compatibility and contract results, not evidence of improved model behaviour or installed-browser operation. See [the current report](verification/offline-tests.tap) and [verification record](VERIFICATION.md).
+The executed suite passes **363/363**, including **176/176 integrated content/background cases** and **62/62 state cases**, with the revised prompt in place. The existing prompt contract assertion now checks standing approval and its actual scope instead of enforcing the superseded denial. These are offline compatibility and contract results, not evidence of improved model behaviour or installed-browser operation. See [the preserved v0.6.11 report](verification/v0.6.11-offline-tests.tap) and [verification record](VERIFICATION.md).
 
 ## Retained v0.6.10 prompt review
 

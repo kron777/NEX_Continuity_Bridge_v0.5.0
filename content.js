@@ -1,7 +1,7 @@
 (() => {
   'use strict';
-  if (globalThis.__nexBridgeV0612) return;
-  globalThis.__nexBridgeV0612 = true;
+  if (globalThis.__nexBridgeV0613) return;
+  globalThis.__nexBridgeV0613 = true;
   const core = globalThis.NexBridgeCore;
   let armed = false;
   let armedPath = null;
@@ -713,24 +713,41 @@
   // Scroll only the active conversation, never click or focus a control.
   let lastAutoScroll=0;
   function followConversation(force=false){
-    if(!armed||!autoMode||stopped||route()!==armedPath||composing||
-       document.visibilityState!=='visible'||!document.hasFocus()||
-       Date.now()<quietUntil||one(modalScope))return;
-    if(!force&&Date.now()-lastAutoScroll<1000)return;
-    const panels=visibleAll(document,'main,[role="main"]').filter(el=>!el.parentElement?.closest('main,[role="main"]'));
-    if(panels.length!==1)return;
-    const turns=visibleAll(panels[0],'article[data-turn-id],section[data-turn-id],[data-testid^="conversation-turn-"],section[data-turn],article[data-turn]');
-    const end=turns.at(-1);
-    if(!end?.isConnected)return;
-    for(let el=end.parentElement;el&&el!==document.body;el=el.parentElement){
-      if(!panels[0].contains(el)&&el!==panels[0])break;
-      if(!/^(auto|scroll|overlay)$/.test(getComputedStyle(el).overflowY)||el.scrollHeight<=el.clientHeight+4)continue;
-      if(el.scrollHeight-el.clientHeight-el.scrollTop>4){
-        lastAutoScroll=Date.now();
-        el.scrollTo({top:el.scrollHeight,behavior:'instant'});
+    // Presentation assistance must never interrupt reply observation or turn a
+    // confirmed Send receipt into an uncertain result when a layout API fails.
+    try{
+      if(!armed||!autoMode||stopped||route()!==armedPath||composing||
+         document.visibilityState!=='visible'||!document.hasFocus()||
+         Date.now()<quietUntil||one(modalScope))return;
+      if(!force&&Date.now()-lastAutoScroll<1000)return;
+      const panels=visibleAll(document,'main,[role="main"]').filter(el=>!el.parentElement?.closest('main,[role="main"]'));
+      if(panels.length!==1)return;
+      const main=panels[0],editors=findEditor().found,editor=editors[0];
+      if(editors.length!==1||!editor?.isConnected||!main.contains(editor)||
+         visibleAll(document,editable).filter(candidate).length!==1)return;
+      const draft=String(editor.tagName==='TEXTAREA'?editor.value:editor.textContent||'');
+      if(draft.replace(/[\u200B-\u200D\uFEFF]/g,'')||attachmentPresent(editor))return;
+      const turns=visibleAll(main,'article[data-turn-id],section[data-turn-id],[data-testid^="conversation-turn-"],section[data-turn],article[data-turn]');
+      // Toolbar-only layouts deliberately have no structural turn ID. Reuse
+      // their already-bound controls without requiring an in-viewport row.
+      const anchors=[turns.at(-1),cycle?.candidate?.end,cycle?.end,cycle?.anchor,
+        initialCandidate?.end,kickoffMarker?.end,template?.node];
+      if(!rowMode)anchors.push(pairs().at(-1));
+      const end=anchors.find(node=>node?.isConnected&&main.contains(node)&&
+        !node.closest('aside,nav,[role="complementary"],[role="navigation"],[role="dialog"],[data-testid*="canvas"],pre,code'));
+      if(!end)return;
+      for(let el=end.parentElement;el&&el!==document.body;el=el.parentElement){
+        // The conversation scrollpane can also enclose main. Only ancestors
+        // of the bound reply are eligible; never inspect sibling sidebars.
+        if(el!==main&&!main.contains(el)&&!el.contains(main))break;
+        if(!/^(auto|scroll|overlay)$/.test(getComputedStyle(el).overflowY)||el.scrollHeight<=el.clientHeight+4)continue;
+        if(el.scrollHeight-el.clientHeight-el.scrollTop>4){
+          lastAutoScroll=Date.now();
+          el.scrollTo({top:el.scrollHeight,behavior:'instant'});
+        }
+        return;
       }
-      return;
-    }
+    }catch{/* Scrolling is optional; the original monitor and receipt continue. */}
   }
   document.addEventListener('wheel',e=>{if(e.isTrusted)quietUntil=Date.now()+12000;},{capture:true,passive:true});
   function onUIChange(){followConversation();observeBusy();requestRecovery();}
