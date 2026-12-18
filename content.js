@@ -1,7 +1,7 @@
 (() => {
   'use strict';
-  if (globalThis.__nexBridgeV0611) return;
-  globalThis.__nexBridgeV0611 = true;
+  if (globalThis.__nexBridgeV0612) return;
+  globalThis.__nexBridgeV0612 = true;
   const core = globalThis.NexBridgeCore;
   let armed = false;
   let armedPath = null;
@@ -290,7 +290,9 @@
     },15000);
     try{fresh.send.click();receipt.check();}
     catch{receipt.finish('send-unconfirmed');}
-    return await receipt.promise||'send-unconfirmed';
+    const outcome=await receipt.promise||'send-unconfirmed';
+    if(outcome==='sent')followConversation(true);
+    return outcome;
   }
   // Only structural markers on the last turn. No turn text, HTML, transcript or credentials.
   function marker(){
@@ -708,7 +710,30 @@
   });
   window.addEventListener('focus',()=>{if(armed)onUIChange();});
   document.addEventListener('focusin',()=>{if(armed)onUIChange();},true);
-  function onUIChange(){observeBusy();requestRecovery();}
+  // Scroll only the active conversation, never click or focus a control.
+  let lastAutoScroll=0;
+  function followConversation(force=false){
+    if(!armed||!autoMode||stopped||route()!==armedPath||composing||
+       document.visibilityState!=='visible'||!document.hasFocus()||
+       Date.now()<quietUntil||one(modalScope))return;
+    if(!force&&Date.now()-lastAutoScroll<1000)return;
+    const panels=visibleAll(document,'main,[role="main"]').filter(el=>!el.parentElement?.closest('main,[role="main"]'));
+    if(panels.length!==1)return;
+    const turns=visibleAll(panels[0],'article[data-turn-id],section[data-turn-id],[data-testid^="conversation-turn-"],section[data-turn],article[data-turn]');
+    const end=turns.at(-1);
+    if(!end?.isConnected)return;
+    for(let el=end.parentElement;el&&el!==document.body;el=el.parentElement){
+      if(!panels[0].contains(el)&&el!==panels[0])break;
+      if(!/^(auto|scroll|overlay)$/.test(getComputedStyle(el).overflowY)||el.scrollHeight<=el.clientHeight+4)continue;
+      if(el.scrollHeight-el.clientHeight-el.scrollTop>4){
+        lastAutoScroll=Date.now();
+        el.scrollTo({top:el.scrollHeight,behavior:'instant'});
+      }
+      return;
+    }
+  }
+  document.addEventListener('wheel',e=>{if(e.isTrusted)quietUntil=Date.now()+12000;},{capture:true,passive:true});
+  function onUIChange(){followConversation();observeBusy();requestRecovery();}
   function activeMarker(){
     if(!local)return marker();
     if(kickoffMarker){
@@ -835,6 +860,7 @@
     try{
       const path=route();
       if(path!==armedPath)return interrupt('changed','route-changed');
+      followConversation(true);
       let {kind,reason}=sampleState();
       if(autoMode&&local&&kind==='ready'){
         observeBusy();
