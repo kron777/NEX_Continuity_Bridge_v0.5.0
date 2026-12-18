@@ -1,16 +1,28 @@
 ![NEX Continuity Bridge](assets/bridge.svg)
 
-# NEX Continuity Bridge · v0.6.15
+# NEX Continuity Bridge · v0.6.16
 
 A Brave extension that keeps one selected **NEX Phase 0** conversation moving. It checks roughly every **120 seconds** and can automatically prepare and send the next continuation after a reply finishes. The original draft and reminder modes remain available.
 
-**Status · 18 December 2026:** v0.6.15 repairs continuation stalls after a document preview closes or focus returns to the conversation. It retains streaming bottom-following and the two-minute deadline. **447/447 offline checks pass.** Check input now identifies the focused item using bounded categories. The standing-approval prompt is unchanged. Installed v0.6.15 operation remains unverified. See [the evidence record](VERIFICATION.md) and [protocol audit](PROTOCOL.md).
+**Status · 18 December 2026:** v0.6.16 repairs a reproduced false-warning boundary: an alert wrapper can include quoted message, draft or hidden text. The detector now reads bounded visible interface text and preserves real warnings beside excluded content. **478/478 offline tests pass**, with **20/20 independent guard probes**. Existing warning pauses and Stop remain in force until an explicit restart passes fresh checks. The supplied v0.6.15 screenshot does not establish the original trigger; installed v0.6.16 recovery remains unverified. See [the evidence record](VERIFICATION.md).
 
 **[Current source ZIP](https://github.com/kron777/NEX_Continuity_Bridge_v0.5.0/archive/refs/heads/auto-continuation-120s-v0.6.0.zip)** · [Install](#install-in-brave) · [Automatic continuation](#automatic-continuation) · [Manual modes](#manual-draft-and-reminder-modes) · [Troubleshooting](#troubleshooting) · [Tests](#tests-and-verification)
 
 > **Choose how this chat continues.** Enable **Automatically send the next continuation** to send the displayed prompt automatically. Leave it off to review and send each draft yourself. Automatic mode waits while a reply is running and does not start overlapping requests.
 
-## What v0.6.15 fixes
+## What v0.6.16 fixes
+
+The latest supplied screenshots show **v0.6.15**, **PAUSED · Conversation full · save a checkpoint**, and **two sent / two prepared**. That headline is a saved monitor state. A warning pause stays in place even if the warning later disappears; it does not prove the chat is currently full.
+
+A source defect was reproduced separately. The old reader selected interface alerts but read each container's entire text, including any message, draft or hidden descendants. The new reader excludes recognised message containers and editable fields before inspecting their text or children. It retains genuine warning text beside those elements, including inside the composer outside its editor. Hidden content, display-contents layouts and unavailable or oversized structures have explicit controls. Inspection, reply observation and send confirmation use the same bounded result.
+
+**Recovery for an existing HOLD:** finish the current reply, keep any personal draft safe, then use **Check input** and **Start automatic continuation** when the composer is clear and there is no current service warning. Start performs the current warning, version, completed-reply and draft checks again. Close the popup to restore page focus. A real warning still blocks startup. The repair never clears a prior warning or Stop automatically, and it never retries an uncertain send.
+
+**Evidence:** all 30 new alert-boundary cases pass. The same fixtures on unchanged v0.6.15 give 5 passes and 25 failures, including new privacy and diagnostic expectations; these are not 25 observed live incidents. An independent audit passes 20 guard cases with zero aggregate alert-text or private-text reads. The full release suite passes 478 tests, including rejection of stale v0.6.15 page code. These run actual scripts with simulated UI, time and transport.
+
+**Installed check:** the existing Web extension-maintenance owner retains this check and PR #1 remains draft. The target Brave tab is controlled by another Browser session, so no live alert inspection, installation or successful recovery is claimed. Keep continuation replies plain text and keep document displays closed, as instructed. The 120-second cadence, exact standing prompt, permissions, background policy and Gate 0 pending are unchanged.
+
+## Retained v0.6.15 focus and document-return repair
 
 The installed v0.6.14 screenshots show two sent prompts, 89 checks and an overdue continuation, with **Dialog open**, **Chat tab is hidden**, then **Another control has focus**. The user's suggestion that a document preview could trigger this was reproduced: closing a preview can return focus to its link or an ordinary conversation container, which the old classifier treated as a competing control indefinitely.
 
@@ -124,7 +136,7 @@ An empty rich-text input can render as a line break. Version 0.6.0 could mistake
 2. Open `brave://extensions`. If you are upgrading, stop the previous monitor and disable the old copy first.
 3. Enable **Developer mode**, choose **Load unpacked**, and select the folder containing [manifest.json](manifest.json). If you replaced files in an existing unpacked installation, use its **Reload** button.
 4. Pin the **N** icon. Save any unsent work, then refresh the ChatGPT tab once so it loads the updated extension code.
-5. Open the extension and confirm that its header says **v0.6.15** and **Check input** reports page code **0.6.15** before starting it again. If the old version left its continuation in the input, review it and remove only that extension-created draft before re-arming; keep any other unsent work.
+5. Open the extension and confirm that its header says **v0.6.16** and **Check input** reports page code **0.6.16** before starting it again. If the old version left its continuation in the input, review it and remove only that extension-created draft before re-arming; keep any other unsent work.
 
 No build step, API key, desktop helper or external server is required. Keep the computer and browser running and the selected ChatGPT tab visible and focused. Browser sleep, suspension and timer throttling can delay a check.
 
@@ -206,7 +218,7 @@ The active tab and conversation path stay in session storage. Local storage hold
 
 ## Tests and verification
 
-This branch contains v0.6.15. See [VERIFICATION.md](VERIFICATION.md) for the tested scope, package identity and live status, [PROTOCOL.md](PROTOCOL.md) for the component contract audit, and [PROMPT_POLICY.md](PROMPT_POLICY.md) for the receiving workflow.
+This branch contains v0.6.16. See [VERIFICATION.md](VERIFICATION.md) for the tested scope, package identity and live status, [PROTOCOL.md](PROTOCOL.md) for the component contract audit, and [PROMPT_POLICY.md](PROMPT_POLICY.md) for the receiving workflow.
 
 With a recent Node.js version, run from the repository root:
 
@@ -214,12 +226,14 @@ With a recent Node.js version, run from the repository root:
 node --test --test-reporter=tap tests/*.test.cjs
 ```
 
-**447/447 offline checks passed for v0.6.15**, including **35 new integrated focus cases**, **four popup diagnostic cases**, and rejection of stale v0.6.14 page code. The [current TAP report](verification/offline-tests.tap), [unchanged v0.6.14 comparison](verification/v0.6.14-focus-comparison.tap), [independent focus audit](verification/v0.6.15-focus-review/focus_protocol_audit.json) and [verification record](VERIFICATION.md) preserve the executed evidence. Background logic, CSS, permissions, polling and the exact standing-approval prompt are unchanged. The [407-case v0.6.14 report](verification/v0.6.14-offline-tests.tap), [374-case v0.6.13 report](verification/v0.6.13-offline-tests.tap) and earlier reports are retained unchanged.
+**Current v0.6.16:** 478/478 offline tests pass; [current TAP](verification/offline-tests.tap), [30 targeted cases](verification/v0.6.16-alert-boundary.tap), [same-fixture v0.6.15 comparison](verification/v0.6.15-alert-comparison.tap), and [independent review](verification/v0.6.16-alert-review/independent-audit.json). The [447-case prior report](verification/v0.6.15-offline-tests.tap) is retained.
+
+**Historical v0.6.15: 447/447 offline checks passed**, including **35 new integrated focus cases**, **four popup diagnostic cases**, and rejection of stale v0.6.14 page code. The [current TAP report](verification/offline-tests.tap), [unchanged v0.6.14 comparison](verification/v0.6.14-focus-comparison.tap), [independent focus audit](verification/v0.6.15-focus-review/focus_protocol_audit.json) and [verification record](VERIFICATION.md) preserve the executed evidence. Background logic, CSS, permissions, polling and the exact standing-approval prompt are unchanged. The [407-case v0.6.14 report](verification/v0.6.14-offline-tests.tap), [374-case v0.6.13 report](verification/v0.6.13-offline-tests.tap) and earlier reports are retained unchanged.
 
 The same 22 new cases against the untouched v0.6.8 runtime produced **10 passes and 12 failures**. These include reproduced startup/continuation failures and new diagnostic/protection requirements; they are not 12 independently observed live incidents. The [comparison report](verification/v0.6.8-optional-regressions.tap), [original v0.6.8 full report](verification/v0.6.8-offline-tests.tap) and earlier evidence are retained.
 
-**The latest supplied screenshots confirm installed v0.6.14, two sent prompts and an overdue focus hold after dialog/hidden-tab entries.** They do not identify the exact live focused element. The document-return failure was reproduced in the actual scripts, but the 18 December direct inspection attempt found the target chat controlled by another Browser session. No live DOM inspection or v0.6.15 installation was performed. PR #1 remains draft pending the existing installed-browser check. No measured improvement in NEX outcomes is claimed.
+**Current installed evidence:** the new screenshots show popup v0.6.15 and the saved conversation-length pause after two sends. They do not show the page-script version or identify the triggering alert. The target tab remains controlled by another Browser session. PR #1 remains draft pending its existing installed-browser check; installed v0.6.16 success and NEX scientific improvement are not claimed.
 
-A complete live check must observe matching popup/page code v0.6.15, successive automatic continuations, recovery after opening and closing a document preview using its close control, no repeat submission for the same reply, preserved drafts, streaming bottom-following and a working Stop. Actual check and send times should be visible in **Local activity**.
+A complete live check must observe matching popup/page code v0.6.16, the current warning and composer state, successive automatic continuations, no repeat submission for the same reply, preserved drafts, streaming bottom-following and a working Stop. Keep document displays closed. The earlier document-return scenarios remain offline evidence only under the latest no-display instruction. Actual check and send times should be visible in **Local activity**.
 
 [Reply detection and continuation](content.js) · [Monitor and storage](background.js) · [Prompt and decision rules](core.js) · [Test cases](tests/)

@@ -1,7 +1,7 @@
 (() => {
   'use strict';
-  if (globalThis.__nexBridgeV0615) return;
-  globalThis.__nexBridgeV0615 = true;
+  if (globalThis.__nexBridgeV0616) return;
+  globalThis.__nexBridgeV0616 = true;
   const core = globalThis.NexBridgeCore;
   let armed = false;
   let armedPath = null;
@@ -49,6 +49,59 @@
   const visibleAll = (root, selectors) => [...root.querySelectorAll(selectors)].filter(visible);
   const controls = (root, selectors) => visibleAll(root, selectors).filter(outsideMessage);
   const one = selectors => controls(document, selectors)[0] || null;
+  const alertSelector='[role="alert"],[role="alertdialog"],[data-testid="toast"],[data-testid="error-message"]';
+  const alertExcluded=`${messageScope},section[data-turn-id],section[data-turn],${editable},input,select,script,style,template`;
+  function interfaceWarnings(){
+    // Alert containers may wrap messages or the composer. Read only interface
+    // text nodes, pruning those private subtrees before any text/child access.
+    // A genuine warning beside the editor or message remains eligible.
+    const texts=[];
+    let uncertain=false,remaining=256;
+    const hiddenBranch=el=>{
+      for(let node=el;node;node=node.parentElement){
+        if(--remaining<0)throw Error('Alert inspection bound');
+        if(node.matches('[hidden],[inert],[aria-hidden="true"]'))return true;
+        const style=getComputedStyle(node);
+        if(style.display==='none'||style.contentVisibility==='hidden')return true;
+      }
+      return false;
+    };
+    try{
+      const alerts=document.querySelectorAll(alertSelector);
+      let eligible=0;
+      for(const root of alerts){
+        if(root.closest(alertExcluded)||hiddenBranch(root))continue;
+        if(++eligible>32)throw Error('Alert count bound');
+        let text='',stack=[root];
+        while(stack.length){
+          if(--remaining<0)throw Error('Alert inspection bound');
+          const node=stack.pop();
+          if(node.nodeType===1){
+            if(node.closest(alertExcluded)||node.matches('[hidden],[inert],[aria-hidden="true"]'))continue;
+            const style=getComputedStyle(node);
+            if(style.display==='none'||style.contentVisibility==='hidden')continue;
+            if(node.shadowRoot)throw Error('Alert shadow content unavailable');
+            const children=node.childNodes;
+            if(!children||children.length>remaining)throw Error('Alert children unavailable');
+            for(let i=children.length-1;i>=0;i--)stack.push(children[i]);
+          }else if(node.nodeType===3){
+            const parent=node.parentElement;
+            if(!parent)throw Error('Alert text parent unavailable');
+            const style=getComputedStyle(parent);
+            // Visibility can be restored on a child of a hidden parent, while
+            // display:contents has no own box despite visible text children.
+            if(style.visibility==='hidden'||style.visibility==='collapse'||
+               (!parent.getClientRects().length&&style.display!=='contents'))continue;
+            const value=node.nodeValue;
+            if(typeof value!=='string'||text.length+value.length>512)throw Error('Alert text bound');
+            text+=value;
+          }else if(node.nodeType!==8)throw Error('Alert node unavailable');
+        }
+        if(text.trim())texts.push(text);
+      }
+    }catch{uncertain=true;}
+    return {texts,uncertain,present:uncertain||texts.length>0};
+  }
   // An actual overlay remains a UI barrier even when a document component
   // renders it inside an assistant article rather than in a body portal.
   const activeDialog=()=>visibleAll(document,modalScope)[0]||null;
@@ -223,11 +276,12 @@
   function inspectUI(includeEditor = false, expectedDraft = null) {
     // Only inspect controls and bounded explicit interface alerts; never enumerate chat messages.
     const result = (kind, reason) => ({kind, reason});
-    const alerts = controls(document, '[role="alert"],[role="alertdialog"],[data-testid="toast"],[data-testid="error-message"]');
-    const kinds = new Set(alerts.map(el => core.alertKind((el.textContent || '').slice(0,512))));
+    const alerts=interfaceWarnings();
+    const kinds=new Set(alerts.texts.map(core.alertKind));
     for (const kind of ['limit', 'length', 'error']) if (kinds.has(kind)) return result(kind, 'interface-warning');
     if (stopped) return result('stopped','stop');
-    if (alerts.some(el=>(el.textContent||'').trim())) return result('error','alert');
+    if(alerts.uncertain)return result('unknown','inspection-error');
+    if(alerts.present)return result('error','alert');
     if (generationControl()) return result('running', 'generation-control');
     if (activeDialog()) return result('dialog', 'dialog-open');
     if(one('[data-testid*="tool-progress"],[data-testid="composer-tool-running"],[data-testid="canvas-panel"],[data-testid="canvas-container"],[data-testid="login-button"],[data-testid="challenge"]')) return result('unknown','composer-busy');
@@ -358,7 +412,7 @@
       if(!armed||stopped||arm!==request.arm||route()!==request.path)return 'send-unconfirmed';
       const editors=findEditor().found;
       if(!fresh.editor.isConnected||editors.length!==1||editors[0]!==fresh.editor||visibleAll(document,editable).filter(candidate).length!==1)return 'send-unconfirmed';
-      if(controls(document,'[role="alert"],[role="alertdialog"],[data-testid="toast"],[data-testid="error-message"]').some(el=>el.textContent?.trim()))return 'send-unconfirmed';
+      if(interfaceWarnings().present)return 'send-unconfirmed';
       if(generationControl())sawGeneration=true;
       if(sawGeneration&&!editorText(fresh.editor).trim())return 'sent';
       return null;
@@ -701,7 +755,7 @@
     // Focus return is a page/UI observation, including stable native-ID mode;
     // only the reply-toolbar tracking below is restricted to local fallback.
     if(!local&&!reminders)return;
-    if(controls(document,'[role="alert"],[role="alertdialog"],[data-testid="toast"],[data-testid="error-message"]').some(x=>x.textContent?.trim())){
+    if(interfaceWarnings().present){
       resetCycle();initialCandidate=null;trackingReason='tracking-lost';return;
     }
     if(modal){

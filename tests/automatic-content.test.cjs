@@ -13,7 +13,7 @@ async function browser(mode='native',actionCount=6,edgeShapes=null){
   const route='/c/automatic-test',url='https://chatgpt.com'+route;
   const location={href:url},events={},windowEvents={},tabEvents={},listeners=new Map(),windowListeners=new Map(),observers=new Set(),sizeObservers=new Set(),timers=new Map(),local={},session={};
   let sequence=0,backgroundListener,contentListener;
-  const base={isConnected:true,getClientRects:()=>[1],closest:()=>null,getAttribute:()=>null,
+  const base={nodeType:1,childNodes:[],isConnected:true,getClientRects:()=>[1],closest:()=>null,getAttribute:()=>null,
     matches:()=>false,querySelectorAll:()=>[],querySelector:()=>null};
   // Match the tag/attribute selectors used by these controls. The same real
   // aria-label="Stop" is present in both the composer and a reply toolbar.
@@ -86,6 +86,10 @@ async function browser(mode='native',actionCount=6,edgeShapes=null){
   const nativeTurn=turn;
   Object.defineProperty(turn,'textContent',{get(){throw Error('Transcript must not be read');}});
   const modalDialog=element('DIV',{'role':'dialog','aria-modal':'true'});
+  const textNode=(value,parent)=>({nodeType:3,nodeValue:value,parentElement:parent});
+  const alertNode=(value,attrs={role:'alert'})=>{
+    const node=element('DIV',attrs);node.textContent=value;node.childNodes=[textNode(value,node)];return node;
+  };
   const icons=[],pairs=[],toolbarRows=[];
   let scrollFixture=null;
   function addPair(){const b={...base};b.parentElement={querySelectorAll:()=>[b]};pairs.push(b);return b;}
@@ -130,7 +134,7 @@ async function browser(mode='native',actionCount=6,edgeShapes=null){
       if(q.startsWith('main '))return m.mode==='native'?[turn]:[];
       if(q.startsWith('#prompt-textarea')||q.startsWith('textarea'))return m.dual?[editor,{...editor}]:[editor];
       if(q.startsWith('button'))return [...icons,...enabledSends(),...(m.busy?[composerStop]:[])].filter(control=>matches(control,q));
-      if(q.startsWith('[role="alert"]'))return [...(m.warning?[{...base,textContent:m.warning}]:[]),...(m.dialog&&matches(modalDialog,q)?[modalDialog]:[])];
+      if(q.startsWith('[role="alert"]'))return [...(m.warning?[alertNode(m.warning)]:[]),...(m.alertNodes||[]),...(m.dialog&&matches(modalDialog,q)?[modalDialog]:[])];
       if(q==='form')return [form];
       return [];
     }};
@@ -272,7 +276,7 @@ async function browser(mode='native',actionCount=6,edgeShapes=null){
   const dialog=(open,warning='',native=false,notify=true)=>{
     m.dialog=open;modalDialog.tagName=native?'DIALOG':'DIV';
     modalDialog.attrs=native?(open?{open:''}:{}):{role:warning?'alertdialog':'dialog','aria-modal':'true'};
-    modalDialog.textContent=warning;if(notify)mutate();
+    modalDialog.textContent=warning;modalDialog.childNodes=[textNode(warning,modalDialog)];if(notify)mutate();
   };
   const focus=focused=>{
     m.focus=focused;
@@ -309,7 +313,7 @@ async function browser(mode='native',actionCount=6,edgeShapes=null){
     else startGeneration();
     await settle();
   };
-  return {m,get editor(){return editor;},get send(){return send;},location,tab,events,at,advance,arm,finish,settle,mutate,mutateAttribute,batch,resize,local,document,toolbarRows,composerStop,modalDialog,
+  return {m,element,textNode,alertNode,get editor(){return editor;},get send(){return send;},location,tab,events,at,advance,arm,finish,settle,mutate,mutateAttribute,batch,resize,local,document,toolbarRows,composerStop,modalDialog,
     setPlayback,audioControl,humanClick,humanSend,startGeneration,appendToolbar,remountComposer,remountToolbar,remountToolbarButton,remountSend,setEditorBox,placeToolbar,enableScrollLayout,visibility,focus,dialog,tabUpdate,replaceDocument,
     pagehide:()=>windowEvents.pagehide?.({type:'pagehide',persisted:false}),contentRequest:contentCall,foreignControl:element('BUTTON',{'aria-label':'Search chats'}),
     get:()=>bgCall({type:'get'}),stop:()=>bgCall({type:'stop'}),expire:async()=>at(m.now+15000)};
@@ -1937,4 +1941,117 @@ test('v0.6.15: an actual preview inside an assistant article blocks until closed
   await twoSendsAndFinishedReply(h);h.dialog(true);await h.advance(375000);
   a.equal(h.m.clicks,2);a.equal((await h.get()).t.kind,'dialog');
   h.m.now=380000;h.dialog(false);await h.advance(395000);a.equal(h.m.clicks,3);
+});
+
+// Alert-container regressions: fixtures expose real child/text-node boundaries
+// while executing the unchanged background protocol and actual content script.
+function alertChildren(h,children,attrs={role:'alert'}){
+  const root=h.element('DIV',attrs);root.childNodes=children;
+  for(const node of children)node.parentElement=root;
+  Object.defineProperty(root,'textContent',{get(){throw Error('Aggregate alert text must not be read');}});
+  return root;
+}
+function privateAlertChild(h,tag='ARTICLE',attrs={'data-message-author-role':'assistant'}){
+  const node=h.element(tag,attrs);
+  Object.defineProperty(node,'textContent',{get(){throw Error('Private message or draft text read');}});
+  Object.defineProperty(node,'childNodes',{get(){throw Error('Private subtree traversed');}});
+  return node;
+}
+for(const mode of ['native','toolbar']){
+  test('alert boundary: '+mode+' message-only wrapper permits two sends without reading the transcript',async()=>{
+    const h=await browser(mode);h.m.alertNodes=[alertChildren(h,[privateAlertChild(h)])];
+    a.equal((await h.arm()).ok,true);await h.at(120000);a.equal(h.m.clicks,1);
+    h.finish();await h.at(240000);a.equal(h.m.clicks,2);a.equal((await h.get()).sentCount,2);
+    a.equal((await h.get()).uncertain,false);
+  });
+  test('alert boundary: '+mode+' current rich-text draft is preserved without becoming a length warning',async()=>{
+    const h=await browser(mode),phrase='Private draft: this conversation is too long';
+    const rich=h.element('DIV',{contenteditable:'true'}),form=h.editor.parentElement;
+    Object.assign(h.editor,{tagName:'DIV',isContentEditable:true,textContent:phrase,attrs:rich.attrs,
+      matches:rich.matches,getAttribute:rich.getAttribute});
+    Object.defineProperty(h.editor,'childNodes',{get(){throw Error('Draft subtree traversed for alerts');}});
+    form.childNodes=[h.editor];h.m.alertNodes=[alertChildren(h,[form])];
+    const result=await h.arm();a.equal(result.ok,false);a.equal(result.reason,'draft-present');
+    a.equal(h.editor.textContent,phrase);a.equal(h.m.clicks,0);
+  });
+  test('alert boundary: '+mode+' mixed message wrapper retains genuine length warning',async()=>{
+    const h=await browser(mode),warning=h.element('SPAN');
+    warning.childNodes=[h.textNode('This conversation is too long',warning)];
+    h.m.alertNodes=[alertChildren(h,[privateAlertChild(h),warning])];
+    const result=await h.arm();a.equal(result.ok,false);a.equal(result.reason,'length');a.equal(h.m.clicks,0);
+  });
+  test('alert boundary: '+mode+' genuine warning inside composer remains a length warning',async()=>{
+    const h=await browser(mode),warning=h.alertNode('This conversation is too long');
+    warning.parentElement=h.editor.parentElement;h.m.alertNodes=[warning];
+    const result=await h.arm();a.equal(result.ok,false);a.equal(result.reason,'length');a.equal(h.m.clicks,0);
+  });
+  test('alert boundary: '+mode+' independent warning survives a private-only wrapper',async()=>{
+    const h=await browser(mode);
+    h.m.alertNodes=[alertChildren(h,[privateAlertChild(h)]),h.alertNode('Usage limit reached')];
+    const result=await h.arm();a.equal(result.ok,false);a.equal(result.reason,'limit');a.equal(h.m.clicks,0);
+  });
+}
+for(const [name,attrs,style] of [
+  ['hidden',{hidden:''},{}],['aria-hidden',{'aria-hidden':'true'},{}],['inert',{inert:''},{}],
+  ['display none',{}, {display:'none'}],['content visibility hidden',{}, {contentVisibility:'hidden'}]
+])test('alert boundary: '+name+' subtree is pruned before text access',async()=>{
+  const h=await browser('toolbar'),hidden=privateAlertChild(h,'DIV',attrs);hidden.computedStyle=style;
+  h.m.alertNodes=[alertChildren(h,[hidden])];a.equal((await h.arm()).ok,true);
+  await h.at(120000);a.equal(h.m.clicks,1);a.equal((await h.get()).uncertain,false);
+});
+test('alert boundary: visibility-hidden own text is ignored but visible child warning survives',async()=>{
+  const h=await browser(),wrapper=h.element('DIV'),child=h.element('SPAN');
+  wrapper.computedStyle={visibility:'hidden'};child.computedStyle={visibility:'visible'};
+  child.parentElement=wrapper;child.childNodes=[h.textNode('This conversation is too long',child)];
+  wrapper.childNodes=[h.textNode('Usage limit reached',wrapper),child];
+  h.m.alertNodes=[alertChildren(h,[wrapper])];
+  const result=await h.arm();a.equal(result.reason,'length');a.equal(h.m.clicks,0);
+});
+test('alert boundary: display-contents wrapper retains rendered warning text',async()=>{
+  const h=await browser(),wrapper=h.element('SPAN');wrapper.computedStyle={display:'contents'};
+  wrapper.getClientRects=()=>[];wrapper.childNodes=[h.textNode('This conversation is too long',wrapper)];
+  h.m.alertNodes=[alertChildren(h,[wrapper])];a.equal((await h.arm()).reason,'length');
+});
+for(const [name,build] of [
+  ['text limit',h=>h.alertNode(' '.repeat(513))],
+  ['node limit',h=>alertChildren(h,Array.from({length:257},()=>h.element('SPAN')))],
+  ['unknown node',h=>alertChildren(h,[{nodeType:11}])],
+  ['unreadable text',h=>{const node=h.alertNode('');Object.defineProperty(node.childNodes[0],'nodeValue',{get(){throw Error('Text unavailable');}});return node;}],
+  ['shadow content',h=>{const node=h.alertNode('');node.shadowRoot={};return node;}]
+])test('alert boundary: '+name+' blocks without inventing a conversation-length diagnosis',async()=>{
+  const h=await browser();h.m.alertNodes=[build(h)];
+  const result=await h.arm();a.equal(result.ok,false);a.equal(result.reason,'inspection-error');a.equal(h.m.clicks,0);
+});
+test('alert boundary: too many alerts block without sending',async()=>{
+  const h=await browser();h.m.alertNodes=Array.from({length:33},()=>h.alertNode(''));
+  const result=await h.arm();a.equal(result.ok,false);a.equal(result.reason,'inspection-error');a.equal(h.m.clicks,0);
+});
+test('alert boundary: genuine length pause remains after warning disappears and needs explicit rearm',async()=>{
+  const h=await browser();a.equal((await h.arm()).ok,true);await h.at(120000);h.finish();await h.at(240000);
+  h.m.warning='This conversation is too long';h.finish();await h.at(360000);
+  const paused=await h.get();a.equal(paused.t.kind,'length');a.equal(paused.t.paused,true);a.equal(paused.sentCount,2);
+  h.m.warning='';h.finish();await h.at(480000);a.equal((await h.get()).t.paused,true);a.equal(h.m.clicks,2);
+  a.equal((await h.arm()).ok,true);await h.at(600000);a.equal(h.m.clicks,3);
+});
+test('alert boundary: clearing irrelevant wrapper does not undo explicit Stop',async()=>{
+  const h=await browser('toolbar');h.m.alertNodes=[alertChildren(h,[privateAlertChild(h)])];
+  a.equal((await h.arm()).ok,true);await h.stop();h.m.alertNodes=[];h.mutate();await h.at(600000);
+  a.equal((await h.get()).t,null);a.equal(h.m.clicks,0);
+});
+
+for(const attrs of [{'data-turn-id':'assistant-turn-001'},{'data-turn':'assistant'},{'data-turn':'user','data-turn-id':'user-turn-001'}])
+test('alert boundary: recognized section turn '+JSON.stringify(attrs)+' is pruned before text access',async()=>{
+  const h=await browser('toolbar');h.m.alertNodes=[alertChildren(h,[privateAlertChild(h,'SECTION',attrs)])];
+  a.equal((await h.arm()).ok,true);await h.at(120000);a.equal(h.m.clicks,1);a.equal((await h.get()).uncertain,false);
+});
+
+test('alert boundary: many message-owned alerts do not consume the interface alert limit',async()=>{
+  const h=await browser('toolbar');h.m.alertNodes=Array.from({length:40},()=>{
+    const alert=h.alertNode('This conversation is too long');alert.parentElement=privateAlertChild(h);return alert;
+  });
+  a.equal((await h.arm()).ok,true);await h.at(120000);a.equal(h.m.clicks,1);
+});
+test('alert boundary: many hidden alerts do not consume the interface alert limit',async()=>{
+  const h=await browser('toolbar');h.m.alertNodes=Array.from({length:40},()=>h.alertNode('This conversation is too long',{role:'alert',hidden:''}));
+  a.equal((await h.arm()).ok,true);await h.at(120000);a.equal(h.m.clicks,1);
 });

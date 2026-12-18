@@ -1,0 +1,73 @@
+{
+  "version": "0.6.16",
+  "base_commit": "1d37ab64cd6d3a229701c862dc57672e47a63e84",
+  "base_tree": "50ed094f48de21d3bf8b71a033c583db0f00e69f",
+  "owner": "existing Web extension-maintenance lane",
+  "status": "source verified; installed verification pending; draft PR1 retained",
+  "tests": {
+    "release_passed": 478,
+    "release_failed": 0,
+    "targeted_passed": 30,
+    "baseline_same_fixtures": {
+      "passed": 5,
+      "failed": 25
+    },
+    "independent_guards_passed": 20
+  },
+  "limits": [
+    "simulated UI, time and transport",
+    "original installed trigger unproven",
+    "no live install or recovery",
+    "saved terminal pause and Stop are not cleared automatically",
+    "no document displays",
+    "Gate0 pending; zero NEX scientific credit"
+  ],
+  "reviewed_content_sha256": "6c3a222b4ef16abd101c3984837a963bf18bb72204ccc09a9e1e9effd920b6e6",
+  "release_changes_to_reviewed_content": "Only injection identity0615->0616",
+  "files": {
+    "content.js": {
+      "bytes": 74789,
+      "sha256": "c7ba75f8e6ed3f540fc526c8c7c0f791e9272833f8d0a931d2b7c83db14bd6a0"
+    },
+    "core.js": {
+      "bytes": 9854,
+      "sha256": "41d786668fb3adfc3f689a41ecfd4b8393849704ab5f275c5b14d28177e725ea"
+    },
+    "background.js": {
+      "bytes": 16050,
+      "sha256": "89bb0b3614fcb7fc5234c13361882ce22509bcb70a2aca65f0d8842bc2fae0dc"
+    },
+    "popup.js": {
+      "bytes": 12727,
+      "sha256": "30fd4c89d02cc28eeea44396c72cc4a2186f9c0c0d69a439ddf521ce27970769"
+    },
+    "popup.html": {
+      "bytes": 2667,
+      "sha256": "73c219f4374a47d9676a13001d98c3b3899cbdca56b17416c5f4fc999d056e3f"
+    },
+    "manifest.json": {
+      "bytes": 825,
+      "sha256": "9b91bb4a5fbf773b5a51db9e859bd5c59b6c8005a40bf20b74e77e8b4db79de3"
+    },
+    "tests/automatic-content.test.cjs": {
+      "bytes": 126970,
+      "sha256": "079e5285388ce7215d7e315198753719ac32bbd0455ff796bbdbe5c486f48727"
+    },
+    "tests/content.test.cjs": {
+      "bytes": 20471,
+      "sha256": "1ab084141bba4c03440cd0e01453bd1bdd17194bd15070dc96730360e6503aac"
+    },
+    "tests/automatic-state.test.cjs": {
+      "bytes": 33411,
+      "sha256": "b9fd3609cb0ce614dcf88eb07622d5efb3c5185671e548137058efd981107a81"
+    },
+    "tests/bridge.test.cjs": {
+      "bytes": 9469,
+      "sha256": "b0777a60a3ad9f6bf80dc62b074134c353e25330e251970298ad7491febf7f06"
+    },
+    "verification/offline-tests.tap": {
+      "bytes": 98752,
+      "sha256": "aba9131e1fcf641c200c9e150baedde02a4464284d8c6f8091cfa04e10b24b84"
+    }
+  }
+}

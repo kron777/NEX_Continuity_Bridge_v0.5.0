@@ -1,0 +1,45 @@
+{
+  "task": "EXT-V0616-ALERT-TEXT-BOUNDARY",
+  "date_sast": "2026-12-18",
+  "owner": "existing Web extension-maintenance lane",
+  "repository": "kron777/NEX_Continuity_Bridge_v0.5.0",
+  "base_commit": "1d37ab64cd6d3a229701c862dc57672e47a63e84",
+  "base_tree": "50ed094f48de21d3bf8b71a033c583db0f00e69f",
+  "existing_draft_pr": 1,
+  "changed_evidence": "User screenshots show v0.6.15, PAUSED Conversation full, two sent/two prepared. They do not establish the original live DOM alert or whether the chat limit is real.",
+  "source_reproduction": "A visible interface-alert ancestor may aggregate descendant quoted, draft or hidden text. Existing terminal warning pause remains after the warning disappears.",
+  "implementation_scope": [
+    "Bounded visible interface-alert text extraction without reading excluded message or editable subtrees.",
+    "Use the same alert result at readiness, observation and send-receipt checks.",
+    "Preserve genuine visible warnings alongside excluded content.",
+    "No automatic reset of existing warning holds."
+  ],
+  "verification_controls": [
+    "quoted message alone does not classify as a warning",
+    "hidden text alone does not classify as a warning",
+    "editable draft alone does not classify as a warning",
+    "genuine visible length/limit/error warning remains blocked",
+    "genuine warning sharing a wrapper or composer remains blocked",
+    "visible display:contents children remain detectable",
+    "unknown/overflow/throwing inspection fails closed",
+    "terminal warning remains paused after disappearance",
+    "explicit safe rearm preserves one-use and duplicate protections",
+    "Stop remains stopped"
+  ],
+  "limits": [
+    "Simulated DOM and transport are not installed verification.",
+    "No live inspection or installation: target Brave tab controlled by another Browser session.",
+    "Keep PR draft for existing installed-browser check.",
+    "Do not claim this source mechanism caused the screenshot."
+  ],
+  "unchanged": [
+    "permissions",
+    "120-second cadence",
+    "994-character standing prompt",
+    "background pause/permission/duplicate policy",
+    "Gate 0 pending",
+    "existing owners and holds",
+    "no-document-display rule"
+  ],
+  "scientific_credit": 0
+}

@@ -1,3 +1,23 @@
+# NEX Continuity Bridge v0.6.16 verification
+
+## Current change: bounded interface warning text
+
+**18 December 2026 SAST. Owner: existing Web extension-maintenance lane, PR #1.** This is a source repair prompted by new installed screenshots, distinct from the existing installed-browser verification assignment. Standing engineering authority applies; the draft PR hold, other owners, protected reviews, STOPs and Gate 0 pending remain. The automatic prompt was assessed and retained unchanged; zero NEX scientific credit is claimed.
+
+**Evidence and limits.** All 54 baseline files matched commit `1d37ab64cd6d3a229701c862dc57672e47a63e84`, tree `50ed094f48de21d3bf8b71a033c583db0f00e69f`. The latest screenshots show popup v0.6.15, PAUSED Conversation full, and two sent/two prepared. A fresh attempt to inspect the exact target Brave chat found that another Browser session still controls it. No live DOM, installed page version, original warning source, installation or successful recovery was observed.
+
+**Diagnosis.** A real warning makes the existing worker save a terminal pause. The pause stays after the warning disappears. An actual-script probe reproduces two confirmed sends, a genuine length warning, the saved hold after disappearance, and a third send only after explicit restart succeeds. That persistence is intentional and unchanged. Separately, the old alert reader aggregated descendant message/draft/hidden text from a UI alert wrapper. The source repair addresses that demonstrated boundary; it does not establish that the screenshot used this mechanism.
+
+**Repair.** A shared reader traverses bounded visible UI text nodes, pruning recognised message containers, editable fields and non-rendered branches before accessing their text or descendants. It preserves warning siblings, including a genuine warning inside the composer outside its editor. It handles display:contents and visible descendants overriding hidden visibility. Missing structure, shadow content, more than 512 text characters per alert, 256 traversal/ancestry steps or 32 eligible alert roots block conservatively. Readiness, local reply observation and post-send confirmation use the same result. No aggregate alert textContent read remains. The existing worker, popup JavaScript, CSS, permissions, 120-second schedule, exact 994-character prompt, duplicate keys, one-use permissions and Stop policy are unchanged. Runtime/header/manifest/injection identities are 0.6.16.
+
+**Review corrections.** Independent review caught two candidate scope defects: section-based message containers recognised by the existing marker, and excluded message alerts consuming the alert-count limit. Both were corrected and covered before release. The independently reviewed content hash was `6c3a222b4ef16abd101c3984837a963bf18bb72204ccc09a9e1e9effd920b6e6`; the released reader is identical, with only the injection guard changed from 0615 to 0616.
+
+**Verification.** The complete release suite passes **478/478**, zero failures, skipped or cancelled tests. All **30/30** new alert-boundary cases pass. Those same 30 fixtures on unchanged v0.6.15 produce **5 passes and 25 failures**; they include new private-text access, boundary and diagnostic expectations, not 25 live incidents. Independent actual-script guard probes pass **20/20**, with zero aggregate or private text reads. The release also rejects stale v0.6.15 page code. [Full TAP](verification/offline-tests.tap), [targeted cases](verification/v0.6.16-alert-boundary.tap), [baseline comparison](verification/v0.6.15-alert-comparison.tap), [independent audit](verification/v0.6.16-alert-review/independent-audit.json) and [plan](verification/v0.6.16-plan.json) retain the evidence. Simulated DOM/time/transport is not installed verification.
+
+**Next action and owner.** The existing Web extension-maintenance owner completes installed verification when the exact Brave tab is released or fresh user-supplied Check input/version/send evidence is available. Keep document displays closed. After the current reply finishes and any personal draft is preserved, Start automatic continuation rechecks the current alert, completed reply, composer and code versions. A current warning must still block. Record matching popup/page 0.6.16 and successive confirmed sends with preserved drafts, no duplicate/overlap, streaming following and effective Stop before closing the installed check. Do not merge this draft past its specific hold or clear a real warning/Stop automatically. Previous checkpoint and historical evidence remain below.
+
+---
+
 # NEX Continuity Bridge v0.6.15 verification
 
 ## Current change: recovering after document previews and focus transitions

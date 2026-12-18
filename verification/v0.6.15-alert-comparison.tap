@@ -1,0 +1,600 @@
+TAP version 13
+# Subtest: alert boundary: native message-only wrapper permits two sends without reading the transcript
+not ok 1 - alert boundary: native message-only wrapper permits two sends without reading the transcript
+  ---
+  duration_ms: 17.117348
+  type: 'test'
+  location: '/workspace/scratch/401967f0e36f/ext-hold-review/baseline-comparison/tests/automatic-content.test.cjs:1961:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    false !== true
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/401967f0e36f/ext-hold-review/baseline-comparison/tests/automatic-content.test.cjs:1963:7)
+    async Test.run (node:internal/test_runner/test:1439:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3)
+  ...
+# Subtest: alert boundary: native current rich-text draft is preserved without becoming a length warning
+not ok 2 - alert boundary: native current rich-text draft is preserved without becoming a length warning
+  ---
+  duration_ms: 5.457986
+  type: 'test'
+  location: '/workspace/scratch/401967f0e36f/ext-hold-review/baseline-comparison/tests/automatic-content.test.cjs:1967:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+    
+    + undefined
+    - 'draft-present'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'draft-present'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/401967f0e36f/ext-hold-review/baseline-comparison/tests/automatic-content.test.cjs:1974:59)
+    async Test.run (node:internal/test_runner/test:1439:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:1004:7)
+  ...
+# Subtest: alert boundary: native mixed message wrapper retains genuine length warning
+not ok 3 - alert boundary: native mixed message wrapper retains genuine length warning
+  ---
+  duration_ms: 5.459679
+  type: 'test'
+  location: '/workspace/scratch/401967f0e36f/ext-hold-review/baseline-comparison/tests/automatic-content.test.cjs:1977:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+    
+    + undefined
+    - 'length'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'length'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/401967f0e36f/ext-hold-review/baseline-comparison/tests/automatic-content.test.cjs:1981:59)
+    async Test.run (node:internal/test_runner/test:1439:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:1004:7)
+  ...
+# Subtest: alert boundary: native genuine warning inside composer remains a length warning
+ok 4 - alert boundary: native genuine warning inside composer remains a length warning
+  ---
+  duration_ms: 5.967535
+  type: 'test'
+  ...
+# Subtest: alert boundary: native independent warning survives a private-only wrapper
+not ok 5 - alert boundary: native independent warning survives a private-only wrapper
+  ---
+  duration_ms: 6.200776
+  type: 'test'
+  location: '/workspace/scratch/401967f0e36f/ext-hold-review/baseline-comparison/tests/automatic-content.test.cjs:1988:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+    
+    + undefined
+    - 'limit'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'limit'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/401967f0e36f/ext-hold-review/baseline-comparison/tests/automatic-content.test.cjs:1991:59)
+    async Test.run (node:internal/test_runner/test:1439:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:1004:7)
+  ...
+# Subtest: alert boundary: toolbar message-only wrapper permits two sends without reading the transcript
+not ok 6 - alert boundary: toolbar message-only wrapper permits two sends without reading the transcript
+  ---
+  duration_ms: 5.637366
+  type: 'test'
+  location: '/workspace/scratch/401967f0e36f/ext-hold-review/baseline-comparison/tests/automatic-content.test.cjs:1961:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    false !== true
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/401967f0e36f/ext-hold-review/baseline-comparison/tests/automatic-content.test.cjs:1963:7)
+    async Test.run (node:internal/test_runner/test:1439:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:1004:7)
+  ...
+# Subtest: alert boundary: toolbar current rich-text draft is preserved without becoming a length warning
+not ok 7 - alert boundary: toolbar current rich-text draft is preserved without becoming a length warning
+  ---
+  duration_ms: 4.63754
+  type: 'test'
+  location: '/workspace/scratch/401967f0e36f/ext-hold-review/baseline-comparison/tests/automatic-content.test.cjs:1967:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+    
+    + undefined
+    - 'draft-present'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'draft-present'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/401967f0e36f/ext-hold-review/baseline-comparison/tests/automatic-content.test.cjs:1974:59)
+    async Test.run (node:internal/test_runner/test:1439:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:1004:7)
+  ...
+# Subtest: alert boundary: toolbar mixed message wrapper retains genuine length warning
+not ok 8 - alert boundary: toolbar mixed message wrapper retains genuine length warning
+  ---
+  duration_ms: 2.736174
+  type: 'test'
+  location: '/workspace/scratch/401967f0e36f/ext-hold-review/baseline-comparison/tests/automatic-content.test.cjs:1977:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+    
+    + undefined
+    - 'length'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'length'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/401967f0e36f/ext-hold-review/baseline-comparison/tests/automatic-content.test.cjs:1981:59)
+    async Test.run (node:internal/test_runner/test:1439:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:1004:7)
+  ...
+# Subtest: alert boundary: toolbar genuine warning inside composer remains a length warning
+ok 9 - alert boundary: toolbar genuine warning inside composer remains a length warning
+  ---
+  duration_ms: 2.892269
+  type: 'test'
+  ...
+# Subtest: alert boundary: toolbar independent warning survives a private-only wrapper
+not ok 10 - alert boundary: toolbar independent warning survives a private-only wrapper
+  ---
+  duration_ms: 3.125751
+  type: 'test'
+  location: '/workspace/scratch/401967f0e36f/ext-hold-review/baseline-comparison/tests/automatic-content.test.cjs:1988:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+    
+    + undefined
+    - 'limit'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'limit'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/401967f0e36f/ext-hold-review/baseline-comparison/tests/automatic-content.test.cjs:1991:59)
+    async Test.run (node:internal/test_runner/test:1439:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:1004:7)
+  ...
+# Subtest: alert boundary: hidden subtree is pruned before text access
+not ok 11 - alert boundary: hidden subtree is pruned before text access
+  ---
+  duration_ms: 3.203539
+  type: 'test'
+  location: '/workspace/scratch/401967f0e36f/ext-hold-review/baseline-comparison/tests/automatic-content.test.cjs:1997:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    false !== true
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/401967f0e36f/ext-hold-review/baseline-comparison/tests/automatic-content.test.cjs:1999:48)
+    async Test.run (node:internal/test_runner/test:1439:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:1004:7)
+  ...
+# Subtest: alert boundary: aria-hidden subtree is pruned before text access
+not ok 12 - alert boundary: aria-hidden subtree is pruned before text access
+  ---
+  duration_ms: 5.903949
+  type: 'test'
+  location: '/workspace/scratch/401967f0e36f/ext-hold-review/baseline-comparison/tests/automatic-content.test.cjs:1997:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    false !== true
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/401967f0e36f/ext-hold-review/baseline-comparison/tests/automatic-content.test.cjs:1999:48)
+    async Test.run (node:internal/test_runner/test:1439:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:1004:7)
+  ...
+# Subtest: alert boundary: inert subtree is pruned before text access
+not ok 13 - alert boundary: inert subtree is pruned before text access
+  ---
+  duration_ms: 2.517133
+  type: 'test'
+  location: '/workspace/scratch/401967f0e36f/ext-hold-review/baseline-comparison/tests/automatic-content.test.cjs:1997:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    false !== true
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/401967f0e36f/ext-hold-review/baseline-comparison/tests/automatic-content.test.cjs:1999:48)
+    async Test.run (node:internal/test_runner/test:1439:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:1004:7)
+  ...
+# Subtest: alert boundary: display none subtree is pruned before text access
+not ok 14 - alert boundary: display none subtree is pruned before text access
+  ---
+  duration_ms: 2.630133
+  type: 'test'
+  location: '/workspace/scratch/401967f0e36f/ext-hold-review/baseline-comparison/tests/automatic-content.test.cjs:1997:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    false !== true
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/401967f0e36f/ext-hold-review/baseline-comparison/tests/automatic-content.test.cjs:1999:48)
+    async Test.run (node:internal/test_runner/test:1439:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:1004:7)
+  ...
+# Subtest: alert boundary: content visibility hidden subtree is pruned before text access
+not ok 15 - alert boundary: content visibility hidden subtree is pruned before text access
+  ---
+  duration_ms: 2.671326
+  type: 'test'
+  location: '/workspace/scratch/401967f0e36f/ext-hold-review/baseline-comparison/tests/automatic-content.test.cjs:1997:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    false !== true
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/401967f0e36f/ext-hold-review/baseline-comparison/tests/automatic-content.test.cjs:1999:48)
+    async Test.run (node:internal/test_runner/test:1439:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:1004:7)
+  ...
+# Subtest: alert boundary: visibility-hidden own text is ignored but visible child warning survives
+not ok 16 - alert boundary: visibility-hidden own text is ignored but visible child warning survives
+  ---
+  duration_ms: 2.825379
+  type: 'test'
+  location: '/workspace/scratch/401967f0e36f/ext-hold-review/baseline-comparison/tests/automatic-content.test.cjs:2002:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+    
+    + undefined
+    - 'length'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'length'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/401967f0e36f/ext-hold-review/baseline-comparison/tests/automatic-content.test.cjs:2008:32)
+    async Test.run (node:internal/test_runner/test:1439:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:1004:7)
+  ...
+# Subtest: alert boundary: display-contents wrapper retains rendered warning text
+not ok 17 - alert boundary: display-contents wrapper retains rendered warning text
+  ---
+  duration_ms: 2.843807
+  type: 'test'
+  location: '/workspace/scratch/401967f0e36f/ext-hold-review/baseline-comparison/tests/automatic-content.test.cjs:2010:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+    
+    + undefined
+    - 'length'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'length'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/401967f0e36f/ext-hold-review/baseline-comparison/tests/automatic-content.test.cjs:2013:49)
+    async Test.run (node:internal/test_runner/test:1439:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:1004:7)
+  ...
+# Subtest: alert boundary: text limit blocks without inventing a conversation-length diagnosis
+not ok 18 - alert boundary: text limit blocks without inventing a conversation-length diagnosis
+  ---
+  duration_ms: 5.947624
+  type: 'test'
+  location: '/workspace/scratch/401967f0e36f/ext-hold-review/baseline-comparison/tests/automatic-content.test.cjs:2021:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    true !== false
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: false
+  actual: true
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/401967f0e36f/ext-hold-review/baseline-comparison/tests/automatic-content.test.cjs:2023:32)
+    async Test.run (node:internal/test_runner/test:1439:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:1004:7)
+  ...
+# Subtest: alert boundary: node limit blocks without inventing a conversation-length diagnosis
+not ok 19 - alert boundary: node limit blocks without inventing a conversation-length diagnosis
+  ---
+  duration_ms: 3.930033
+  type: 'test'
+  location: '/workspace/scratch/401967f0e36f/ext-hold-review/baseline-comparison/tests/automatic-content.test.cjs:2021:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+    
+    + undefined
+    - 'inspection-error'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'inspection-error'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/401967f0e36f/ext-hold-review/baseline-comparison/tests/automatic-content.test.cjs:2023:57)
+    async Test.run (node:internal/test_runner/test:1439:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:1004:7)
+  ...
+# Subtest: alert boundary: unknown node blocks without inventing a conversation-length diagnosis
+not ok 20 - alert boundary: unknown node blocks without inventing a conversation-length diagnosis
+  ---
+  duration_ms: 3.314956
+  type: 'test'
+  location: '/workspace/scratch/401967f0e36f/ext-hold-review/baseline-comparison/tests/automatic-content.test.cjs:2021:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+    
+    + undefined
+    - 'inspection-error'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'inspection-error'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/401967f0e36f/ext-hold-review/baseline-comparison/tests/automatic-content.test.cjs:2023:57)
+    async Test.run (node:internal/test_runner/test:1439:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:1004:7)
+  ...
+# Subtest: alert boundary: unreadable text blocks without inventing a conversation-length diagnosis
+not ok 21 - alert boundary: unreadable text blocks without inventing a conversation-length diagnosis
+  ---
+  duration_ms: 3.373003
+  type: 'test'
+  location: '/workspace/scratch/401967f0e36f/ext-hold-review/baseline-comparison/tests/automatic-content.test.cjs:2021:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    true !== false
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: false
+  actual: true
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/401967f0e36f/ext-hold-review/baseline-comparison/tests/automatic-content.test.cjs:2023:32)
+    async Test.run (node:internal/test_runner/test:1439:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:1004:7)
+  ...
+# Subtest: alert boundary: shadow content blocks without inventing a conversation-length diagnosis
+not ok 22 - alert boundary: shadow content blocks without inventing a conversation-length diagnosis
+  ---
+  duration_ms: 6.387437
+  type: 'test'
+  location: '/workspace/scratch/401967f0e36f/ext-hold-review/baseline-comparison/tests/automatic-content.test.cjs:2021:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    true !== false
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: false
+  actual: true
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/401967f0e36f/ext-hold-review/baseline-comparison/tests/automatic-content.test.cjs:2023:32)
+    async Test.run (node:internal/test_runner/test:1439:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:1004:7)
+  ...
+# Subtest: alert boundary: too many alerts block without sending
+not ok 23 - alert boundary: too many alerts block without sending
+  ---
+  duration_ms: 2.432737
+  type: 'test'
+  location: '/workspace/scratch/401967f0e36f/ext-hold-review/baseline-comparison/tests/automatic-content.test.cjs:2025:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    true !== false
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: false
+  actual: true
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/401967f0e36f/ext-hold-review/baseline-comparison/tests/automatic-content.test.cjs:2027:32)
+    async Test.run (node:internal/test_runner/test:1439:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:1004:7)
+  ...
+# Subtest: alert boundary: genuine length pause remains after warning disappears and needs explicit rearm
+ok 24 - alert boundary: genuine length pause remains after warning disappears and needs explicit rearm
+  ---
+  duration_ms: 32.908924
+  type: 'test'
+  ...
+# Subtest: alert boundary: clearing irrelevant wrapper does not undo explicit Stop
+not ok 25 - alert boundary: clearing irrelevant wrapper does not undo explicit Stop
+  ---
+  duration_ms: 3.824505
+  type: 'test'
+  location: '/workspace/scratch/401967f0e36f/ext-hold-review/baseline-comparison/tests/automatic-content.test.cjs:2036:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    false !== true
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/401967f0e36f/ext-hold-review/baseline-comparison/tests/automatic-content.test.cjs:2038:5)
+    async Test.run (node:internal/test_runner/test:1439:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:1004:7)
+  ...
+# Subtest: alert boundary: recognized section turn {"data-turn-id":"assistant-turn-001"} is pruned before text access
+not ok 26 - alert boundary: recognized section turn {"data-turn-id":"assistant-turn-001"} is pruned before text access
+  ---
+  duration_ms: 4.009764
+  type: 'test'
+  location: '/workspace/scratch/401967f0e36f/ext-hold-review/baseline-comparison/tests/automatic-content.test.cjs:2043:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    false !== true
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/401967f0e36f/ext-hold-review/baseline-comparison/tests/automatic-content.test.cjs:2045:5)
+    async Test.run (node:internal/test_runner/test:1439:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:1004:7)
+  ...
+# Subtest: alert boundary: recognized section turn {"data-turn":"assistant"} is pruned before text access
+not ok 27 - alert boundary: recognized section turn {"data-turn":"assistant"} is pruned before text access
+  ---
+  duration_ms: 2.706279
+  type: 'test'
+  location: '/workspace/scratch/401967f0e36f/ext-hold-review/baseline-comparison/tests/automatic-content.test.cjs:2043:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    false !== true
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/401967f0e36f/ext-hold-review/baseline-comparison/tests/automatic-content.test.cjs:2045:5)
+    async Test.run (node:internal/test_runner/test:1439:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:1004:7)
+  ...
+# Subtest: alert boundary: recognized section turn {"data-turn":"user","data-turn-id":"user-turn-001"} is pruned before text access
+not ok 28 - alert boundary: recognized section turn {"data-turn":"user","data-turn-id":"user-turn-001"} is pruned before text access
+  ---
+  duration_ms: 3.726316
+  type: 'test'
+  location: '/workspace/scratch/401967f0e36f/ext-hold-review/baseline-comparison/tests/automatic-content.test.cjs:2043:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    false !== true
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/401967f0e36f/ext-hold-review/baseline-comparison/tests/automatic-content.test.cjs:2045:5)
+    async Test.run (node:internal/test_runner/test:1439:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:1004:7)
+  ...
+# Subtest: alert boundary: many message-owned alerts do not consume the interface alert limit
+ok 29 - alert boundary: many message-owned alerts do not consume the interface alert limit
+  ---
+  duration_ms: 51.188224
+  type: 'test'
+  ...
+# Subtest: alert boundary: many hidden alerts do not consume the interface alert limit
+ok 30 - alert boundary: many hidden alerts do not consume the interface alert limit
+  ---
+  duration_ms: 17.020713
+  type: 'test'
+  ...
+1..30
+# tests 30
+# suites 0
+# pass 5
+# fail 25
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 438.272876

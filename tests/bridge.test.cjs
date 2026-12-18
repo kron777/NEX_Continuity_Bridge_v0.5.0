@@ -19,7 +19,7 @@ test('only established chat routes',()=>{
 test('popup IDs match code and manifest paths exist',()=>{
  const html=read('popup.html');for(const x of read('popup.js').matchAll(/\$\('([^']+)'\)/g))a.ok(html.includes('id="'+x[1]+'"'),x[1]);
  const m=JSON.parse(read('manifest.json'));for(const p of [m.background.service_worker,m.action.default_popup,m.action.default_icon,...m.content_scripts[0].js])a.ok(read(p).length);
- a.deepEqual(m.permissions,['storage','activeTab','notifications']);a.equal(m.version,'0.6.15');a.equal(m.version,C.VERSION);
+ a.deepEqual(m.permissions,['storage','activeTab','notifications']);a.equal(m.version,'0.6.16');a.equal(m.version,C.VERSION);
 });
 for (const [label,msg] of Object.entries({draft:{kind:'draft'},running:{kind:'running'},loading:{kind:'loading'},hidden:{kind:'hidden'},unknown:{kind:'xyz'},modal:{kind:'dialog'},stop:{kind:'stopped'},limit:{kind:'limit'},length:{kind:'length'},error:{kind:'error'},changed:{kind:'changed'},emptyID:{key:null},unfinished:{done:false},baseline:{key:A},used:{key:D}})){
  test('no draft on '+label,()=>a.ok(!C.judge({last:0,baseline:A,cfg:C.config()},{key:B,done:true,kind:'ready',...msg},{keys:[D]},120000).reserve));

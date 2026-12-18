@@ -1,3 +1,13 @@
+# Continuation protocol audit · v0.6.16
+
+**18 December 2026.** Interface alert inspection now reads bounded visible text nodes and excludes recognised message/editable/hidden subtrees before text access. One shared result feeds readiness, reply observation and post-send confirmation. A visible warning beside excluded content still blocks; unknown or oversized structure cannot authorize sending. Independent review corrected section-based message exclusion and eligible-alert counting, then passed 20 guard probes with no aggregate/private text reads.
+
+The existing popup/background/page command fields, worker persistence, one-use authorization, duplicate history, timing, draft checks, Stop and uncertain-send handling are unchanged. The core version, manifest, popup header and injection identity agree on 0.6.16. The exact 994-character standing prompt and permissions remain unchanged. A prior terminal length/limit/error pause remains saved even after its trigger disappears. Only an explicit Start passing fresh checks can establish a new monitor; the code does not auto-clear the saved HOLD.
+
+All 478 release tests and 30 targeted boundary tests pass. The prior source fails 25 of the same targeted expectations; those failures are simulated source/contract evidence. No live cause or installed recovery is claimed. The existing installed-check owner and draft PR hold remain, and document displays must stay closed. See [current verification](VERIFICATION.md). The complete prior audit is retained below as history.
+
+---
+
 # Continuation protocol audit
 
 **Audit date:** 17 December 2026. **Scope:** popup, shared core, background worker, page script, and their continuation messages. The v0.6.7 source was audited before the v0.6.8 detector correction; the v0.6.8 patch was compared with that preserved package. The subsequent v0.6.9 changes add bounded optional-control recognition and explicit startup failure reasons, as recorded below. This audit contains no conversation bodies.
